@@ -1,0 +1,3571 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>رفيق الدراسة | منصة التدريب المؤتمت (ملف واحد أوفلاين)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ================= متغيرات الهوية البصرية (الوضع الفاتح المريح) ================= */
+    :root {
+      --bg-main: #f3f6fb;
+      --bg-card: #ffffff;
+      --bg-elevated: #eaf1fa;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #dbe4f0;
+
+      --blue-dark: #1e3a8a;
+      --blue-primary: #1d4ed8;
+      --sky-blue: #0284c7;
+      --sky-light: #e0f2fe;
+
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --success-border: #86efac;
+
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-border: #fca5a5;
+
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+
+      --shadow-sm: 0 2px 8px rgba(30, 58, 138, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 58, 138, 0.08);
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition: 0.2s ease;
+    }
+
+    /* ================= الوضع الليلي الموفر للبطارية ================= */
+    [data-theme="dark"] {
+      --bg-main: #0b1220;
+      --bg-card: #121c2f;
+      --bg-elevated: #1a2740;
+      --text-primary: #e2e8f0;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #233350;
+
+      --blue-dark: #38bdf8;
+      --blue-primary: #2563eb;
+      --sky-blue: #38bdf8;
+      --sky-light: rgba(56, 189, 248, 0.14);
+
+      --success-bg: rgba(22, 101, 52, 0.28);
+      --success-text: #86efac;
+      --success-border: #166534;
+
+      --danger-bg: rgba(153, 27, 27, 0.28);
+      --danger-text: #fca5a5;
+      --danger-border: #991b1b;
+
+      --warn-bg: rgba(146, 64, 14, 0.28);
+      --warn-text: #fcd34d;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ================= الأساسيات ================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .hidden { display: none !important; }
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+
+    code {
+      background: var(--bg-elevated);
+      color: var(--sky-blue);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 22px;
+    }
+
+    /* ================= الأزرار والمدخلات ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color var(--transition), opacity var(--transition);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #1e3a8a, #0284c7); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.94; }
+    .btn-accent { background: var(--sky-blue); color: #ffffff; }
+    .btn-outline { background: transparent; color: var(--blue-dark); border-color: var(--border-color); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-elevated); }
+    .btn-danger-outline { background: transparent; color: var(--danger-text); border-color: var(--danger-border); }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--danger-bg); }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
+    .btn-block { width: 100%; }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .link-subtle {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--sky-blue); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+    .optional-tag { font-weight: 400; color: var(--text-muted); font-size: 0.8rem; }
+    .hint-text { display: block; color: var(--text-muted); font-size: 0.82rem; margin-top: 6px; }
+    .subtitle { color: var(--text-secondary); font-size: 0.94rem; }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    /* ================= شاشة التفعيل ================= */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, var(--sky-light), transparent 55%);
+    }
+    .auth-card { width: 100%; max-width: 500px; box-shadow: var(--shadow-md); }
+    .brand-header { text-align: center; margin-bottom: 22px; }
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #1e3a8a, #0ea5e9);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-header h1 { color: var(--blue-dark); font-size: 1.7rem; }
+    .auth-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .auth-footer { text-align: center; margin-top: 18px; }
+
+    /* ================= الشريط العلوي ================= */
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-logo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #1e3a8a, #0ea5e9);
+    }
+    .nav-title { font-weight: 800; font-size: 1.15rem; color: var(--blue-dark); }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab.active { background: var(--bg-card); color: var(--blue-dark); box-shadow: var(--shadow-sm); }
+
+    .badge-count {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* ================= المحتوى ولوحة الطالب ================= */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+    }
+
+    .welcome-card {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+      align-items: center;
+      background: linear-gradient(135deg, var(--bg-card) 55%, var(--sky-light));
+      margin-bottom: 26px;
+    }
+
+    .welcome-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .status-pill, .stage-pill { font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+    .status-pill.activated { background: var(--success-bg); color: var(--success-text); }
+    .status-pill.partial { background: var(--sky-light); color: var(--blue-dark); }
+    .status-pill.trial { background: var(--warn-bg); color: var(--warn-text); }
+    .stage-pill { background: var(--bg-elevated); color: var(--blue-dark); }
+
+    .welcome-info h2 { font-size: 1.45rem; margin-bottom: 4px; }
+    .welcome-sub { color: var(--text-secondary); font-size: 0.93rem; }
+
+    .upgrade-inline {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .welcome-stats {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-box { margin-bottom: 12px; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+    .stat-value { float: left; font-weight: 800; color: var(--sky-blue); }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1e3a8a, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+    .mini-stat { text-align: center; }
+    .mini-label { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .mini-stat strong { font-size: 1.15rem; color: var(--blue-dark); }
+
+    .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .section-hint { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ================= شبكة المواد الدراسية ================= */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .subject-card {
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .subject-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--sky-blue);
+    }
+
+    .subject-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .subject-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--sky-light);
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+    .offline-ready-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--sky-blue);
+    }
+    .subject-unlocked-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .subject-card h4 { font-size: 1.12rem; margin-bottom: 4px; }
+    .subject-meta { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
+    .subject-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--sky-blue);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+    .lock-tag { color: var(--warn-text); font-weight: 700; }
+
+    /* ================= شاشة الاختبار المؤتمت ================= */
+    .quiz-container { max-width: 780px; margin: 0 auto; }
+    .quiz-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .quiz-meta { text-align: center; }
+    .quiz-meta h3 { font-size: 1.05rem; color: var(--blue-dark); }
+    .quiz-meta span { font-size: 0.85rem; color: var(--text-muted); }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sky-light);
+      color: var(--blue-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .quiz-bar { margin-bottom: 22px; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      color: var(--sky-blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .question-text { font-size: 1.18rem; font-weight: 700; margin-bottom: 20px; line-height: 1.8; }
+
+    .math-expr {
+      display: inline-block;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      background: var(--bg-elevated);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: right;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--sky-blue); background: var(--sky-light); }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      animation: fadeIn 0.25s ease;
+    }
+    .feedback-box.is-wrong { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .feedback-box.is-correct { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+    .feedback-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 1rem; }
+    .correct-answer-line { font-weight: 700; margin-bottom: 4px; }
+    .explanation-text { font-size: 0.94rem; }
+    .quiz-footer { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+    /* ================= شاشة النتيجة ================= */
+    .result-card { max-width: 520px; margin: 20px auto; text-align: center; }
+    .result-trophy { font-size: 3rem; margin-bottom: 8px; }
+    .result-circle {
+      width: 120px;
+      height: 120px;
+      margin: 20px auto;
+      border-radius: 50%;
+      background: var(--sky-light);
+      border: 6px solid var(--sky-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+    .result-score { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .result-msg { color: var(--text-secondary); margin-bottom: 22px; }
+    .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* ================= صفحة نقاط ضعفي ================= */
+    .weakness-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .weakness-cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .weakness-counter { font-size: 0.92rem; color: var(--text-secondary); }
+    .weakness-group-card { margin-bottom: 16px; }
+    .weakness-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .weakness-item {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+    }
+    .weakness-item-q { font-weight: 700; margin-bottom: 4px; }
+    .weakness-item-meta { font-size: 0.83rem; color: var(--text-muted); }
+
+    /* ================= لوحة الإدارة المطوّرة ================= */
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+    .admin-tab {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color var(--transition), color var(--transition);
+    }
+    .admin-tab.active {
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      color: #ffffff;
+    }
+
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row { display: flex; gap: 10px; margin-top: 10px; }
+    .demo-codes-ref { margin: 10px 0; }
+    .codes-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gen-subj-picker {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+    }
+    .stage-selector-banner {
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--bg-card) 65%, var(--sky-light));
+      border-color: var(--sky-blue);
+    }
+    .json-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    .checkbox-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--bg-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+    }
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .checkbox-item input { width: auto; accent-color: var(--blue-primary); }
+
+    .emoji-picker-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .emoji-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .emoji-chip:hover { border-color: var(--sky-blue); }
+
+    /* ================= تنسيق إضافة الوحدة والأسئلة المريح ================= */
+    .q-builder-section {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .q-step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .q-step-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--blue-dark);
+    }
+
+    .q-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      color: #ffffff;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .unit-chips-box { margin-bottom: 12px; }
+    .unit-chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .unit-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .unit-chip:hover { border-color: var(--sky-blue); }
+    .unit-chip.active {
+      background: var(--sky-light);
+      border-color: var(--sky-blue);
+      color: var(--blue-dark);
+    }
+    .unit-chip.new-unit {
+      border-style: dashed;
+      color: var(--sky-blue);
+    }
+
+    .symbol-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .symbol-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .symbol-btn:hover { border-color: var(--sky-blue); background: var(--sky-light); }
+
+    .options-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .option-editor-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+    .option-editor-card.is-correct {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .option-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .option-card-label {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--blue-dark);
+    }
+    .radio-correct-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .option-editor-card.is-correct .radio-correct-label { color: var(--success-text); }
+    .radio-correct-label input { width: auto; accent-color: #16a34a; cursor: pointer; }
+
+    .feedback-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .feedback-editor-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+    }
+    .feedback-editor-box.is-correct-box {
+      border-color: var(--success-border);
+      background: linear-gradient(to bottom, var(--success-bg), var(--bg-card) 42%);
+    }
+    .feedback-editor-box.is-wrong-box {
+      border-color: var(--danger-border);
+      background: linear-gradient(to bottom, var(--danger-bg), var(--bg-card) 42%);
+    }
+    .feedback-editor-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    .feedback-editor-box.is-correct-box label { color: var(--success-text); }
+    .feedback-editor-box.is-wrong-box label { color: var(--danger-text); }
+
+    .admin-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .admin-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+    .admin-item-body { flex: 1; min-width: 220px; }
+    .admin-item-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 6px; }
+    .admin-item-meta { font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .admin-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .mini-feedback-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+    .mini-fb-ok { color: var(--success-text); }
+    .mini-fb-err { color: var(--danger-text); }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .form-actions-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .form-buttons-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ================= النوافذ المنبثقة ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+    .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .modal-sm { max-width: 420px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .offline-mini { font-size: 0.78rem; color: var(--success-text); font-weight: 700; }
+    .exam-options-bar { background: var(--bg-main); padding: 10px 12px; border-radius: var(--radius-md); margin-bottom: 12px; }
+    .switch-label { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .switch-label input { width: auto; }
+    .special-exams-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .units-heading { font-size: 0.95rem; margin-bottom: 10px; color: var(--text-secondary); }
+    .units-list { display: flex; flex-direction: column; gap: 10px; }
+    .unit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+    }
+    .unit-row.locked { opacity: 0.72; }
+    .unit-title { font-weight: 700; font-size: 0.95rem; }
+    .unit-count { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* ================= التذييل والإشعارات ================= */
+    .app-footer {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .footer-links { display: flex; gap: 10px; align-items: center; }
+
+    .toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .welcome-card,
+      .admin-grid,
+      .form-grid-3,
+      .form-grid-2,
+      .special-exams-row,
+      .filter-bar,
+      .options-editor-grid,
+      .feedback-editor-grid {
+        grid-template-columns: 1fr;
+      }
+      .offline-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ================= 1. شاشة التفعيل والدخول ================= -->
+  <section id="activation-screen" class="screen active">
+    <div class="auth-wrapper">
+      <div class="auth-card card">
+        <div class="brand-header">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <h1>رفيق الدراسة</h1>
+          <p class="subtitle">منصتك الذكية للتدريب على الأسئلة المؤتمتة (تخزين داخلي بدون إنترنت)</p>
+        </div>
+
+        <form id="activation-form" class="auth-form">
+          <div class="form-group">
+            <label for="student-name-input">الاسم الثلاثي</label>
+            <input type="text" id="student-name-input" placeholder="مثال: أحمد محمد العلي" required />
+          </div>
+
+          <div class="form-group">
+            <label for="stage-select">المرحلة الدراسية</label>
+            <select id="stage-select" required>
+              <option value="ninth">التاسع الأساسي (الإعدادية)</option>
+              <option value="bac_sci">البكالوريا - الفرع العلمي</option>
+              <option value="bac_lit">البكالوريا - الفرع الأدبي</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="activation-code-input">كود التفعيل (للمرحلة أو لمادة محددة) <span class="optional-tag">(اختياري للتجربة)</span></label>
+            <input type="text" id="activation-code-input" dir="ltr" placeholder="مثال: SCI2026 أو SUB-SCI-MATH-..." autocomplete="off" />
+            <small class="hint-text">
+              أكواد جاهزة للاختبار:
+              <code>STUDENT100</code> (تاسع) •
+              <code>SCI2026</code> (بكالوريا علمي) •
+              <code>LIT2026</code> (بكالوريا أدبي) •
+              <code>LIN-2026-99</code> (شامل)
+            </small>
+          </div>
+
+          <div id="activation-error" class="alert-error hidden"></div>
+
+          <div class="auth-actions">
+            <button type="submit" id="activate-btn" class="btn btn-primary btn-block">تفعيل الحساب والدخول</button>
+            <button type="button" id="trial-btn" class="btn btn-outline btn-block">المتابعة بالنسخة التجريبية المجانية (الوحدة الأولى فقط)</button>
+          </div>
+        </form>
+
+        <div class="auth-footer">
+          <button type="button" class="link-subtle admin-entry-trigger">دخول إدارة المعهد</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. واجهة التطبيق الرئيسية ================= -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <header class="top-nav">
+      <div class="nav-container">
+        <div class="nav-brand">
+          <span class="nav-logo-dot"></span>
+          <span class="nav-title">رفيق الدراسة</span>
+          <span id="storage-status-pill" class="offline-pill" title="تخزين داخلي محلي يعمل بدون إنترنت">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            تخزين داخلي أوفلاين
+          </span>
+        </div>
+
+        <nav class="nav-links">
+          <button type="button" id="nav-home-btn" class="nav-tab active"><span>الرئيسية</span></button>
+          <button type="button" id="nav-weakness-btn" class="nav-tab">
+            <span>نقاط ضعفي</span>
+            <span id="weakness-badge" class="badge-count hidden">0</span>
+          </button>
+        </nav>
+
+        <div class="nav-tools">
+          <button type="button" id="theme-toggle-btn" class="icon-btn" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي">
+            <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- أ) لوحة تحكم الطالب -->
+      <section id="dashboard-view" class="view active">
+        <div class="welcome-card card">
+          <div class="welcome-info">
+            <div class="welcome-badges">
+              <span id="status-badge" class="status-pill">حساب مفعّل</span>
+              <span id="stage-badge" class="stage-pill">البكالوريا العلمي</span>
+            </div>
+            <h2>مرحباً، <span id="welcome-name">الطالب</span> 👋</h2>
+            <p class="welcome-sub">جميع بياناتك وتقدمك محفوظة في التخزين الداخلي للجهاز بأمان.</p>
+            <div id="upgrade-banner" class="upgrade-inline hidden">
+              <span id="upgrade-banner-text">أنت تستخدم النسخة التجريبية (الوحدة الأولى فقط).</span>
+              <button type="button" id="open-upgrade-modal-btn" class="btn btn-sm btn-accent">تفعيل الكود الآن</button>
+            </div>
+          </div>
+
+          <div class="welcome-stats">
+            <div class="stat-box">
+              <span class="stat-label">نسبة الإنجاز الكلية</span>
+              <span id="overall-progress-text" class="stat-value">0%</span>
+              <div class="progress-bar">
+                <div id="overall-progress-bar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="mini-stat">
+                <span class="mini-label">الأسئلة المحلولة</span>
+                <strong id="solved-count">0</strong>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-label">نسبة الدقة</span>
+                <strong id="accuracy-rate">0%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3 id="subjects-section-title">المواد الدراسية</h3>
+          <span class="section-hint">اختر المادة لبدء التدريب المؤتمت</span>
+        </div>
+
+        <div id="subjects-grid" class="subjects-grid"></div>
+      </section>
+
+      <!-- ب) شاشة الاختبار المؤتمت -->
+      <section id="quiz-view" class="view hidden">
+        <div class="quiz-container card">
+          <div class="quiz-topbar">
+            <button type="button" id="quiz-exit-btn" class="btn btn-sm btn-outline">خروج</button>
+            <div class="quiz-meta">
+              <h3 id="quiz-title">اختبار</h3>
+              <span id="quiz-progress-text">السؤال 1 من 5</span>
+            </div>
+            <div id="quiz-timer-badge" class="timer-pill hidden">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span id="quiz-timer-display">10:00</span>
+            </div>
+          </div>
+
+          <div class="progress-bar quiz-bar">
+            <div id="quiz-progress-fill" class="progress-fill" style="width: 20%;"></div>
+          </div>
+
+          <div class="question-stage">
+            <div class="question-tags">
+              <span id="quiz-unit-tag" class="tag-pill">الوحدة الأولى</span>
+            </div>
+            <div id="quiz-question-text" class="question-text"></div>
+          </div>
+
+          <div id="quiz-options-list" class="options-list"></div>
+
+          <div id="why-wrong-box" class="feedback-box hidden">
+            <div class="feedback-header">
+              <span id="why-wrong-icon">💡</span>
+              <strong id="why-wrong-title">لماذا أخطأت؟</strong>
+            </div>
+            <p id="why-wrong-correct-line" class="correct-answer-line"></p>
+            <p id="why-wrong-explanation" class="explanation-text"></p>
+          </div>
+
+          <div class="quiz-footer">
+            <button type="button" id="quiz-next-btn" class="btn btn-primary hidden">السؤال التالي</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ج) شاشة نتيجة الاختبار -->
+      <section id="result-view" class="view hidden">
+        <div class="result-card card">
+          <div class="result-trophy">🎯</div>
+          <h2>انتهى الاختبار!</h2>
+          <p id="result-subtitle" class="subtitle"></p>
+          <div class="result-circle"><span id="result-percent-text">0%</span></div>
+          <p id="result-score-text" class="result-score"></p>
+          <p id="result-feedback-msg" class="result-msg"></p>
+          <div class="result-actions">
+            <button type="button" id="result-home-btn" class="btn btn-primary">العودة للرئيسية</button>
+            <button type="button" id="result-weakness-btn" class="btn btn-outline">مراجعة نقاط ضعفي</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- د) صفحة نقاط ضعفي -->
+      <section id="weakness-view" class="view hidden">
+        <div class="weakness-header card">
+          <div>
+            <h2>نقاط ضعفي</h2>
+            <p class="subtitle">جميع الأسئلة التي أخطأت فيها تُجمع هنا تلقائياً لمراجعتها وإتقانها.</p>
+          </div>
+          <div class="weakness-cta">
+            <span class="weakness-counter">المتبقي للمراجعة: <strong id="weakness-total-count">0</strong></span>
+            <button type="button" id="retest-all-weakness-btn" class="btn btn-primary">إعادة اختبار أخطائي</button>
+          </div>
+        </div>
+        <div id="weakness-groups-container" class="weakness-groups"></div>
+      </section>
+
+      <!-- هـ) لوحة تحكم الإدارة المطوّرة -->
+      <section id="admin-view" class="view hidden">
+        <div class="admin-header card">
+          <div>
+            <h2>لوحة تحكم إدارة المعهد</h2>
+            <p class="subtitle">توليد أكواد المراحل والمواد، وإدارة المواد والأسئلة في التخزين الداخلي</p>
+          </div>
+          <button type="button" id="admin-close-btn" class="btn btn-outline btn-sm">العودة للتطبيق</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-admin-tab="codes">🔑 الأكواد والبيانات</button>
+          <button type="button" class="admin-tab" data-admin-tab="subjects">📚 إدارة المواد (<span id="admin-tab-subj-count">0</span>)</button>
+          <button type="button" class="admin-tab" data-admin-tab="questions">❓ إدارة الوحدات والأسئلة (<span id="admin-tab-q-count">0</span>)</button>
+        </div>
+
+        <!-- تبويب 1: الأكواد والنسخ الاحتياطي -->
+        <div id="admin-tab-codes" class="admin-tab-pane">
+          <div class="admin-grid">
+            <div class="card">
+              <h3>مولّد أكواد التفعيل (مراحل ومواد محددة)</h3>
+              <p class="hint-text">يمكنك توليد كود لمرحلة كاملة، أو كود خاص بمادة واحدة فقط، وكلها تعمل أوفلاين بدون إنترنت.</p>
+              <div class="form-row">
+                <select id="gen-code-stage">
+                  <option value="NIN">التاسع الأساسي فقط (NIN)</option>
+                  <option value="SCI">البكالوريا - العلمي فقط (SCI)</option>
+                  <option value="LIT">البكالوريا - الأدبي فقط (LIT)</option>
+                  <option value="LIN">كود شامل لجميع المراحل (LIN)</option>
+                  <option value="SUBJ">كود لمادة محددة فقط (SUBJ)</option>
+                </select>
+                <button type="button" id="generate-code-btn" class="btn btn-primary" style="flex-shrink:0;">توليد كود</button>
+              </div>
+
+              <!-- اختيار الصف والمادة عند تحديد "مادة محددة" -->
+              <div id="gen-subj-picker" class="gen-subj-picker hidden">
+                <div class="form-grid-2">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="gen-subj-stage">الصف / المرحلة</label>
+                    <select id="gen-subj-stage">
+                      <option value="ninth">التاسع الأساسي</option>
+                      <option value="bac_sci" selected>البكالوريا - العلمي</option>
+                      <option value="bac_lit">البكالوريا - الأدبي</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="gen-subj-id">المادة المطلوبة</label>
+                    <select id="gen-subj-id"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="demo-codes-ref">
+                <small>الأكواد الثابتة: <code>STUDENT100</code> (تاسع) | <code>SCI2026</code> (علمي) | <code>LIT2026</code> (أدبي) | <code>LIN-2026-99</code> (شامل)</small>
+              </div>
+              <div id="generated-codes-list" class="codes-list"></div>
+            </div>
+
+            <div class="card">
+              <h3>النسخ الاحتياطي والتخزين الداخلي</h3>
+              <p class="hint-text">
+                المواد: <strong id="admin-total-subj">0</strong> مادة •
+                الأسئلة: <strong id="admin-total-q">0</strong> سؤال •
+                المحرك: <strong id="admin-db-engine">IndexedDB</strong>
+              </p>
+              <div class="json-actions">
+                <button type="button" id="export-json-btn" class="btn btn-accent">تصدير المواد وبنك الأسئلة (JSON)</button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  استيراد ملف مواد / أسئلة (JSON)
+                  <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+                </label>
+                <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة المواد والأسئلة الافتراضية</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 2: إدارة المواد الدراسية -->
+        <div id="admin-tab-subjects" class="admin-tab-pane hidden">
+          <!-- الخطوة 1: تحديد الصف / المرحلة الدراسية أولاً -->
+          <div class="card stage-selector-banner">
+            <div class="form-grid-2" style="align-items: center;">
+              <div>
+                <h3 style="margin-bottom:4px;">1. اختر الصف / المرحلة الدراسية أولاً</h3>
+                <p class="hint-text" style="margin:0;">تُعرض المواد الخاصة بهذا الصف فقط، وتُربط أي مادة جديدة تضاف به تلقائياً.</p>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="admin-subj-stage-filter">الصف / المرحلة الدراسية</label>
+                <select id="admin-subj-stage-filter">
+                  <option value="ninth">التاسع الأساسي (الإعدادية)</option>
+                  <option value="bac_sci" selected>البكالوريا - الفرع العلمي</option>
+                  <option value="bac_lit">البكالوريا - الفرع الأدبي</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-grid">
+            <div class="card">
+              <h3 id="subj-form-title">إضافة مادة دراسية جديدة</h3>
+              <form id="subject-form" class="mt-12">
+                <input type="hidden" id="subj-edit-id" value="" />
+                <div class="form-group">
+                  <label for="subj-name-input">اسم المادة</label>
+                  <input type="text" id="subj-name-input" placeholder="مثال: التاريخ أو الفلسفة" required />
+                </div>
+                <div class="form-group">
+                  <label for="subj-icon-input">الأيقونة (إيموجي)</label>
+                  <input type="text" id="subj-icon-input" value="📘" maxlength="6" required />
+                  <div class="emoji-picker-row">
+                    <button type="button" class="emoji-chip" data-emoji="📐">📐</button>
+                    <button type="button" class="emoji-chip" data-emoji="⚡">⚡</button>
+                    <button type="button" class="emoji-chip" data-emoji="🧪">🧪</button>
+                    <button type="button" class="emoji-chip" data-emoji="🧬">🧬</button>
+                    <button type="button" class="emoji-chip" data-emoji="📘">📘</button>
+                    <button type="button" class="emoji-chip" data-emoji="📗">📗</button>
+                    <button type="button" class="emoji-chip" data-emoji="🖋️">🖋️</button>
+                    <button type="button" class="emoji-chip" data-emoji="🏛️">🏛️</button>
+                    <button type="button" class="emoji-chip" data-emoji="🌍">🌍</button>
+                    <button type="button" class="emoji-chip" data-emoji="📜">📜</button>
+                    <button type="button" class="emoji-chip" data-emoji="🧠">🧠</button>
+                    <button type="button" class="emoji-chip" data-emoji="💻">💻</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="subj-desc-input">وصف مختصر للمادة</label>
+                  <input type="text" id="subj-desc-input" placeholder="مثال: التاريخ الحديث والمعاصر" required />
+                </div>
+                <div class="form-group">
+                  <label>المراحل التي تظهر فيها المادة <span class="optional-tag">(الصف المحدد أعلاه مختار تلقائياً)</span>:</label>
+                  <div class="checkbox-group">
+                    <label class="checkbox-item"><input type="checkbox" name="subj-stage" value="ninth" /> التاسع الأساسي</label>
+                    <label class="checkbox-item"><input type="checkbox" name="subj-stage" value="bac_sci" checked /> البكالوريا العلمي</label>
+                    <label class="checkbox-item"><input type="checkbox" name="subj-stage" value="bac_lit" /> البكالوريا الأدبي</label>
+                  </div>
+                </div>
+                <div class="form-actions-row">
+                  <div class="form-buttons-group">
+                    <button type="submit" id="subj-submit-btn" class="btn btn-primary">حفظ المادة</button>
+                    <button type="button" id="subj-cancel-edit-btn" class="btn btn-outline hidden">إلغاء التعديل</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>المواد الدراسية الحالية (<span id="admin-filtered-subj-count">0</span>)</h3>
+              <p id="admin-filtered-subj-subtitle" class="hint-text">المواد المرتبطة بالصف المحدد أعلاه:</p>
+              <div id="admin-subjects-list" class="admin-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: إدارة الوحدات والأسئلة (التنسيق المريح) -->
+        <div id="admin-tab-questions" class="admin-tab-pane hidden">
+          <div class="card" id="question-form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <div>
+                <h3 id="aq-form-title">إضافة وحدة وسؤال مؤتمت جديد</h3>
+                <p class="hint-text" style="margin-top:2px;">اختر المرحلة والمادة، ثم اختر وحدة جاهزة أو أنشئ وحدة جديدة، ثم أضف السؤال ورسائل الصواب والخطأ.</p>
+              </div>
+              <button type="button" id="aq-reset-all-btn" class="btn btn-outline btn-sm">🧹 مسح الحقول</button>
+            </div>
+
+            <form id="add-question-form">
+              <input type="hidden" id="aq-edit-id" value="" />
+
+              <!-- الخطوة 1: المرحلة والمادة والوحدة -->
+              <div class="q-builder-section">
+                <div class="q-step-header">
+                  <span class="q-step-title"><span class="q-step-num">1</span> المرحلة والمادة والوحدة</span>
+                  <label class="checkbox-item" style="font-size:0.84rem;">
+                    <input type="checkbox" id="aq-keep-unit" checked />
+                    <span>تثبيت هذه الوحدة للأسئلة المتتالية</span>
+                  </label>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="aq-stage">المرحلة الدراسية</label>
+                    <select id="aq-stage">
+                      <option value="bac_sci">البكالوريا - الفرع العلمي</option>
+                      <option value="bac_lit">البكالوريا - الفرع الأدبي</option>
+                      <option value="ninth">التاسع الأساسي</option>
+                      <option value="all">مشترك (جميع المراحل)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="aq-subject">المادة الدراسية <span class="optional-tag">(تتحدث حسب المرحلة)</span></label>
+                    <select id="aq-subject" required></select>
+                  </div>
+                </div>
+
+                <div class="unit-chips-box">
+                  <label style="font-weight:700; font-size:0.86rem;">اختر وحدة موجودة أو أنشئ وحدة جديدة:</label>
+                  <div id="aq-unit-chips" class="unit-chips-row"></div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="aq-unit">رقم الوحدة <span class="optional-tag">(1 مجاني، 2+ مفعّل)</span></label>
+                    <input type="number" id="aq-unit" min="1" max="50" value="1" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="aq-unit-name">اسم الوحدة / الدرس</label>
+                    <input type="text" id="aq-unit-name" placeholder="مثال: النهايات والاستمرار" required />
+                  </div>
+                </div>
+              </div>
+
+              <!-- الخطوة 2: نص السؤال والخيارات -->
+              <div class="q-builder-section">
+                <div class="q-step-header">
+                  <span class="q-step-title"><span class="q-step-num">2</span> نص السؤال والخيارات الأربعة</span>
+                  <span class="hint-text" style="margin:0;">اضغط الدائرة بجانب الخيار لتحديده كإجابة صحيحة</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="aq-question">نص السؤال</label>
+                  <div class="symbol-toolbar">
+                    <span class="hint-text" style="margin:0 0 0 6px;">إدراج سريع:</span>
+                    <button type="button" class="symbol-btn" data-insert="²">x²</button>
+                    <button type="button" class="symbol-btn" data-insert="³">x³</button>
+                    <button type="button" class="symbol-btn" data-insert="√">√</button>
+                    <button type="button" class="symbol-btn" data-insert="→">→</button>
+                    <button type="button" class="symbol-btn" data-insert="×">×</button>
+                    <button type="button" class="symbol-btn" data-insert="÷">÷</button>
+                    <button type="button" class="symbol-btn" data-insert="±">±</button>
+                    <button type="button" class="symbol-btn" data-insert="°">°</button>
+                    <button type="button" class="symbol-btn" data-insert="H₂O">H₂O</button>
+                    <button type="button" class="symbol-btn" data-insert='<span class="math-expr">  </span>'>معادلة LTR</button>
+                  </div>
+                  <textarea id="aq-question" rows="2" placeholder="اكتب نص السؤال بوضوح هنا..." required></textarea>
+                </div>
+
+                <div class="options-editor-grid">
+                  <div class="option-editor-card is-correct" data-opt-card="0">
+                    <div class="option-card-head">
+                      <span class="option-card-label">الخيار (أ)</span>
+                      <label class="radio-correct-label">
+                        <input type="radio" name="aq-correct-radio" value="0" checked />
+                        <span>✓ إجابة صحيحة</span>
+                      </label>
+                    </div>
+                    <input type="text" id="aq-opt-0" placeholder="اكتب نص الخيار الأول..." required />
+                  </div>
+
+                  <div class="option-editor-card" data-opt-card="1">
+                    <div class="option-card-head">
+                      <span class="option-card-label">الخيار (ب)</span>
+                      <label class="radio-correct-label">
+                        <input type="radio" name="aq-correct-radio" value="1" />
+                        <span>✓ إجابة صحيحة</span>
+                      </label>
+                    </div>
+                    <input type="text" id="aq-opt-1" placeholder="اكتب نص الخيار الثاني..." required />
+                  </div>
+
+                  <div class="option-editor-card" data-opt-card="2">
+                    <div class="option-card-head">
+                      <span class="option-card-label">الخيار (ج)</span>
+                      <label class="radio-correct-label">
+                        <input type="radio" name="aq-correct-radio" value="2" />
+                        <span>✓ إجابة صحيحة</span>
+                      </label>
+                    </div>
+                    <input type="text" id="aq-opt-2" placeholder="اكتب نص الخيار الثالث..." required />
+                  </div>
+
+                  <div class="option-editor-card" data-opt-card="3">
+                    <div class="option-card-head">
+                      <span class="option-card-label">الخيار (د)</span>
+                      <label class="radio-correct-label">
+                        <input type="radio" name="aq-correct-radio" value="3" />
+                        <span>✓ إجابة صحيحة</span>
+                      </label>
+                    </div>
+                    <input type="text" id="aq-opt-3" placeholder="اكتب نص الخيار الرابع..." required />
+                  </div>
+                </div>
+              </div>
+
+              <!-- الخطوة 3: ماذا نكتب إذا كان صحيحاً وإذا كان خطأ -->
+              <div class="q-builder-section">
+                <div class="q-step-header">
+                  <span class="q-step-title"><span class="q-step-num">3</span> التغذية الراجعة للطالب (عند الصواب والخطأ)</span>
+                </div>
+
+                <div class="feedback-editor-grid">
+                  <div class="feedback-editor-box is-correct-box">
+                    <label for="aq-correct-msg">✅ إذا كانت الإجابة صحيحة، نكتب:</label>
+                    <textarea id="aq-correct-msg" rows="2" placeholder="مثال: أحسنت! استنتاجك صحيح لأن التابع متصل وقابل للاشتقاق..." required></textarea>
+                  </div>
+
+                  <div class="feedback-editor-box is-wrong-box">
+                    <label for="aq-wrong-msg">❌ إذا كانت الإجابة خاطئة، نكتب:</label>
+                    <textarea id="aq-wrong-msg" rows="2" placeholder="مثال: انتبه! نسيت تحويل الإشارة عند نقل الحد إلى الطرف الآخر..." required></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions-row">
+                <div class="form-buttons-group">
+                  <button type="submit" id="aq-submit-btn" class="btn btn-primary">💾 حفظ السؤال وإضافة سؤال آخر</button>
+                  <button type="button" id="aq-cancel-edit-btn" class="btn btn-outline hidden">إلغاء التعديل</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card mt-20">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h3>قائمة الأسئلة والتحكم بها</h3>
+              <span id="admin-q-filter-count" class="hint-text" style="margin:0;"></span>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="q-filter-search" placeholder="ابحث في نص السؤال أو اسم الوحدة..." />
+              <select id="q-filter-stage">
+                <option value="filter_all">كل المراحل</option>
+                <option value="bac_sci">البكالوريا العلمي</option>
+                <option value="bac_lit">البكالوريا الأدبي</option>
+                <option value="ninth">التاسع الأساسي</option>
+                <option value="all">مشترك (جميع المراحل)</option>
+              </select>
+              <select id="q-filter-subject">
+                <option value="filter_all">كل المواد</option>
+              </select>
+            </div>
+
+            <div id="admin-questions-list" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>رفيق الدراسة © 2026 — نسخة الملف الواحد (تخزين داخلي أوفلاين)</span>
+      <div class="footer-links">
+        <button type="button" id="logout-reset-btn" class="link-subtle">تغيير الطالب / المرحلة</button>
+        <span>•</span>
+        <button type="button" id="admin-trigger-btn" class="link-subtle">الإدارة</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= نافذة تفاصيل المادة والوحدات ================= -->
+  <div id="subject-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-subject-title">المادة</h3>
+          <span id="modal-subject-status" class="offline-mini">محفوظ في التخزين الداخلي ✓</span>
+        </div>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="exam-options-bar">
+        <label class="switch-label">
+          <input type="checkbox" id="exam-timer-toggle" />
+          <span>تفعيل مؤقت امتحاني (لمحاكاة الامتحان الوزاري)</span>
+        </label>
+      </div>
+
+      <div class="special-exams-row">
+        <button type="button" id="start-quick-quiz-btn" class="btn btn-accent">⏱️ اختبار سريع (10 دقائق)</button>
+        <button type="button" id="start-comprehensive-btn" class="btn btn-primary">📝 اختبار شامل للمادة</button>
+      </div>
+
+      <h4 class="units-heading">الوحدات والدروس</h4>
+      <div id="modal-units-list" class="units-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= نافذة ترقية الحساب ================= -->
+  <div id="upgrade-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card modal-sm">
+      <div class="modal-header">
+        <h3>تفعيل النسخة الكاملة أو مادة محددة</h3>
+        <button type="button" id="close-upgrade-btn" class="icon-btn">✕</button>
+      </div>
+      <p class="subtitle">أدخل كود المرحلة لفتح جميع المواد، أو كود مادة محددة لفتحها وإضافتها لحسابك.</p>
+      <div class="form-group mt-12">
+        <input type="text" id="upgrade-code-input" dir="ltr" placeholder="مثال: SCI2026 أو SUB-SCI-MATH-..." />
+      </div>
+      <div id="upgrade-error" class="alert-error hidden"></div>
+      <button type="button" id="confirm-upgrade-btn" class="btn btn-primary btn-block mt-12">تفعيل الآن</button>
+    </div>
+  </div>
+
+  <!-- ================= نافذة دخول الإدارة ================= -->
+  <div id="admin-login-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card modal-sm">
+      <div class="modal-header">
+        <h3>دخول إدارة المعهد</h3>
+        <button type="button" id="close-admin-login-btn" class="icon-btn">✕</button>
+      </div>
+      <p class="hint-text">كلمة المرور الافتراضية للاختبار: <code>admin123</code></p>
+      <div class="form-group mt-12">
+        <input type="password" id="admin-password-input" placeholder="أدخل كلمة مرور الإدارة" />
+      </div>
+      <div id="admin-login-error" class="alert-error hidden"></div>
+      <button type="button" id="admin-login-btn" class="btn btn-primary btn-block mt-12">دخول</button>
+    </div>
+  </div>
+
+  <!-- ================= نافذة تأكيد الحذف / الاستعادة ================= -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title">تأكيد الإجراء</h3>
+        <button type="button" id="confirm-cancel-x" class="icon-btn">✕</button>
+      </div>
+      <p id="confirm-modal-msg" class="subtitle"></p>
+      <div class="form-actions-row mt-20" style="justify-content:flex-end;">
+        <button type="button" id="confirm-cancel-btn" class="btn btn-outline btn-sm">إلغاء</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger btn-sm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. المواد الخاصة بكل مرحلة (التاسع، بكالوريا علمي، بكالوريا أدبي) ================= */
+      const DEFAULT_SUBJECTS = [
+        { id: 'math', name: 'الرياضيات', icon: '📐', desc: 'الجبر، التحليل، والهندسة', stages: ['ninth', 'bac_sci'] },
+        { id: 'physics', name: 'الفيزياء', icon: '⚡', desc: 'الميكانيك، الكهرباء، والأمواج', stages: ['ninth', 'bac_sci'] },
+        { id: 'chemistry', name: 'الكيمياء', icon: '🧪', desc: 'التفاعلات، المحاليل، والعضوية', stages: ['ninth', 'bac_sci'] },
+        { id: 'science', name: 'علم الأحياء', icon: '🧬', desc: 'العصبية، التنسيق، والوراثة', stages: ['ninth', 'bac_sci'] },
+        { id: 'philosophy', name: 'الفلسفة والعلوم الإنسانية', icon: '🧠', desc: 'المنطق، المعرفة، والأخلاق', stages: ['bac_lit'] },
+        { id: 'history', name: 'التاريخ', icon: '📜', desc: 'التاريخ الحديث والمعاصر', stages: ['ninth', 'bac_lit'] },
+        { id: 'geography', name: 'الجغرافيا', icon: '🌍', desc: 'الجغرافيا البشرية والاقتصادية', stages: ['ninth', 'bac_lit'] },
+        { id: 'arabic', name: 'اللغة العربية', icon: '🖋️', desc: 'النحو، الصرف، والبلاغة والأدب', stages: ['ninth', 'bac_sci', 'bac_lit'] },
+        { id: 'english', name: 'اللغة الإنجليزية', icon: '📘', desc: 'القواعد، المفردات، والتراكيب', stages: ['ninth', 'bac_sci', 'bac_lit'] },
+        { id: 'french', name: 'اللغة الفرنسية', icon: '📗', desc: 'القواعد، النصوص، والمواقف', stages: ['ninth', 'bac_sci', 'bac_lit'] },
+        { id: 'national', name: 'التربية الوطنية', icon: '🏛️', desc: 'المواطنة، القانون، والتنمية', stages: ['ninth', 'bac_sci', 'bac_lit'] }
+      ];
+
+      /* ================= 2. بنك الأسئلة الافتراضي مع رسائل الصواب والخطأ ================= */
+      const DEFAULT_QUESTIONS = [
+        {
+          id: 'math_1', stage: 'all', subject: 'math', unit: 1, unitName: 'الجبر والمعادلات',
+          question: 'ما مجموعة حلول المعادلة التربيعية <span class="math-expr">x² - 5x + 6 = 0</span> في ℝ؟',
+          options: ['{2, 3}', '{-2, -3}', '{1, 6}', '{-1, 6}'],
+          correctIndex: 0,
+          correctMessage: 'أحسنت! تحليل المعادلة إلى (x - 2)(x - 3) = 0 يعطي الجذرين 2 و 3 بدقة.',
+          wrongMessage: 'انتبه للإشارات: نبحث عن عددين مجموعهما +5 وجداؤهما +6، وهما 2 و 3 وليس السالبين.',
+          explanation: 'نحلل المقدار إلى جداء عاملين: (x - 2)(x - 3) = 0، ومنه إما x = 2 أو x = 3.'
+        },
+        {
+          id: 'math_2', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'النهايات والاستمرار',
+          question: 'ما قيمة المقدار <span class="math-expr">lim(x→2) (x² - 4) / (x - 2)</span> ؟',
+          options: ['0', '2', '4', 'غير موجودة'],
+          correctIndex: 2,
+          correctMessage: 'رائع! أزلت حالة عدم التعيين بالتحليل كفرق مربعين ثم الاختصار والتعويض.',
+          wrongMessage: 'التعويض المباشر يعطي 0/0 (حالة عدم تعيين). حلّل البسط إلى (x - 2)(x + 2) واختصر قبل التعويض.',
+          explanation: 'نحلل البسط كفرق مربعين (x - 2)(x + 2) ثم نختصر (x - 2) مع المقام، وبالتعويض x = 2 نحصل على 2 + 2 = 4.'
+        },
+        {
+          id: 'math_3', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'الاشتقاق وتطبيقاته',
+          question: 'إذا كان التابع <span class="math-expr">f(x) = 3x² - 4x + 7</span>، فما قيمة مشتقه عند <span class="math-expr">x = 2</span> أي <span class="math-expr">f\'(2)</span>؟',
+          options: ['6', '8', '10', '12'],
+          correctIndex: 1,
+          correctMessage: 'ممتاز! اشتقاقك صحيح: f\'(x) = 6x - 4، وعند x = 2 الناتج 8.',
+          wrongMessage: 'تذكر أن مشتق x² هو 2x ومشتق الثابت 7 هو 0، لذا f\'(x) = 6x - 4 ثم نعوّض x = 2.',
+          explanation: 'مشتق التابع هو f\'(x) = 6x - 4. وبالتعويض عن x = 2 نجد: 6(2) - 4 = 12 - 4 = 8.'
+        },
+        {
+          id: 'math_4', stage: 'bac_sci', subject: 'math', unit: 2, unitName: 'الهندسة والأشعة',
+          question: 'في معلم متجانس، إذا كان الشعاع <span class="math-expr">u⃗ = (3, 4)</span>، فما طويلة هذا الشعاع <span class="math-expr">‖u⃗‖</span>؟',
+          options: ['7', '5', '12', '√7'],
+          correctIndex: 1,
+          correctMessage: 'أحسنت! طبّقت قانون طويلة الشعاع √(3² + 4²) = √25 = 5 بنجاح.',
+          wrongMessage: 'طويلة الشعاع ليست جمع المركبتين! بل تُحسب بالعلاقة √(x² + y²) = √(9 + 16) = 5.',
+          explanation: 'طويلة الشعاع تُحسب بالعلاقة √(x² + y²) = √(3² + 4²) = √(9 + 16) = √25 = 5.'
+        },
+        {
+          id: 'math_5', stage: 'ninth', subject: 'math', unit: 2, unitName: 'الهندسة وفيثاغورس',
+          question: 'مثلث قائم الزاوية طولا ضلعيه القائمين 6 سم و 8 سم، ما طول وتره؟',
+          options: ['10 سم', '12 سم', '14 سم', '48 سم'],
+          correctIndex: 0,
+          correctMessage: 'إجابة موفقة! ثلاثية فيثاغورس الشهيرة (6، 8، 10).',
+          wrongMessage: 'لا تجمع الضلعين مباشرة؛ بل اجمع مربعيهما (36 + 64 = 100) ثم خذ الجذر التربيعي لتجد 10 سم.',
+          explanation: 'حسب مبرهنة فيثاغورس: مربع الوتر = 6² + 8² = 36 + 64 = 100، وبأخذ الجذر التربيعي يكون الوتر = 10 سم.'
+        },
+        {
+          id: 'math_6', stage: 'bac_sci', subject: 'math', unit: 3, unitName: 'الاحتمالات والمتتاليات',
+          question: 'متتالية حسابية حدها الأول <span class="math-expr">u₁ = 3</span> وأساسها <span class="math-expr">r = 4</span>، ما قيمة الحد الخامس <span class="math-expr">u₅</span>؟',
+          options: ['15', '17', '19', '23'],
+          correctIndex: 2,
+          correctMessage: 'عمل رائع! طبّقت قانون الحد العام u₅ = 3 + 4×4 = 19.',
+          wrongMessage: 'انتبه لعدد الخطوات: من الحد الأول إلى الخامس نضرب الأساس r في (5 - 1) أي 4 وليس 5.',
+          explanation: 'الحد العام للمتتالية الحسابية هو uₙ = u₁ + (n - 1)r، إذاً u₅ = 3 + (4 × 4) = 3 + 16 = 19.'
+        },
+        {
+          id: 'eng_1', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          question: 'Choose the correct verb: "I ______ in Damascus since 2018."',
+          options: ['lived', 'have lived', 'am living', 'will live'],
+          correctIndex: 1,
+          correctMessage: 'Excellent! وجود since يستدعي استخدام الحاضر التام (have lived).',
+          wrongMessage: 'انتبه للدلالة الزمنية (since 2018)؛ الحدث بدأ في الماضي وما زال مستمراً لذا نستخدم Present Perfect.',
+          explanation: 'نستخدم الحاضر التام (have lived) لوجود الدلالة الزمنية since التي تدل على حدث بدأ في الماضي ومستمر حتى الآن.'
+        },
+        {
+          id: 'eng_2', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          question: 'Choose the correct passive form: "The new school ______ by the engineers last year."',
+          options: ['built', 'is built', 'was built', 'has built'],
+          correctIndex: 2,
+          correctMessage: 'Well done! الجملة مبنية للمجهول في الماضي (was built).',
+          wrongMessage: 'المدرسة لم تبنِ نفسها (مبني للمجهول) والزمن ماضٍ لوجود (last year)، لذا نختار was built.',
+          explanation: 'الجملة مبنية للمجهول في الزمن الماضي البسيط (لوجود last year)، لذا نستخدم القاعدة: was/were + V3.'
+        },
+        {
+          id: 'eng_3', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          question: 'Complete the collocation: "Students should ______ a great effort before the final exams."',
+          options: ['do', 'make', 'take', 'have'],
+          correctIndex: 1,
+          correctMessage: 'صحيح! المتلازمة اللفظية الدقيقة هي make an effort.',
+          wrongMessage: 'في اللغة الإنجليزية نستخدم الفعل make مع كلمة effort وليس do.',
+          explanation: 'التعبير الاصطلاحي الصحيح في اللغة الإنجليزية هو (make an effort) بمعنى يبذل جهداً، وليس do.'
+        },
+        {
+          id: 'eng_4', stage: 'all', subject: 'english', unit: 2, unitName: 'الشرط والكلام المنقول',
+          question: 'Complete the 2nd conditional: "If I ______ enough free time, I would learn a new language."',
+          options: ['have', 'had', 'will have', 'would have'],
+          correctIndex: 1,
+          correctMessage: 'أحسنت! الشرط من النوع الثاني يربط الماضي البسيط (had) مع (would learn).',
+          wrongMessage: 'لاحظ وجود (would learn) في جواب الشرط، وهذا يعني أننا في الحالة الشرطية الثانية التي تتطلب ماضياً بسيطاً بعد If.',
+          explanation: 'في الجملة الشرطية من النوع الثاني (Type 2) نستخدم الماضي البسيط بعد If لوجود (would + مصدر) في جواب الشرط.'
+        },
+        {
+          id: 'fr_1', stage: 'all', subject: 'french', unit: 1, unitName: 'القواعد والتراكيب الأساسية',
+          question: 'Choisissez le mot convenable : "______ il pleuve, nous sortirons."',
+          options: ['Parce que', 'Bien qu\'', 'Pour que', 'Pendant qu\''],
+          correctIndex: 1,
+          correctMessage: 'Très bien! (Bien que) تأتي للتناقض ويتبعها صيغة الشرطية المنصوبة Subjonctif (pleuve).',
+          wrongMessage: 'لاحظ وجود صيغة Subjonctif (pleuve) ومعنى التناقض في الجملة؛ لذا الأداة المناسبة هي Bien qu\'.',
+          explanation: 'الأداة Bien que تعبر عن التناقض وتأخذ صيغة Subjonctif في اللغة الفرنسية.'
+        },
+        {
+          id: 'phy_1', stage: 'all', subject: 'physics', unit: 1, unitName: 'الكهرباء والميكانيك',
+          question: 'حسب قانون أوم، إذا مر تيار شدته <span class="math-expr">I = 2 A</span> في مقاومة <span class="math-expr">R = 10 Ω</span>، فما فرق الكمون بين طرفيها؟',
+          options: ['5 V', '12 V', '20 V', '0.2 V'],
+          correctIndex: 2,
+          correctMessage: 'ممتاز! تطبيق قانون أوم U = R × I = 10 × 2 = 20 V صحيح تماماً.',
+          wrongMessage: 'لا تقسم المقاومة على التيار؛ قانون أوم لحساب فرق الكمون هو الضرب: U = R × I.',
+          explanation: 'وفق قانون أوم: U = R × I = 10 × 2 = 20 فولت.'
+        },
+        {
+          id: 'phy_2', stage: 'all', subject: 'physics', unit: 2, unitName: 'الطاقة والحركة',
+          question: 'تُقاس الطاقة الحركية لجسم متحرك في الجملة الدولية بواحدة:',
+          options: ['النيوتن', 'الجول', 'الواط', 'الأمبير'],
+          correctIndex: 1,
+          correctMessage: 'صحيح! الجول (J) هو وحدة قياس الطاقة والعمل في الجملة الدولية.',
+          wrongMessage: 'تذكّر الفرق: النيوتن للقوة، الواط للاستطاعة، الأمبير للتيار، أما الطاقة فواحدتها الجول.',
+          explanation: 'الطاقة بجميع أشكالها تُقاس بواحدة الجول (J)، بينما الواط للاستطاعة والنيوتن للقوة.'
+        },
+        {
+          id: 'chem_1', stage: 'all', subject: 'chemistry', unit: 1, unitName: 'الحموض والأسس',
+          question: 'ما قيمة درجة الحموضة <span class="math-expr">pH</span> للماء المقطر النقي عند الدرجة 25°C؟',
+          options: ['0', '5', '7', '14'],
+          correctIndex: 2,
+          correctMessage: 'أحسنت! الوسط المعتدل تكون قيمة pH فيه مساوية تماماً للعدد 7.',
+          wrongMessage: 'القيم أقل من 7 حمضية، والأكبر من 7 أساسية، بينما الماء النقي معتدل فتكون pH = 7.',
+          explanation: 'الماء النقي معتدل كيميائياً لأن تركيز أيونات الهيدرونيوم يساوي تركيز الهيدروكسيد، لذا تكون pH = 7.'
+        },
+        {
+          id: 'sci_1', stage: 'all', subject: 'science', unit: 1, unitName: 'الجهاز العصبي',
+          question: 'ما الجزء المسؤول عن حفظ توازن الجسم وتنسيق الحركات الإرادية في الدماغ؟',
+          options: ['المخيخ', 'البصلة السيسائية', 'النخاع الشوكي', 'الغدة النخامية'],
+          correctIndex: 0,
+          correctMessage: 'إجابة دقيقة! المخيخ هو المسؤول الرئيسي عن التوازن وتنسيق التقلصات العضلية.',
+          wrongMessage: 'البصلة السيسائية مسؤولة عن الأفعال التنفسية والقلبية، بينما حفظ التوازن من مهام المخيخ.',
+          explanation: 'المخيخ هو المركز العصبي المسؤول عن التوازن وتنسيق التقلصات العضلية أثناء الحركة.'
+        },
+        {
+          id: 'phi_1', stage: 'bac_lit', subject: 'philosophy', unit: 1, unitName: 'مدخل إلى الفلسفة والمعرفة',
+          question: 'يُعرَّف المذهب الفلسفي الذي يرجع أصل المعرفة الإنسانية إلى التجربة الحسية وحدها بـ:',
+          options: ['المذهب العقلي', 'المذهب التجريبي', 'المذهب المثالي', 'الحدسية'],
+          correctIndex: 1,
+          correctMessage: 'أحسنت! المذهب التجريبي (مثل جون لوك وديفيد هيوم) يرى أن الحواس والتجربة مصدر المعرفة.',
+          wrongMessage: 'انتبه: العقلانية تجعل العقل مصدراً أولياً للمعرفة، أما الاعتماد على الحواس فهو جوهر المذهب التجريبي.',
+          explanation: 'المذهب التجريبي يؤكد أن العقل صفحة بيضاء والتجربة الحسية هي التي تنقش عليها المعارف.'
+        },
+        {
+          id: 'his_1', stage: 'bac_lit', subject: 'history', unit: 1, unitName: 'التاريخ الحديث والمعاصر',
+          question: 'عُقد مؤتمر باندونغ لدول عدم الانحياز في عام 1955 في دولة:',
+          options: ['مصر', 'الهند', 'إندونيسيا', 'يوغوسلافيا'],
+          correctIndex: 2,
+          correctMessage: 'صحيح! انعقد مؤتمر باندونغ التاريخي في إندونيسيا ومهّد لحركة عدم الانحياز.',
+          wrongMessage: 'مدينة باندونغ تقع في إندونيسيا، وقد شارك فيه قادة من مصر والهند وإندونيسيا.',
+          explanation: 'استضافت مدينة باندونغ الإندونيسية المؤتمر الآسيوي الإفريقي الأول عام 1955.'
+        },
+        {
+          id: 'geo_1', stage: 'bac_lit', subject: 'geography', unit: 1, unitName: 'الجغرافيا البشرية والسكان',
+          question: 'يُحسب معدل الزيادة الطبيعية للسكان من خلال:',
+          options: [
+            'مجموع المواليد والوفيات',
+            'الفرق بين معدل المواليد ومعدل الوفيات',
+            'عدد المهاجرين الوافدين فقط',
+            'قسمة المساحة على عدد السكان'
+          ],
+          correctIndex: 1,
+          correctMessage: 'ممتاز! الزيادة الطبيعية = معدل الولادات − معدل الوفيات.',
+          wrongMessage: 'مساحة الأرض تخص الكثافة السكانية، والهجرة تخص الزيادة غير الطبيعية؛ أما الزيادة الطبيعية فهي فرق المواليد والوفيات.',
+          explanation: 'معدل الزيادة الطبيعية يساوي الفارق بين معدل المواليد الأحياء ومعدل الوفيات خلال عام واحد.'
+        },
+        {
+          id: 'arb_1', stage: 'all', subject: 'arabic', unit: 1, unitName: 'النحو والصرف',
+          question: 'ما إعراب كلمة (ضاحكاً) في جملة: "دخل الطالبُ الصفَّ ضاحكاً"؟',
+          options: ['صفة منصوبة', 'حال منصوبة', 'تمييز منصوب', 'مفعول به'],
+          correctIndex: 1,
+          correctMessage: 'أحسنت! (ضاحكاً) نكرة منصوبة تبين هيئة معرفة (الطالب)، فهي حال منصوبة.',
+          wrongMessage: 'الصفة تطابق الموصوف في التعريف والتنكير؛ هنا "الطالب" معرفة و"ضاحكاً" نكرة منصوبة تبين هيئته، لذا هي حال.',
+          explanation: '(ضاحكاً) اسم نكرة مشتق منصوب يبين هيئة صاحبه المعرفة (الطالب) عند وقوع الفعل، لذا يُعرب حالاً منصوبة.'
+        },
+        {
+          id: 'arb_2', stage: 'bac_lit', subject: 'arabic', unit: 2, unitName: 'البلاغة والعروض',
+          question: 'ما نوع الصورة البيانية في قولنا: "ابتسمَ الصباحُ للناجحين"؟',
+          options: ['تشبيه بليغ', 'استعارة مكنية', 'استعارة تصريحية', 'كناية عن صفة'],
+          correctIndex: 1,
+          correctMessage: 'ممتاز! حُذف المشبه به (الإنسان) وبقي أحد لوازمه (ابتسم) على سبيل الاستعارة المكنية.',
+          wrongMessage: 'التشبيه البليغ يذكر الطرفين معاً، أما هنا فالمشبه به (الإنسان) محذوف ودلّ عليه الفعل (ابتسم)، لذا هي استعارة مكنية.',
+          explanation: 'شُبّه الصباح بإنسان يبتسم، وحُذف المشبه به (الإنسان) ورُمز له بشيء من لوازمه (ابتسم)، فهي استعارة مكنية.'
+        },
+        {
+          id: 'nat_1', stage: 'all', subject: 'national', unit: 1, unitName: 'المواطنة والقانون',
+          question: 'يُعد الدستور في الدولة الحديثة:',
+          options: ['مجموعة أعراف تجارية فقط', 'القانون الأعلى الذي يحدد نظام الحكم والحقوق', 'لائحة داخلية للبلديات', 'قراراً إدارياً مؤقتاً'],
+          correctIndex: 1,
+          correctMessage: 'صحيح! الدستور هو التشريع الأعلى الذي ينظم السلطات ويضمن الحقوق والواجبات.',
+          wrongMessage: 'تذكّر التدرج التشريعي: الدستور هو القانون الأساسي الأعلى في الدولة وتستمد بقية القوانين شرعيتها منه.',
+          explanation: 'الدستور هو القانون الأساسي الأعلى في الدولة الذي ينظم السلطات ويضمن حقوق المواطنين وواجباتهم.'
+        }
+      ];
+
+      /* ================= 3. طبقة التخزين الداخلي المزدوجة ================= */
+      const InternalStorage = {
+        dbName: 'RafiqStudyInternalDB',
+        dbVersion: 1,
+        engineName: 'LocalStorage',
+        db: null,
+
+        async init() {
+          if ('indexedDB' in window) {
+            try {
+              this.db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open(this.dbName, this.dbVersion);
+                req.onupgradeneeded = (e) => {
+                  const db = e.target.result;
+                  if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                  if (!db.objectStoreNames.contains('questions')) db.createObjectStore('questions', { keyPath: 'id' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+              });
+              this.engineName = 'IndexedDB + LocalStorage';
+            } catch (_) {
+              this.db = null;
+              this.engineName = 'LocalStorage (آمن)';
+            }
+          }
+        },
+
+        async getKV(key, fallbackVal = null) {
+          if (this.db) {
+            try {
+              const val = await new Promise((resolve) => {
+                const tx = this.db.transaction('kv', 'readonly');
+                const req = tx.objectStore('kv').get(key);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(undefined);
+              });
+              if (val !== undefined) return val;
+            } catch (_) {}
+          }
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallbackVal;
+          } catch (_) {
+            return fallbackVal;
+          }
+        },
+
+        async setKV(key, value) {
+          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+          if (this.db) {
+            try {
+              await new Promise((resolve) => {
+                const tx = this.db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(value, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              });
+            } catch (_) {}
+          }
+        },
+
+        async removeKV(key) {
+          try { localStorage.removeItem(key); } catch (_) {}
+          if (this.db) {
+            try {
+              await new Promise((resolve) => {
+                const tx = this.db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').delete(key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              });
+            } catch (_) {}
+          }
+        },
+
+        async getAllSubjects() {
+          const saved = await this.getKV('rafiq_subjects_v1', null);
+          if (Array.isArray(saved)) return saved;
+          const copy = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+          await this.saveAllSubjects(copy);
+          return copy;
+        },
+
+        async saveAllSubjects(list) {
+          await this.setKV('rafiq_subjects_v1', list);
+        },
+
+        async getAllQuestions() {
+          if (this.db) {
+            try {
+              const items = await new Promise((resolve) => {
+                const tx = this.db.transaction('questions', 'readonly');
+                const req = tx.objectStore('questions').getAll();
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve([]);
+              });
+              if (items && items.length > 0) return items;
+            } catch (_) {}
+          }
+          const raw = localStorage.getItem('rafiq_questions_v1');
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) return parsed;
+            } catch (_) {}
+          }
+          const copy = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          await this.saveAllQuestions(copy);
+          return copy;
+        },
+
+        async saveAllQuestions(list) {
+          try { localStorage.setItem('rafiq_questions_v1', JSON.stringify(list)); } catch (_) {}
+          if (this.db) {
+            try {
+              await new Promise((resolve) => {
+                const tx = this.db.transaction('questions', 'readwrite');
+                const store = tx.objectStore('questions');
+                store.clear();
+                list.forEach((q) => store.put(q));
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              });
+            } catch (_) {}
+          }
+        }
+      };
+
+      /* ================= 4. الثوابت والحالة العامة ================= */
+      const KEYS = {
+        USER: 'rafiq_user_v1',
+        PROGRESS: 'rafiq_progress_v1',
+        MISTAKES: 'rafiq_mistakes_v1',
+        THEME: 'rafiq_theme_v1',
+        GEN_CODES: 'rafiq_gen_codes_v1',
+        MIGRATED_V2: 'rafiq_bac_v2_migrated'
+      };
+
+      const STATIC_CODES = {
+        'STUDENT100': { stage: 'ninth' },
+        'SCI2026': { stage: 'bac_sci' },
+        'LIT2026': { stage: 'bac_lit' },
+        'LIN-2026-99': { stage: 'all' }
+      };
+
+      const STAGE_LABELS = {
+        ninth: 'التاسع الأساسي',
+        bac_sci: 'البكالوريا - العلمي',
+        bac_lit: 'البكالوريا - الأدبي',
+        all: 'جميع المراحل'
+      };
+
+      const STAGE_TO_CODE_PREFIX = {
+        ninth: 'NIN',
+        bac_sci: 'SCI',
+        bac_lit: 'LIT'
+      };
+
+      const CODE_PREFIX_TO_STAGE = {
+        NIN: 'ninth',
+        SCI: 'bac_sci',
+        LIT: 'bac_lit',
+        LIN: 'all'
+      };
+
+      const LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+      const state = {
+        user: null,
+        subjects: [],
+        questions: [],
+        progress: { solvedIds: [], correctCount: 0, totalAttempts: 0 },
+        mistakes: [],
+        generatedCodes: [],
+        currentSubject: null,
+        quiz: {
+          active: false,
+          mode: 'unit',
+          title: '',
+          items: [],
+          index: 0,
+          score: 0,
+          answeredCurrent: false,
+          timerInterval: null,
+          secondsLeft: 0
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const box = $('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      let confirmCallback = null;
+      function openConfirmModal(title, message, onConfirm) {
+        $('confirm-modal-title').textContent = title;
+        $('confirm-modal-msg').textContent = message;
+        confirmCallback = onConfirm;
+        $('confirm-modal').classList.remove('hidden');
+      }
+      function closeConfirmModal() {
+        confirmCallback = null;
+        $('confirm-modal').classList.add('hidden');
+      }
+
+      /* ================= 5. التحقق وتوليد الأكواد (للمراحل وللمواد المحددة) ================= */
+      function encodeSubjectKey(subjectId) {
+        const idStr = String(subjectId || '');
+        if (/^[a-z0-9]+$/.test(idStr) && !idStr.toUpperCase().startsWith('ID') && !idStr.toUpperCase().startsWith('HX')) {
+          return idStr.toUpperCase();
+        }
+        const customMatch = idStr.match(/^subj_(\d+)$/);
+        if (customMatch) {
+          return 'ID' + Number(customMatch[1]).toString(36).toUpperCase();
+        }
+        const bytes = new TextEncoder().encode(idStr);
+        let hex = 'HX';
+        for (let i = 0; i < bytes.length; i++) {
+          hex += bytes[i].toString(16).padStart(2, '0').toUpperCase();
+        }
+        return hex;
+      }
+
+      function decodeSubjectKey(key) {
+        const direct = state.subjects.find((s) => s.id.toUpperCase() === key);
+        if (direct && !key.startsWith('ID') && !key.startsWith('HX')) {
+          return direct.id;
+        }
+        if (key.startsWith('ID')) {
+          const num = parseInt(key.slice(2), 36);
+          if (!Number.isNaN(num)) {
+            const candidate = `subj_${num}`;
+            const found = state.subjects.find((s) => s.id === candidate);
+            return found ? found.id : candidate;
+          }
+        }
+        if (key.startsWith('HX') && key.length > 2 && (key.length - 2) % 2 === 0) {
+          try {
+            const hex = key.slice(2);
+            const bytes = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < bytes.length; i++) {
+              bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+            }
+            return new TextDecoder().decode(bytes);
+          } catch (_) {}
+        }
+        if (direct) return direct.id;
+        return key.toLowerCase();
+      }
+
+      function computeSubjectChecksum(stageCode, key, salt4) {
+        const raw = `${stageCode}-${key}-${salt4}`;
+        let acc = 0;
+        for (let i = 0; i < raw.length; i++) {
+          acc = (acc * 31 + raw.charCodeAt(i) * (i + 3)) % 100000;
+        }
+        return String(((acc * 7 + 13) % 90) + 10);
+      }
+
+      function generateSubjectCode(stageVal, subjectId) {
+        const stageCode = STAGE_TO_CODE_PREFIX[stageVal] || 'SCI';
+        const key = encodeSubjectKey(subjectId);
+        const salt4 = String(Math.floor(1000 + Math.random() * 9000));
+        const cs = computeSubjectChecksum(stageCode, key, salt4);
+        return `SUB-${stageCode}-${key}-${salt4}-${cs}`;
+      }
+
+      function validateActivationCode(rawCode, selectedStage) {
+        const code = (rawCode || '').trim().toUpperCase();
+        if (!code) return { valid: false, reason: 'يرجى إدخال كود التفعيل.' };
+
+        // 1. الأكواد الثابتة
+        if (STATIC_CODES[code]) {
+          const info = STATIC_CODES[code];
+          if (info.stage !== 'all' && info.stage !== selectedStage) {
+            return {
+              valid: false,
+              reason: `هذا الكود (${code}) مخصص لمرحلة "${STAGE_LABELS[info.stage]}" فقط.`
+            };
+          }
+          return { valid: true, type: 'full', code };
+        }
+
+        // 2. أكواد المراحل والكود الشامل المولدة
+        const stageMatch = code.match(/^(LIN|NIN|SCI|LIT)-(\d{4})-(\d{2})$/);
+        if (stageMatch) {
+          const [, prefix, digits, checksum] = stageMatch;
+          const sum = digits.split('').reduce((acc, d) => acc + Number(d), 0);
+          const expected = String(((sum * 7 + 13) % 90) + 10);
+          if (checksum !== expected) {
+            return { valid: false, reason: 'كود التفعيل غير صالح، يرجى التأكد من كتابته.' };
+          }
+
+          const targetStage = CODE_PREFIX_TO_STAGE[prefix];
+          if (targetStage !== 'all' && targetStage !== selectedStage) {
+            return {
+              valid: false,
+              reason: `هذا الكود مخصص لمرحلة "${STAGE_LABELS[targetStage]}" فقط.`
+            };
+          }
+          return { valid: true, type: 'full', code };
+        }
+
+        // 3. أكواد المواد المحددة (SUB-<STAGE>-<KEY>-<SALT4>-<CS2>)
+        const subjMatch = code.match(/^SUB-(NIN|SCI|LIT)-([A-Z0-9]+)-(\d{4})-(\d{2})$/);
+        if (subjMatch) {
+          const [, stageCode, key, salt4, checksum] = subjMatch;
+          const expectedCs = computeSubjectChecksum(stageCode, key, salt4);
+          if (checksum !== expectedCs) {
+            return { valid: false, reason: 'كود المادة غير صالح، يرجى التأكد من صحة الكود.' };
+          }
+
+          const targetStage = CODE_PREFIX_TO_STAGE[stageCode];
+          if (targetStage !== selectedStage) {
+            return {
+              valid: false,
+              reason: `كود المادة هذا مخصص لمرحلة "${STAGE_LABELS[targetStage]}" فقط.`
+            };
+          }
+
+          const subjectId = decodeSubjectKey(key);
+          const subjObj = state.subjects.find(
+            (s) => s.id === subjectId && (!s.stages || s.stages.includes(selectedStage))
+          );
+
+          if (!subjObj) {
+            return {
+              valid: false,
+              reason: 'المادة المرتبطة بهذا الكود غير متوفرة حالياً في هذه المرحلة.'
+            };
+          }
+
+          return {
+            valid: true,
+            type: 'subject',
+            subjectId: subjObj.id,
+            subjectName: subjObj.name,
+            code
+          };
+        }
+
+        return {
+          valid: false,
+          reason: 'كود التفعيل غير صحيح. يمكنك تجربة STUDENT100 (تاسع) أو SCI2026 (علمي) أو LIT2026 (أدبي) أو LIN-2026-99 أو كود مادة محددة.'
+        };
+      }
+
+      function generateInstituteCode(prefix) {
+        const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+        const sum = rand4.split('').reduce((acc, d) => acc + Number(d), 0);
+        const checksum = String(((sum * 7 + 13) % 90) + 10);
+        return `${prefix}-${rand4}-${checksum}`;
+      }
+
+      function isSubjectUnlocked(subjectId) {
+        if (!state.user) return false;
+        if (state.user.activated) return true;
+        return Array.isArray(state.user.unlockedSubjects) && state.user.unlockedSubjects.includes(subjectId);
+      }
+
+      function getStageSubjects() {
+        if (!state.user) return state.subjects;
+        return state.subjects.filter((s) => !s.stages || s.stages.includes(state.user.stage));
+      }
+
+      function getStageQuestions() {
+        if (!state.user) return state.questions;
+        const allowedSubjIds = new Set(getStageSubjects().map((s) => s.id));
+        return state.questions.filter(
+          (q) => allowedSubjIds.has(q.subject) && (q.stage === 'all' || q.stage === state.user.stage)
+        );
+      }
+
+      /* ================= 6. الوضع الليلي والتنقل ================= */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        InternalStorage.setKV(KEYS.THEME, theme);
+        const isDark = theme === 'dark';
+        $('icon-moon').classList.toggle('hidden', isDark);
+        $('icon-sun').classList.toggle('hidden', !isDark);
+      }
+
+      function showAppShell(show) {
+        $('activation-screen').classList.toggle('hidden', show);
+        $('activation-screen').classList.toggle('active', !show);
+        $('app-shell').classList.toggle('hidden', !show);
+      }
+
+      function switchView(viewId) {
+        ['dashboard-view', 'quiz-view', 'result-view', 'weakness-view', 'admin-view'].forEach((id) => {
+          $(id).classList.toggle('hidden', id !== viewId);
+          $(id).classList.toggle('active', id === viewId);
+        });
+        $('nav-home-btn').classList.toggle('active', viewId === 'dashboard-view');
+        $('nav-weakness-btn').classList.toggle('active', viewId === 'weakness-view');
+
+        if (viewId === 'dashboard-view') renderDashboard();
+        if (viewId === 'weakness-view') renderWeaknessView();
+        if (viewId === 'admin-view') renderAdminPanel();
+      }
+
+      function updateWeaknessBadge() {
+        const validIds = new Set(state.questions.map((q) => q.id));
+        const activeMistakes = state.mistakes.filter((id) => validIds.has(id));
+        const count = activeMistakes.length;
+        const badge = $('weakness-badge');
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+      }
+
+      /* ================= 7. لوحة تحكم الطالب ================= */
+      function renderDashboard() {
+        if (!state.user) return;
+        if (!Array.isArray(state.user.unlockedSubjects)) state.user.unlockedSubjects = [];
+
+        const stageTitle = STAGE_LABELS[state.user.stage] || 'طالب';
+        $('welcome-name').textContent = state.user.name;
+        $('stage-badge').textContent = stageTitle;
+        $('subjects-section-title').textContent = `مواد ${stageTitle}`;
+
+        const statusBadge = $('status-badge');
+        const unlockedCount = state.user.unlockedSubjects.length;
+
+        if (state.user.activated) {
+          statusBadge.textContent = '✓ حساب مفعّل بالكامل';
+          statusBadge.className = 'status-pill activated';
+          $('upgrade-banner').classList.add('hidden');
+        } else if (unlockedCount > 0) {
+          statusBadge.textContent = `تفعيل جزئي (${unlockedCount} مادة مفعّلة)`;
+          statusBadge.className = 'status-pill partial';
+          $('upgrade-banner-text').textContent = `النسخة التجريبية نشطة • لديك (${unlockedCount}) مادة مفتوحة بالكامل. يمكنك تفعيل مادة أخرى أو المرحلة كاملة.`;
+          $('open-upgrade-modal-btn').textContent = 'تفعيل كود إضافي';
+          $('upgrade-banner').classList.remove('hidden');
+        } else {
+          statusBadge.textContent = 'نسخة تجريبية محدودة';
+          statusBadge.className = 'status-pill trial';
+          $('upgrade-banner-text').textContent = 'أنت تستخدم النسخة التجريبية (الوحدة الأولى فقط).';
+          $('open-upgrade-modal-btn').textContent = 'تفعيل الكود الآن';
+          $('upgrade-banner').classList.remove('hidden');
+        }
+
+        const stageQs = getStageQuestions();
+        const solvedSet = new Set(state.progress.solvedIds);
+        const solvedInStage = stageQs.filter((q) => solvedSet.has(q.id)).length;
+        const pct = stageQs.length ? Math.round((solvedInStage / stageQs.length) * 100) : 0;
+        const accuracy = state.progress.totalAttempts
+          ? Math.round((state.progress.correctCount / state.progress.totalAttempts) * 100)
+          : 0;
+
+        $('overall-progress-text').textContent = `${pct}%`;
+        $('overall-progress-bar').style.width = `${pct}%`;
+        $('solved-count').textContent = solvedInStage;
+        $('accuracy-rate').textContent = `${accuracy}%`;
+
+        updateWeaknessBadge();
+
+        const grid = $('subjects-grid');
+        grid.innerHTML = '';
+        const visibleSubjects = getStageSubjects();
+
+        if (visibleSubjects.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column:1/-1; text-align:center; padding:32px;">
+              <p class="subtitle">لا توجد مواد دراسية مضافة لهذه المرحلة حالياً. يمكن إضافتها من لوحة الإدارة.</p>
+            </div>`;
+          return;
+        }
+
+        visibleSubjects.forEach((subj) => {
+          const qs = stageQs.filter((q) => q.subject === subj.id);
+          const units = [...new Set(qs.map((q) => q.unit))];
+          const unlocked = isSubjectUnlocked(subj.id);
+          const hasLockedUnits = !unlocked && units.some((u) => u > 1);
+          const solvedSubj = qs.filter((q) => solvedSet.has(q.id)).length;
+
+          const topBadge = (!state.user.activated && unlocked)
+            ? '<span class="subject-unlocked-badge">مفعّلة بالكامل ✓</span>'
+            : '<span class="offline-ready-badge">Offline Ready ✓</span>';
+
+          const card = document.createElement('div');
+          card.className = 'subject-card card';
+          card.innerHTML = `
+            <div>
+              <div class="subject-top">
+                <div class="subject-icon">${escapeHTML(subj.icon)}</div>
+                ${topBadge}
+              </div>
+              <h4>${escapeHTML(subj.name)}</h4>
+              <p class="subject-meta">${escapeHTML(subj.desc)}</p>
+            </div>
+            <div class="subject-footer">
+              <span>${qs.length} سؤال • تم حل ${solvedSubj}</span>
+              ${hasLockedUnits ? '<span class="lock-tag">🔒 بعض الوحدات مقفلة</span>' : '<span>ابدأ التدريب ←</span>'}
+            </div>
+          `;
+          card.addEventListener('click', () => openSubjectModal(subj));
+          grid.appendChild(card);
+        });
+      }
+
+      /* ================= 8. نافذة المادة والاختبارات ================= */
+      function openSubjectModal(subject) {
+        state.currentSubject = subject;
+        const unlocked = isSubjectUnlocked(subject.id);
+
+        $('modal-subject-title').textContent = `${subject.icon} ${subject.name}`;
+        $('modal-subject-status').textContent = unlocked
+          ? 'مادة مفعّلة بالكامل (جميع الوحدات مفتوحة) ✓'
+          : 'نسخة تجريبية (الوحدة الأولى مفتوحة فقط)';
+
+        const stageQs = getStageQuestions().filter((q) => q.subject === subject.id);
+        const unitsMap = new Map();
+        stageQs.forEach((q) => {
+          if (!unitsMap.has(q.unit)) {
+            unitsMap.set(q.unit, { unit: q.unit, name: q.unitName || `الوحدة ${q.unit}`, questions: [] });
+          }
+          unitsMap.get(q.unit).questions.push(q);
+        });
+
+        const unitsList = $('modal-units-list');
+        unitsList.innerHTML = '';
+
+        if (unitsMap.size === 0) {
+          unitsList.innerHTML = '<p class="hint-text">لا توجد أسئلة مضافة لهذه المادة في مرحلتك حالياً. يمكنك إضافتها من لوحة الإدارة.</p>';
+        } else {
+          Array.from(unitsMap.values())
+            .sort((a, b) => a.unit - b.unit)
+            .forEach((u) => {
+              const isLocked = !unlocked && u.unit > 1;
+              const row = document.createElement('div');
+              row.className = `unit-row ${isLocked ? 'locked' : ''}`;
+              row.innerHTML = `
+                <div>
+                  <div class="unit-title">${isLocked ? '🔒 ' : ''}الوحدة ${u.unit}: ${escapeHTML(u.name)}</div>
+                  <div class="unit-count">${u.questions.length} أسئلة مؤتمتة</div>
+                </div>
+                <button type="button" class="btn btn-sm ${isLocked ? 'btn-outline' : 'btn-primary'}">
+                  ${isLocked ? 'مقفلة (فعّل الكود)' : 'بدء الاختبار'}
+                </button>
+              `;
+              row.querySelector('button').addEventListener('click', () => {
+                if (isLocked) {
+                  closeSubjectModal();
+                  openUpgradeModal();
+                  return;
+                }
+                closeSubjectModal();
+                startQuiz({
+                  mode: 'unit',
+                  title: `${subject.name} - الوحدة ${u.unit}`,
+                  items: u.questions,
+                  useTimer: $('exam-timer-toggle').checked
+                });
+              });
+              unitsList.appendChild(row);
+            });
+        }
+
+        const compBtn = $('start-comprehensive-btn');
+        compBtn.textContent = unlocked ? '📝 اختبار شامل للمادة' : '🔒 اختبار شامل للمادة';
+        compBtn.onclick = () => {
+          if (!unlocked) {
+            closeSubjectModal();
+            openUpgradeModal();
+            return;
+          }
+          if (stageQs.length === 0) return showToast('لا توجد أسئلة كافية في هذه المادة.');
+          closeSubjectModal();
+          startQuiz({
+            mode: 'comprehensive',
+            title: `اختبار شامل - ${subject.name}`,
+            items: stageQs,
+            useTimer: $('exam-timer-toggle').checked
+          });
+        };
+
+        $('start-quick-quiz-btn').onclick = () => {
+          const unlockedQs = unlocked ? stageQs : stageQs.filter((q) => q.unit === 1);
+          if (unlockedQs.length === 0) return showToast('لا توجد أسئلة متاحة حالياً.');
+          const shuffled = [...unlockedQs].sort(() => Math.random() - 0.5).slice(0, 10);
+          closeSubjectModal();
+          startQuiz({
+            mode: 'quick',
+            title: `اختبار سريع (10 دقائق) - ${subject.name}`,
+            items: shuffled,
+            useTimer: true,
+            fixedMinutes: 10
+          });
+        };
+
+        $('subject-modal').classList.remove('hidden');
+      }
+
+      function closeSubjectModal() { $('subject-modal').classList.add('hidden'); }
+
+      /* ================= 9. محرك الاختبارات المؤتمتة ================= */
+      function stopQuizTimer() {
+        if (state.quiz.timerInterval) {
+          clearInterval(state.quiz.timerInterval);
+          state.quiz.timerInterval = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const s = Math.max(0, state.quiz.secondsLeft);
+        const mins = String(Math.floor(s / 60)).padStart(2, '0');
+        const secs = String(s % 60).padStart(2, '0');
+        $('quiz-timer-display').textContent = `${mins}:${secs}`;
+      }
+
+      function startQuiz({ mode, title, items, useTimer = false, fixedMinutes = null }) {
+        stopQuizTimer();
+        state.quiz = {
+          active: true,
+          mode,
+          title,
+          items: [...items],
+          index: 0,
+          score: 0,
+          answeredCurrent: false,
+          timerInterval: null,
+          secondsLeft: useTimer ? (fixedMinutes ? fixedMinutes * 60 : Math.max(items.length * 90, 180)) : 0
+        };
+
+        $('quiz-title').textContent = title;
+        switchView('quiz-view');
+
+        if (useTimer) {
+          $('quiz-timer-badge').classList.remove('hidden');
+          updateTimerUI();
+          state.quiz.timerInterval = setInterval(() => {
+            state.quiz.secondsLeft--;
+            updateTimerUI();
+            if (state.quiz.secondsLeft <= 0) {
+              stopQuizTimer();
+              showToast('انتهى وقت الاختبار!');
+              finishQuiz();
+            }
+          }, 1000);
+        } else {
+          $('quiz-timer-badge').classList.add('hidden');
+        }
+
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = state.quiz.items[state.quiz.index];
+        const total = state.quiz.items.length;
+        state.quiz.answeredCurrent = false;
+
+        $('quiz-progress-text').textContent = `السؤال ${state.quiz.index + 1} من ${total}`;
+        $('quiz-progress-fill').style.width = `${Math.round(((state.quiz.index + 1) / total) * 100)}%`;
+        $('quiz-unit-tag').textContent = `الوحدة ${q.unit}: ${q.unitName}`;
+        $('quiz-question-text').innerHTML = q.question;
+
+        $('why-wrong-box').classList.add('hidden');
+        $('quiz-next-btn').classList.add('hidden');
+
+        const list = $('quiz-options-list');
+        list.innerHTML = '';
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${escapeHTML(optText)}</span>`;
+          btn.addEventListener('click', () => handleAnswer(idx));
+          list.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (state.quiz.answeredCurrent) return;
+        state.quiz.answeredCurrent = true;
+
+        const q = state.quiz.items[state.quiz.index];
+        const isCorrect = selectedIdx === q.correctIndex;
+        const buttons = $('quiz-options-list').querySelectorAll('.option-btn');
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.correctIndex) btn.classList.add('correct');
+          else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
+        });
+
+        state.progress.totalAttempts++;
+        if (!state.progress.solvedIds.includes(q.id)) state.progress.solvedIds.push(q.id);
+
+        const feedbackBox = $('why-wrong-box');
+        feedbackBox.classList.remove('hidden', 'is-wrong', 'is-correct');
+
+        if (isCorrect) {
+          state.quiz.score++;
+          state.progress.correctCount++;
+
+          if (state.mistakes.includes(q.id)) {
+            state.mistakes = state.mistakes.filter((id) => id !== q.id);
+            InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+            updateWeaknessBadge();
+            $('why-wrong-title').textContent = 'أحسنت! تمت إزالة السؤال من قائمة نقاط ضعفك 🎉';
+          } else {
+            $('why-wrong-title').textContent = 'إجابة صحيحة وموفقة!';
+          }
+
+          $('why-wrong-icon').textContent = '✅';
+          feedbackBox.classList.add('is-correct');
+          $('why-wrong-correct-line').textContent = '';
+          $('why-wrong-explanation').textContent = q.correctMessage || q.explanation || 'إجابة صحيحة! أحسنت التركيز.';
+        } else {
+          if (!state.mistakes.includes(q.id)) {
+            state.mistakes.push(q.id);
+            InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+            updateWeaknessBadge();
+          }
+
+          $('why-wrong-icon').textContent = '❌';
+          feedbackBox.classList.add('is-wrong');
+          $('why-wrong-title').textContent = 'إجابة خاطئة — لماذا أخطأت؟';
+          $('why-wrong-correct-line').textContent = `الإجابة الصحيحة هي: (${LETTERS[q.correctIndex]}) ${q.options[q.correctIndex]}`;
+          $('why-wrong-explanation').textContent = q.wrongMessage || q.explanation || 'يرجى مراجعة الدرس والتأكد من الفكرة.';
+        }
+
+        InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+
+        const nextBtn = $('quiz-next-btn');
+        nextBtn.textContent = state.quiz.index + 1 < state.quiz.items.length ? 'السؤال التالي' : 'عرض النتيجة';
+        nextBtn.classList.remove('hidden');
+      }
+
+      function finishQuiz() {
+        stopQuizTimer();
+        const total = state.quiz.items.length;
+        const score = state.quiz.score;
+        const pct = total ? Math.round((score / total) * 100) : 0;
+
+        $('result-subtitle').textContent = state.quiz.title;
+        $('result-percent-text').textContent = `${pct}%`;
+        $('result-score-text').textContent = `أجبت بشكل صحيح على ${score} من أصل ${total} أسئلة`;
+
+        let msg = 'عمل رائع! استمر على هذا المستوى المتميز.';
+        if (pct < 50) msg = 'لا بأس، راجع أخطاءك في صفحة "نقاط ضعفي" وأعد المحاولة لتثبيت المعلومة.';
+        else if (pct < 80) msg = 'نتيجة جيدة جداً! بقي القليل للوصول إلى الدرجة التامة.';
+        $('result-feedback-msg').textContent = msg;
+
+        switchView('result-view');
+      }
+
+      /* ================= 10. صفحة نقاط ضعفي ================= */
+      function renderWeaknessView() {
+        const mistakeSet = new Set(state.mistakes);
+        const wrongQuestions = state.questions.filter((q) => mistakeSet.has(q.id));
+
+        $('weakness-total-count').textContent = wrongQuestions.length;
+        $('retest-all-weakness-btn').disabled = wrongQuestions.length === 0;
+
+        const container = $('weakness-groups-container');
+        container.innerHTML = '';
+
+        if (wrongQuestions.length === 0) {
+          container.innerHTML = `
+            <div class="card" style="text-align:center; padding: 36px;">
+              <div style="font-size:2.4rem; margin-bottom:8px;">🌟</div>
+              <h3>قائمة نقاط ضعفك فارغة!</h3>
+              <p class="subtitle">كل الأسئلة التي تتدرب عليها وتجيبها بشكل صحيح تُحفظ لصالحك.</p>
+            </div>`;
+          return;
+        }
+
+        const bySubject = new Map();
+        wrongQuestions.forEach((q) => {
+          if (!bySubject.has(q.subject)) bySubject.set(q.subject, []);
+          bySubject.get(q.subject).push(q);
+        });
+
+        bySubject.forEach((list, subjId) => {
+          const subjInfo = state.subjects.find((s) => s.id === subjId) || { name: subjId, icon: '📘' };
+          const card = document.createElement('div');
+          card.className = 'card weakness-group-card';
+          card.innerHTML = `
+            <div class="weakness-group-head">
+              <h4>${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)} (${list.length} أخطاء)</h4>
+              <button type="button" class="btn btn-sm btn-accent retest-subj-btn">إعادة اختبار أخطاء المادة</button>
+            </div>
+            <div>
+              ${list.map((q) => `
+                <div class="weakness-item">
+                  <div class="weakness-item-q">${q.question}</div>
+                  <div class="weakness-item-meta">الوحدة ${q.unit}: ${escapeHTML(q.unitName)} • الحل الصحيح: ${escapeHTML(q.options[q.correctIndex])}</div>
+                </div>
+              `).join('')}
+            </div>`;
+          card.querySelector('.retest-subj-btn').addEventListener('click', () => {
+            startQuiz({ mode: 'weakness', title: `إعادة اختبار أخطائي - ${subjInfo.name}`, items: list });
+          });
+          container.appendChild(card);
+        });
+
+        $('retest-all-weakness-btn').onclick = () => {
+          startQuiz({ mode: 'weakness', title: 'إعادة اختبار جميع أخطائي', items: wrongQuestions });
+        };
+      }
+
+      /* ================= 11. لوحة الإدارة المطورة (أكواد + مواد + وحدات وأسئلة) ================= */
+      function openAdminLogin() {
+        $('admin-password-input').value = '';
+        $('admin-login-error').classList.add('hidden');
+        $('admin-login-modal').classList.remove('hidden');
+      }
+
+      function switchAdminTab(tabName) {
+        document.querySelectorAll('.admin-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.adminTab === tabName);
+        });
+        ['codes', 'subjects', 'questions'].forEach((t) => {
+          $(`admin-tab-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+      }
+
+      function updateAdminCounters() {
+        $('admin-total-subj').textContent = state.subjects.length;
+        $('admin-total-q').textContent = state.questions.length;
+        $('admin-tab-subj-count').textContent = state.subjects.length;
+        $('admin-tab-q-count').textContent = state.questions.length;
+        $('admin-db-engine').textContent = InternalStorage.engineName;
+      }
+
+      function syncGenSubjectDropdown() {
+        const mode = $('gen-code-stage').value;
+        const picker = $('gen-subj-picker');
+        picker.classList.toggle('hidden', mode !== 'SUBJ');
+        if (mode !== 'SUBJ') return;
+
+        const targetStage = $('gen-subj-stage').value;
+        const select = $('gen-subj-id');
+        const prev = select.value;
+
+        const list = state.subjects.filter((s) => !s.stages || s.stages.includes(targetStage));
+        select.innerHTML = '';
+
+        if (list.length === 0) {
+          select.innerHTML = '<option value="">لا توجد مواد لهذا الصف</option>';
+        } else {
+          list.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.icon} ${s.name}`;
+            select.appendChild(opt);
+          });
+          if (prev && [...select.options].some((o) => o.value === prev)) {
+            select.value = prev;
+          }
+        }
+      }
+
+      function syncAqSubjectsByStage(preferredSubjId = null) {
+        const selectedStage = $('aq-stage').value;
+        const aqSelect = $('aq-subject');
+        const prevVal = preferredSubjId || aqSelect.value;
+
+        const matchingSubjects = state.subjects.filter((s) => {
+          if (selectedStage === 'all') return true;
+          return !s.stages || s.stages.includes(selectedStage);
+        });
+
+        aqSelect.innerHTML = '';
+        if (matchingSubjects.length === 0) {
+          aqSelect.innerHTML = '<option value="">لا توجد مواد لهذه المرحلة</option>';
+        } else {
+          matchingSubjects.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.icon} ${s.name}`;
+            aqSelect.appendChild(opt);
+          });
+        }
+
+        if (prevVal && [...aqSelect.options].some((o) => o.value === prevVal)) {
+          aqSelect.value = prevVal;
+        }
+        renderUnitQuickChips();
+      }
+
+      function syncFilterSubjectsDropdown() {
+        const filterSelect = $('q-filter-subject');
+        const prevFilter = filterSelect.value;
+        filterSelect.innerHTML = '<option value="filter_all">كل المواد</option>';
+        state.subjects.forEach((s) => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = `${s.icon} ${s.name}`;
+          filterSelect.appendChild(opt);
+        });
+        if ([...filterSelect.options].some((o) => o.value === prevFilter)) filterSelect.value = prevFilter;
+      }
+
+      function renderUnitQuickChips() {
+        const container = $('aq-unit-chips');
+        const subjId = $('aq-subject').value;
+        const stageVal = $('aq-stage').value;
+        const currentUnitNum = Number($('aq-unit').value) || 1;
+        container.innerHTML = '';
+
+        if (!subjId) {
+          container.innerHTML = '<span class="hint-text" style="margin:0;">أضف مادة دراسية أولاً</span>';
+          return;
+        }
+
+        const unitMap = new Map();
+        state.questions.forEach((q) => {
+          if (q.subject !== subjId) return;
+          if (stageVal !== 'all' && q.stage !== 'all' && q.stage !== stageVal) return;
+          if (!unitMap.has(q.unit)) unitMap.set(q.unit, q.unitName || `الوحدة ${q.unit}`);
+        });
+
+        const sortedUnits = Array.from(unitMap.entries()).sort((a, b) => a[0] - b[0]);
+        let maxUnit = 0;
+
+        sortedUnits.forEach(([uNum, uName]) => {
+          if (uNum > maxUnit) maxUnit = uNum;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `unit-chip ${uNum === currentUnitNum ? 'active' : ''}`;
+          chip.textContent = `الوحدة ${uNum}: ${uName}`;
+          chip.addEventListener('click', () => {
+            $('aq-unit').value = uNum;
+            $('aq-unit-name').value = uName;
+            renderUnitQuickChips();
+          });
+          container.appendChild(chip);
+        });
+
+        const newChip = document.createElement('button');
+        newChip.type = 'button';
+        newChip.className = 'unit-chip new-unit';
+        newChip.textContent = `+ وحدة جديدة (رقم ${maxUnit + 1})`;
+        newChip.addEventListener('click', () => {
+          $('aq-unit').value = maxUnit + 1;
+          $('aq-unit-name').value = '';
+          renderUnitQuickChips();
+          $('aq-unit-name').focus();
+        });
+        container.appendChild(newChip);
+      }
+
+      function updateOptionCardHighlights() {
+        const checked = document.querySelector('input[name="aq-correct-radio"]:checked');
+        const val = checked ? checked.value : '0';
+        document.querySelectorAll('.option-editor-card').forEach((card) => {
+          card.classList.toggle('is-correct', card.dataset.optCard === val);
+        });
+      }
+
+      function renderAdminPanel() {
+        updateAdminCounters();
+        syncGenSubjectDropdown();
+        syncFilterSubjectsDropdown();
+        syncAqSubjectsByStage();
+        renderGeneratedCodes();
+        renderAdminSubjectsList();
+        renderAdminQuestionsList();
+      }
+
+      function renderGeneratedCodes() {
+        const list = $('generated-codes-list');
+        list.innerHTML = '';
+        if (state.generatedCodes.length === 0) {
+          list.innerHTML = '<p class="hint-text">لم يتم توليد أكواد بعد.</p>';
+          return;
+        }
+        state.generatedCodes.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'code-row';
+          row.innerHTML = `
+            <div>
+              <code>${escapeHTML(item.code)}</code>
+              <small class="hint-text" style="display:inline; margin-right:8px;">${escapeHTML(item.label)}</small>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline copy-code-btn">نسخ</button>`;
+          row.querySelector('.copy-code-btn').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(item.code); } catch (_) {}
+            showToast(`تم نسخ الكود: ${item.code}`);
+          });
+          list.appendChild(row);
+        });
+      }
+
+      /* --- إدارة المواد (مصفاة حسب الصف المحدد أولاً) --- */
+      function applyDefaultStageCheckboxesForFilter() {
+        const selectedStage = $('admin-subj-stage-filter').value;
+        document.querySelectorAll('input[name="subj-stage"]').forEach((cb) => {
+          cb.checked = (cb.value === selectedStage);
+        });
+      }
+
+      function resetSubjectForm() {
+        $('subj-edit-id').value = '';
+        $('subj-form-title').textContent = 'إضافة مادة دراسية جديدة';
+        $('subj-submit-btn').textContent = 'حفظ المادة';
+        $('subj-cancel-edit-btn').classList.add('hidden');
+        $('subject-form').reset();
+        $('subj-icon-input').value = '📘';
+        applyDefaultStageCheckboxesForFilter();
+      }
+
+      function renderAdminSubjectsList() {
+        const container = $('admin-subjects-list');
+        const selectedStage = $('admin-subj-stage-filter').value;
+        const stageLabel = STAGE_LABELS[selectedStage] || selectedStage;
+
+        const filteredSubjects = state.subjects.filter(
+          (subj) => !subj.stages || subj.stages.includes(selectedStage)
+        );
+
+        $('admin-filtered-subj-count').textContent = filteredSubjects.length;
+        $('admin-filtered-subj-subtitle').textContent = `عرض مواد صف "${stageLabel}" فقط:`;
+        container.innerHTML = '';
+
+        if (filteredSubjects.length === 0) {
+          container.innerHTML = `<p class="hint-text">لا توجد مواد مضافة لصف "${escapeHTML(stageLabel)}" حالياً. يمكنك إضافة مادة جديدة من النموذج المجاور.</p>`;
+          return;
+        }
+
+        filteredSubjects.forEach((subj) => {
+          const qCount = state.questions.filter(
+            (q) => q.subject === subj.id && (q.stage === 'all' || q.stage === selectedStage)
+          ).length;
+          const stagesText = (subj.stages && subj.stages.length)
+            ? subj.stages.map((st) => STAGE_LABELS[st] || st).join(' • ')
+            : 'جميع المراحل';
+
+          const item = document.createElement('div');
+          item.className = 'admin-list-item';
+          item.innerHTML = `
+            <div class="admin-item-body">
+              <div class="admin-item-title">${escapeHTML(subj.icon)} ${escapeHTML(subj.name)}</div>
+              <div class="admin-item-meta"><span>${escapeHTML(subj.desc)}</span></div>
+              <div class="admin-item-meta" style="margin-top:4px;">
+                <span class="tag-pill" style="margin:0;">${escapeHTML(stagesText)}</span>
+                <span>• ${qCount} سؤال في هذا الصف</span>
+              </div>
+            </div>
+            <div class="admin-item-actions">
+              <button type="button" class="btn btn-sm btn-outline edit-subj-btn">تعديل</button>
+              <button type="button" class="btn btn-sm btn-danger-outline del-subj-btn">حذف</button>
+            </div>
+          `;
+
+          item.querySelector('.edit-subj-btn').addEventListener('click', () => {
+            $('subj-edit-id').value = subj.id;
+            $('subj-name-input').value = subj.name;
+            $('subj-icon-input').value = subj.icon;
+            $('subj-desc-input').value = subj.desc;
+            const activeStages = subj.stages || ['ninth', 'bac_sci', 'bac_lit'];
+            document.querySelectorAll('input[name="subj-stage"]').forEach((cb) => {
+              cb.checked = activeStages.includes(cb.value);
+            });
+            $('subj-form-title').textContent = `تعديل مادة: ${subj.name}`;
+            $('subj-submit-btn').textContent = 'تحديث المادة';
+            $('subj-cancel-edit-btn').classList.remove('hidden');
+            $('subj-name-input').focus();
+          });
+
+          item.querySelector('.del-subj-btn').addEventListener('click', () => {
+            const totalSubjQ = state.questions.filter((q) => q.subject === subj.id).length;
+            const msg = totalSubjQ > 0
+              ? `هل أنت متأكد من حذف مادة "${subj.name}"؟ سيتم أيضاً حذف (${totalSubjQ}) سؤال مرتبط بها.`
+              : `هل أنت متأكد من حذف مادة "${subj.name}"؟`;
+            openConfirmModal('حذف المادة الدراسية', msg, async () => {
+              state.subjects = state.subjects.filter((s) => s.id !== subj.id);
+              const removedQIds = new Set(state.questions.filter((q) => q.subject === subj.id).map((q) => q.id));
+              state.questions = state.questions.filter((q) => q.subject !== subj.id);
+              state.mistakes = state.mistakes.filter((id) => !removedQIds.has(id));
+              state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
+
+              await InternalStorage.saveAllSubjects(state.subjects);
+              await InternalStorage.saveAllQuestions(state.questions);
+              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+              await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+
+              if ($('subj-edit-id').value === subj.id) resetSubjectForm();
+              updateWeaknessBadge();
+              renderAdminPanel();
+              showToast(`تم حذف مادة "${subj.name}".`);
+            });
+          });
+
+          container.appendChild(item);
+        });
+      }
+
+      /* --- إدارة الأسئلة --- */
+      function clearQuestionBodyOnly() {
+        $('aq-question').value = '';
+        $('aq-opt-0').value = '';
+        $('aq-opt-1').value = '';
+        $('aq-opt-2').value = '';
+        $('aq-opt-3').value = '';
+        $('aq-correct-msg').value = '';
+        $('aq-wrong-msg').value = '';
+        const firstRadio = document.querySelector('input[name="aq-correct-radio"][value="0"]');
+        if (firstRadio) firstRadio.checked = true;
+        updateOptionCardHighlights();
+      }
+
+      function resetQuestionForm() {
+        $('aq-edit-id').value = '';
+        $('aq-form-title').textContent = 'إضافة وحدة وسؤال مؤتمت جديد';
+        $('aq-submit-btn').textContent = '💾 حفظ السؤال وإضافة سؤال آخر';
+        $('aq-cancel-edit-btn').classList.add('hidden');
+        $('add-question-form').reset();
+        $('aq-keep-unit').checked = true;
+        $('aq-unit').value = 1;
+        syncAqSubjectsByStage();
+        updateOptionCardHighlights();
+      }
+
+      function renderAdminQuestionsList() {
+        const container = $('admin-questions-list');
+        const searchVal = ($('q-filter-search').value || '').trim().toLowerCase();
+        const stageVal = $('q-filter-stage').value;
+        const subjVal = $('q-filter-subject').value;
+
+        const filtered = state.questions.filter((q) => {
+          if (stageVal !== 'filter_all' && q.stage !== stageVal) return false;
+          if (subjVal !== 'filter_all' && q.subject !== subjVal) return false;
+          if (searchVal) {
+            const plainQ = q.question.replace(/<[^>]+>/g, '').toLowerCase();
+            const unitN = (q.unitName || '').toLowerCase();
+            if (!plainQ.includes(searchVal) && !unitN.includes(searchVal)) return false;
+          }
+          return true;
+        });
+
+        $('admin-q-filter-count').textContent = `عرض ${filtered.length} من أصل ${state.questions.length} سؤال`;
+        container.innerHTML = '';
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<p class="hint-text">لا توجد أسئلة مطابقة للبحث أو التصفية الحالية.</p>';
+          return;
+        }
+
+        filtered.forEach((q) => {
+          const subjInfo = state.subjects.find((s) => s.id === q.subject) || { name: q.subject, icon: '📘' };
+          const okPreview = q.correctMessage || q.explanation || '—';
+          const errPreview = q.wrongMessage || q.explanation || '—';
+
+          const item = document.createElement('div');
+          item.className = 'admin-list-item';
+          item.innerHTML = `
+            <div class="admin-item-body">
+              <div class="admin-item-meta" style="margin-bottom:6px;">
+                <span class="tag-pill" style="margin:0;">${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)}</span>
+                <span class="tag-pill" style="margin:0;">${escapeHTML(STAGE_LABELS[q.stage] || q.stage)}</span>
+                <span>الوحدة ${q.unit}: ${escapeHTML(q.unitName)}</span>
+              </div>
+              <div class="admin-item-title">${q.question}</div>
+              <div class="admin-item-meta">
+                <span>الإجابة الصحيحة: <strong>(${LETTERS[q.correctIndex]}) ${escapeHTML(q.options[q.correctIndex] || '')}</strong></span>
+              </div>
+              <div class="mini-feedback-preview">
+                <span class="mini-fb-ok">✅ عند الصواب: ${escapeHTML(okPreview)}</span>
+                <span class="mini-fb-err">❌ عند الخطأ: ${escapeHTML(errPreview)}</span>
+              </div>
+            </div>
+            <div class="admin-item-actions">
+              <button type="button" class="btn btn-sm btn-outline edit-q-btn">تعديل</button>
+              <button type="button" class="btn btn-sm btn-danger-outline del-q-btn">حذف</button>
+            </div>
+          `;
+
+          item.querySelector('.edit-q-btn').addEventListener('click', () => {
+            $('aq-edit-id').value = q.id;
+            $('aq-stage').value = q.stage || 'all';
+            syncAqSubjectsByStage(q.subject);
+            $('aq-unit').value = q.unit || 1;
+            $('aq-unit-name').value = q.unitName || '';
+            renderUnitQuickChips();
+
+            $('aq-question').value = q.question || '';
+            $('aq-opt-0').value = q.options[0] || '';
+            $('aq-opt-1').value = q.options[1] || '';
+            $('aq-opt-2').value = q.options[2] || '';
+            $('aq-opt-3').value = q.options[3] || '';
+
+            const cIdx = String(q.correctIndex ?? 0);
+            const radio = document.querySelector(`input[name="aq-correct-radio"][value="${cIdx}"]`);
+            if (radio) radio.checked = true;
+            updateOptionCardHighlights();
+
+            $('aq-correct-msg').value = q.correctMessage || q.explanation || '';
+            $('aq-wrong-msg').value = q.wrongMessage || q.explanation || '';
+
+            $('aq-form-title').textContent = 'تعديل السؤال المحدد';
+            $('aq-submit-btn').textContent = 'حفظ التعديلات';
+            $('aq-cancel-edit-btn').classList.remove('hidden');
+            $('question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+
+          item.querySelector('.del-q-btn').addEventListener('click', () => {
+            openConfirmModal('حذف السؤال', 'هل أنت متأكد من حذف هذا السؤال نهائياً من بنك الأسئلة؟', async () => {
+              state.questions = state.questions.filter((x) => x.id !== q.id);
+              state.mistakes = state.mistakes.filter((id) => id !== q.id);
+              state.progress.solvedIds = state.progress.solvedIds.filter((id) => id !== q.id);
+
+              await InternalStorage.saveAllQuestions(state.questions);
+              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+              await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+
+              if ($('aq-edit-id').value === q.id) resetQuestionForm();
+              updateWeaknessBadge();
+              renderAdminPanel();
+              showToast('تم حذف السؤال بنجاح.');
+            });
+          });
+
+          container.appendChild(item);
+        });
+      }
+
+      function openUpgradeModal() {
+        $('upgrade-code-input').value = '';
+        $('upgrade-error').classList.add('hidden');
+        $('upgrade-modal').classList.remove('hidden');
+      }
+
+      /* ================= 12. دمج مواد وأسئلة البكالوريا عند الترقية من نسخة أقدم ================= */
+      async function migrateLegacyDataIfNeeded() {
+        const migrated = await InternalStorage.getKV(KEYS.MIGRATED_V2, false);
+        if (migrated) return;
+
+        let changedSubjects = false;
+        const subjMap = new Map(state.subjects.map((s) => [s.id, s]));
+        DEFAULT_SUBJECTS.forEach((defSubj) => {
+          if (!subjMap.has(defSubj.id)) {
+            state.subjects.push(JSON.parse(JSON.stringify(defSubj)));
+            changedSubjects = true;
+          }
+        });
+        if (changedSubjects) await InternalStorage.saveAllSubjects(state.subjects);
+
+        let changedQuestions = false;
+        const qMap = new Map(state.questions.map((q) => [q.id, q]));
+        DEFAULT_QUESTIONS.forEach((defQ) => {
+          const existing = qMap.get(defQ.id);
+          if (!existing) {
+            state.questions.push(JSON.parse(JSON.stringify(defQ)));
+            changedQuestions = true;
+          } else if (!existing.correctMessage || !existing.wrongMessage) {
+            existing.correctMessage = existing.correctMessage || defQ.correctMessage;
+            existing.wrongMessage = existing.wrongMessage || defQ.wrongMessage;
+            changedQuestions = true;
+          }
+        });
+        if (changedQuestions) await InternalStorage.saveAllQuestions(state.questions);
+
+        await InternalStorage.setKV(KEYS.MIGRATED_V2, true);
+      }
+
+      /* ================= 13. ربط الأحداث ونقطة البداية ================= */
+      async function init() {
+        await InternalStorage.init();
+
+        const savedTheme = await InternalStorage.getKV(KEYS.THEME, 'light');
+        applyTheme(savedTheme);
+
+        state.user = await InternalStorage.getKV(KEYS.USER, null);
+        if (state.user && !Array.isArray(state.user.unlockedSubjects)) {
+          state.user.unlockedSubjects = [];
+        }
+
+        state.subjects = await InternalStorage.getAllSubjects();
+        state.questions = await InternalStorage.getAllQuestions();
+        state.progress = await InternalStorage.getKV(KEYS.PROGRESS, { solvedIds: [], correctCount: 0, totalAttempts: 0 });
+        state.mistakes = await InternalStorage.getKV(KEYS.MISTAKES, []);
+        state.generatedCodes = await InternalStorage.getKV(KEYS.GEN_CODES, []);
+
+        await migrateLegacyDataIfNeeded();
+
+        // نافذة التأكيد
+        $('confirm-ok-btn').addEventListener('click', async () => {
+          const cb = confirmCallback;
+          closeConfirmModal();
+          if (cb) await cb();
+        });
+        $('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+        $('confirm-cancel-x').addEventListener('click', closeConfirmModal);
+
+        // شاشة التفعيل
+        $('activation-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = $('student-name-input').value.trim();
+          const stage = $('stage-select').value;
+          const code = $('activation-code-input').value.trim();
+          const errBox = $('activation-error');
+
+          if (name.length < 3) {
+            errBox.textContent = 'يرجى إدخال الاسم الثلاثي بشكل صحيح.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (!code) {
+            errBox.textContent = 'أدخل كود التفعيل، أو اضغط على زر المتابعة بالنسخة التجريبية.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const check = validateActivationCode(code, stage);
+          if (!check.valid) {
+            errBox.textContent = check.reason;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          errBox.classList.add('hidden');
+
+          if (check.type === 'full') {
+            state.user = {
+              name,
+              stage,
+              activated: true,
+              unlockedSubjects: [],
+              codeUsed: check.code
+            };
+            await InternalStorage.setKV(KEYS.USER, state.user);
+            showAppShell(true);
+            switchView('dashboard-view');
+            showToast('تم تفعيل حسابك بالكامل وحفظه في التخزين الداخلي!');
+          } else {
+            state.user = {
+              name,
+              stage,
+              activated: false,
+              unlockedSubjects: [check.subjectId],
+              codeUsed: check.code
+            };
+            await InternalStorage.setKV(KEYS.USER, state.user);
+            showAppShell(true);
+            switchView('dashboard-view');
+            showToast(`تم تفعيل مادة "${check.subjectName}" بالكامل! وبقية المواد على النسخة التجريبية.`);
+          }
+        });
+
+        $('trial-btn').addEventListener('click', async () => {
+          const name = $('student-name-input').value.trim();
+          const stage = $('stage-select').value;
+          const errBox = $('activation-error');
+          if (name.length < 3) {
+            errBox.textContent = 'يرجى كتابة اسمك الثلاثي أولاً للمتابعة بالنسخة التجريبية.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          errBox.classList.add('hidden');
+          state.user = { name, stage, activated: false, unlockedSubjects: [], codeUsed: null };
+          await InternalStorage.setKV(KEYS.USER, state.user);
+          showAppShell(true);
+          switchView('dashboard-view');
+          showToast('مرحباً بك في النسخة التجريبية (الوحدة الأولى مفتوحة مجاناً).');
+        });
+
+        // أحداث التطبيق العامة
+        $('theme-toggle-btn').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+        $('nav-home-btn').addEventListener('click', () => { stopQuizTimer(); switchView('dashboard-view'); });
+        $('nav-weakness-btn').addEventListener('click', () => { stopQuizTimer(); switchView('weakness-view'); });
+        $('close-modal-btn').addEventListener('click', closeSubjectModal);
+        $('subject-modal').addEventListener('click', (e) => { if (e.target === $('subject-modal')) closeSubjectModal(); });
+
+        $('quiz-next-btn').addEventListener('click', () => {
+          if (state.quiz.index + 1 < state.quiz.items.length) {
+            state.quiz.index++;
+            renderQuestion();
+          } else {
+            finishQuiz();
+          }
+        });
+        $('quiz-exit-btn').addEventListener('click', () => { stopQuizTimer(); switchView('dashboard-view'); });
+        $('result-home-btn').addEventListener('click', () => switchView('dashboard-view'));
+        $('result-weakness-btn').addEventListener('click', () => switchView('weakness-view'));
+
+        $('open-upgrade-modal-btn').addEventListener('click', openUpgradeModal);
+        $('close-upgrade-btn').addEventListener('click', () => $('upgrade-modal').classList.add('hidden'));
+        $('confirm-upgrade-btn').addEventListener('click', async () => {
+          const check = validateActivationCode($('upgrade-code-input').value.trim(), state.user.stage);
+          if (!check.valid) {
+            $('upgrade-error').textContent = check.reason;
+            $('upgrade-error').classList.remove('hidden');
+            return;
+          }
+
+          if (!Array.isArray(state.user.unlockedSubjects)) {
+            state.user.unlockedSubjects = [];
+          }
+
+          if (check.type === 'full') {
+            state.user.activated = true;
+            state.user.codeUsed = check.code;
+            await InternalStorage.setKV(KEYS.USER, state.user);
+            $('upgrade-modal').classList.add('hidden');
+            renderDashboard();
+            showToast('تمت الترقية! جميع مواد ووحدات مرحلتك مفتوحة الآن.');
+          } else {
+            if (state.user.activated) {
+              $('upgrade-error').textContent = 'حسابك مفعّل بالكامل بالفعل وجميع المواد مفتوحة!';
+              $('upgrade-error').classList.remove('hidden');
+              return;
+            }
+            if (state.user.unlockedSubjects.includes(check.subjectId)) {
+              $('upgrade-error').textContent = `مادة "${check.subjectName}" مفعّلة لديك مسبقاً.`;
+              $('upgrade-error').classList.remove('hidden');
+              return;
+            }
+            state.user.unlockedSubjects.push(check.subjectId);
+            state.user.codeUsed = check.code;
+            await InternalStorage.setKV(KEYS.USER, state.user);
+            $('upgrade-modal').classList.add('hidden');
+            renderDashboard();
+            showToast(`تم تفعيل مادة "${check.subjectName}" بنجاح وإضافتها لحسابك!`);
+          }
+        });
+
+        $('logout-reset-btn').addEventListener('click', async () => {
+          await InternalStorage.removeKV(KEYS.USER);
+          state.user = null;
+          showAppShell(false);
+        });
+
+        // أحداث الإدارة
+        document.querySelectorAll('.admin-entry-trigger, #admin-trigger-btn').forEach((btn) => {
+          btn.addEventListener('click', openAdminLogin);
+        });
+        $('close-admin-login-btn').addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
+
+        const tryAdminLogin = () => {
+          if ($('admin-password-input').value === 'admin123') {
+            $('admin-login-modal').classList.add('hidden');
+            if (!state.user) {
+              state.user = { name: 'مدير النظام', stage: 'bac_sci', activated: true, unlockedSubjects: [], codeUsed: 'ADMIN' };
+              showAppShell(true);
+            }
+            switchView('admin-view');
+          } else {
+            $('admin-login-error').textContent = 'كلمة المرور غير صحيحة (الافتراضية: admin123).';
+            $('admin-login-error').classList.remove('hidden');
+          }
+        };
+        $('admin-login-btn').addEventListener('click', tryAdminLogin);
+        $('admin-password-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); tryAdminLogin(); }
+        });
+
+        $('admin-close-btn').addEventListener('click', () => switchView('dashboard-view'));
+
+        document.querySelectorAll('.admin-tab').forEach((tab) => {
+          tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
+        });
+
+        // أحداث مولّد الأكواد (مراحل + مادة محددة)
+        $('gen-code-stage').addEventListener('change', syncGenSubjectDropdown);
+        $('gen-subj-stage').addEventListener('change', syncGenSubjectDropdown);
+
+        $('generate-code-btn').addEventListener('click', async () => {
+          const prefix = $('gen-code-stage').value;
+
+          if (prefix === 'SUBJ') {
+            const stageVal = $('gen-subj-stage').value;
+            const subjId = $('gen-subj-id').value;
+            if (!subjId) {
+              return showToast('لا توجد مواد متاحة في هذا الصف لتوليد كود لها.');
+            }
+            const subjObj = state.subjects.find((s) => s.id === subjId);
+            const code = generateSubjectCode(stageVal, subjId);
+            const label = `مادة: ${subjObj ? subjObj.name : subjId} (${STAGE_LABELS[stageVal]})`;
+            state.generatedCodes.unshift({ code, label });
+            state.generatedCodes = state.generatedCodes.slice(0, 30);
+            await InternalStorage.setKV(KEYS.GEN_CODES, state.generatedCodes);
+            renderGeneratedCodes();
+            showToast(`تم توليد كود المادة: ${code}`);
+            return;
+          }
+
+          const labels = {
+            NIN: 'التاسع الأساسي',
+            SCI: 'بكالوريا علمي',
+            LIT: 'بكالوريا أدبي',
+            LIN: 'شامل المراحل'
+          };
+          const code = generateInstituteCode(prefix);
+          state.generatedCodes.unshift({ code, label: labels[prefix] });
+          state.generatedCodes = state.generatedCodes.slice(0, 30);
+          await InternalStorage.setKV(KEYS.GEN_CODES, state.generatedCodes);
+          renderGeneratedCodes();
+          showToast(`تم توليد الكود: ${code}`);
+        });
+
+        // اختيار الصف أولاً في تبويب إدارة المواد
+        $('admin-subj-stage-filter').addEventListener('change', () => {
+          renderAdminSubjectsList();
+          if (!$('subj-edit-id').value) {
+            applyDefaultStageCheckboxesForFilter();
+          }
+        });
+
+        // اختيار إيموجي سريع للمادة
+        document.querySelectorAll('.emoji-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            $('subj-icon-input').value = chip.dataset.emoji;
+          });
+        });
+
+        // حفظ أو تعديل مادة
+        $('subject-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const editId = $('subj-edit-id').value;
+          const name = $('subj-name-input').value.trim();
+          const icon = $('subj-icon-input').value.trim() || '📘';
+          const desc = $('subj-desc-input').value.trim();
+          let stages = Array.from(document.querySelectorAll('input[name="subj-stage"]:checked')).map((c) => c.value);
+
+          if (!name) return showToast('يرجى كتابة اسم المادة.');
+          if (stages.length === 0) {
+            stages = [$('admin-subj-stage-filter').value];
+          }
+
+          if (editId) {
+            const target = state.subjects.find((s) => s.id === editId);
+            if (target) {
+              target.name = name;
+              target.icon = icon;
+              target.desc = desc;
+              target.stages = stages;
+            }
+            showToast(`تم تحديث مادة "${name}" بنجاح!`);
+          } else {
+            const newId = `subj_${Date.now()}`;
+            state.subjects.push({ id: newId, name, icon, desc, stages });
+            showToast(`تمت إضافة مادة "${name}" وربطها بالصف المحدد بنجاح!`);
+          }
+
+          await InternalStorage.saveAllSubjects(state.subjects);
+          resetSubjectForm();
+          renderAdminPanel();
+        });
+        $('subj-cancel-edit-btn').addEventListener('click', resetSubjectForm);
+
+        // أحداث منشئ الوحدة والأسئلة المريح
+        $('aq-stage').addEventListener('change', () => syncAqSubjectsByStage());
+        $('aq-subject').addEventListener('change', renderUnitQuickChips);
+        $('aq-unit').addEventListener('input', renderUnitQuickChips);
+
+        document.querySelectorAll('input[name="aq-correct-radio"]').forEach((radio) => {
+          radio.addEventListener('change', updateOptionCardHighlights);
+        });
+
+        let activeTextField = $('aq-question');
+        ['aq-question', 'aq-opt-0', 'aq-opt-1', 'aq-opt-2', 'aq-opt-3', 'aq-correct-msg', 'aq-wrong-msg'].forEach((id) => {
+          $(id).addEventListener('focus', () => { activeTextField = $(id); });
+        });
+
+        document.querySelectorAll('.symbol-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = activeTextField || $('aq-question');
+            const sym = btn.dataset.insert;
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? target.value.length;
+            target.value = target.value.slice(0, start) + sym + target.value.slice(end);
+            target.focus();
+            const newPos = start + sym.length;
+            target.setSelectionRange(newPos, newPos);
+          });
+        });
+
+        $('aq-reset-all-btn').addEventListener('click', resetQuestionForm);
+
+        // حفظ أو تعديل سؤال
+        $('add-question-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const subjId = $('aq-subject').value;
+          if (!subjId) return showToast('يرجى إضافة مادة دراسية لهذه المرحلة أولاً.');
+
+          const editId = $('aq-edit-id').value;
+          const checkedRadio = document.querySelector('input[name="aq-correct-radio"]:checked');
+          const correctIndex = Number(checkedRadio ? checkedRadio.value : 0);
+          const correctMessage = $('aq-correct-msg').value.trim();
+          const wrongMessage = $('aq-wrong-msg').value.trim();
+
+          const qData = {
+            id: editId || `custom_${Date.now()}`,
+            stage: $('aq-stage').value,
+            subject: subjId,
+            unit: Math.max(1, Number($('aq-unit').value) || 1),
+            unitName: $('aq-unit-name').value.trim(),
+            question: $('aq-question').value.trim(),
+            options: [
+              $('aq-opt-0').value.trim(),
+              $('aq-opt-1').value.trim(),
+              $('aq-opt-2').value.trim(),
+              $('aq-opt-3').value.trim()
+            ],
+            correctIndex,
+            correctMessage,
+            wrongMessage,
+            explanation: wrongMessage || correctMessage
+          };
+
+          if (editId) {
+            const idx = state.questions.findIndex((q) => q.id === editId);
+            if (idx !== -1) state.questions[idx] = qData;
+            await InternalStorage.saveAllQuestions(state.questions);
+            resetQuestionForm();
+            renderAdminPanel();
+            showToast('تم تحديث السؤال بنجاح!');
+          } else {
+            state.questions.push(qData);
+            await InternalStorage.saveAllQuestions(state.questions);
+
+            if ($('aq-keep-unit').checked) {
+              clearQuestionBodyOnly();
+              updateAdminCounters();
+              renderUnitQuickChips();
+              renderAdminQuestionsList();
+              $('aq-question').focus();
+              showToast('تم حفظ السؤال! يمكنك كتابة السؤال التالي لنفس الوحدة فوراً.');
+            } else {
+              resetQuestionForm();
+              renderAdminPanel();
+              showToast('تم حفظ السؤال في التخزين الداخلي بنجاح!');
+            }
+          }
+        });
+        $('aq-cancel-edit-btn').addEventListener('click', resetQuestionForm);
+
+        // فلاتر البحث في الأسئلة
+        $('q-filter-search').addEventListener('input', renderAdminQuestionsList);
+        $('q-filter-stage').addEventListener('change', renderAdminQuestionsList);
+        $('q-filter-subject').addEventListener('change', renderAdminQuestionsList);
+
+        // تصدير JSON (المواد + الأسئلة)
+        $('export-json-btn').addEventListener('click', () => {
+          const payload = {
+            app: 'RafiqStudy',
+            version: 3,
+            exportedAt: new Date().toISOString(),
+            subjects: state.subjects,
+            questions: state.questions
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `rafiq-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('تم تصدير المواد وبنك الأسئلة (JSON).');
+        });
+
+        // استيراد JSON
+        $('import-json-input').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            let importedQ = [];
+            let importedSubj = [];
+
+            if (Array.isArray(parsed)) {
+              importedQ = parsed;
+            } else if (parsed && typeof parsed === 'object') {
+              if (Array.isArray(parsed.subjects)) importedSubj = parsed.subjects;
+              if (Array.isArray(parsed.questions)) importedQ = parsed.questions;
+            }
+
+            const validSubj = importedSubj.filter((s) => s.id && s.name);
+            const validQ = importedQ.filter((q) => q.id && q.subject && q.question && Array.isArray(q.options));
+
+            if (validSubj.length === 0 && validQ.length === 0) throw new Error();
+
+            if (validSubj.length > 0) {
+              const sMap = new Map(state.subjects.map((s) => [s.id, s]));
+              validSubj.forEach((s) => sMap.set(s.id, s));
+              state.subjects = Array.from(sMap.values());
+              await InternalStorage.saveAllSubjects(state.subjects);
+            }
+
+            if (validQ.length > 0) {
+              const qMap = new Map(state.questions.map((q) => [q.id, q]));
+              validQ.forEach((q) => qMap.set(q.id, q));
+              state.questions = Array.from(qMap.values());
+              await InternalStorage.saveAllQuestions(state.questions);
+            }
+
+            renderAdminPanel();
+            showToast(`تم الاستيراد بنجاح (${validSubj.length} مادة، ${validQ.length} سؤال).`);
+          } catch (_) {
+            showToast('تعذر الاستيراد؛ تأكد من صحة ملف JSON.');
+          }
+          e.target.value = '';
+        });
+
+        // استعادة البيانات الافتراضية
+        $('reset-data-btn').addEventListener('click', () => {
+          openConfirmModal(
+            'استعادة البيانات الافتراضية',
+            'سيتم استعادة المواد والأسئلة الافتراضية وحذف أي مواد أو أسئلة مضافة يدوياً. هل تريد المتابعة؟',
+            async () => {
+              state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+              state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+              await InternalStorage.saveAllSubjects(state.subjects);
+              await InternalStorage.saveAllQuestions(state.questions);
+              resetSubjectForm();
+              resetQuestionForm();
+              renderAdminPanel();
+              showToast('تمت استعادة المواد والأسئلة الافتراضية.');
+            }
+          );
+        });
+
+        applyDefaultStageCheckboxesForFilter();
+
+        if (state.user) {
+          showAppShell(true);
+          switchView('dashboard-view');
+        } else {
+          showAppShell(false);
+        }
+
+        const checkAdminRoute = () => {
+          if (window.location.hash === '#/admin') openAdminLogin();
+        };
+        checkAdminRoute();
+        window.addEventListener('hashchange', checkAdminRoute);
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
+```
