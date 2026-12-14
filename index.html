@@ -133,6 +133,7 @@
     .btn-danger-outline:hover:not(:disabled) { background: var(--danger-bg); }
     .btn-danger { background: #dc2626; color: #ffffff; }
     .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
+    .btn-xs { padding: 4px 9px; font-size: 0.8rem; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     .icon-btn {
@@ -186,6 +187,21 @@
       border-radius: var(--radius-md);
       font-size: 0.9rem;
       margin-bottom: 12px;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     /* ================= شاشة التفعيل ================= */
@@ -638,6 +654,7 @@
       border-color: var(--sky-blue);
     }
     .json-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .form-grid-4 { display: grid; grid-template-columns: 1.2fr 1.2fr 0.7fr 1.5fr; gap: 12px; }
     .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
@@ -671,7 +688,40 @@
     }
     .emoji-chip:hover { border-color: var(--sky-blue); }
 
-    /* ================= تنسيق إضافة الوحدة والأسئلة المريح ================= */
+    /* ================= تنسيق الوحدات والأسئلة المستقل والمرتب ================= */
+    .unit-manager-card {
+      border-color: var(--sky-blue);
+      background: linear-gradient(135deg, var(--bg-card) 75%, var(--sky-light));
+      margin-bottom: 18px;
+    }
+
+    .unit-preview-strip {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+    }
+    .unit-chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .unit-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .unit-chip .unit-chip-count {
+      font-size: 0.75rem;
+      background: var(--bg-elevated);
+      color: var(--sky-blue);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
     .q-builder-section {
       background: var(--bg-main);
       border: 1.5px solid var(--border-color);
@@ -710,31 +760,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .unit-chips-box { margin-bottom: 12px; }
-    .unit-chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-    .unit-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-    .unit-chip:hover { border-color: var(--sky-blue); }
-    .unit-chip.active {
-      background: var(--sky-light);
-      border-color: var(--sky-blue);
-      color: var(--blue-dark);
-    }
-    .unit-chip.new-unit {
-      border-style: dashed;
-      color: var(--sky-blue);
     }
 
     .symbol-toolbar {
@@ -829,7 +854,8 @@
     .feedback-editor-box.is-correct-box label { color: var(--success-text); }
     .feedback-editor-box.is-wrong-box label { color: var(--danger-text); }
 
-    .admin-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    /* ================= بطاقات العرض المرتب للوحدات والأسئلة في الأسفل ================= */
+    .admin-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
     .admin-list-item {
       display: flex;
       justify-content: space-between;
@@ -844,7 +870,70 @@
     .admin-item-body { flex: 1; min-width: 220px; }
     .admin-item-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 6px; }
     .admin-item-meta { font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .admin-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .admin-item-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; flex-wrap: wrap; }
+
+    .unit-group-card {
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .unit-group-header {
+      background: var(--bg-elevated);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .unit-group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unit-group-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--blue-dark);
+    }
+
+    .unit-group-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .unit-question-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .q-seq-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
 
     .mini-feedback-preview {
       display: flex;
@@ -858,7 +947,7 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.3fr 0.9fr 0.9fr 1fr;
       gap: 10px;
       margin-top: 12px;
       margin-bottom: 10px;
@@ -937,9 +1026,10 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 820px) {
       .welcome-card,
       .admin-grid,
+      .form-grid-4,
       .form-grid-3,
       .form-grid-2,
       .special-exams-row,
@@ -1183,7 +1273,7 @@
         <div class="admin-header card">
           <div>
             <h2>لوحة تحكم إدارة المعهد</h2>
-            <p class="subtitle">توليد أكواد المراحل والمواد، وإدارة المواد والأسئلة في التخزين الداخلي</p>
+            <p class="subtitle">توليد أكواد المراحل والمواد، وإدارة المواد والوحدات والأسئلة بشكل مرتب</p>
           </div>
           <button type="button" id="admin-close-btn" class="btn btn-outline btn-sm">العودة للتطبيق</button>
         </div>
@@ -1191,7 +1281,7 @@
         <div class="admin-tabs">
           <button type="button" class="admin-tab active" data-admin-tab="codes">🔑 الأكواد والبيانات</button>
           <button type="button" class="admin-tab" data-admin-tab="subjects">📚 إدارة المواد (<span id="admin-tab-subj-count">0</span>)</button>
-          <button type="button" class="admin-tab" data-admin-tab="questions">❓ إدارة الوحدات والأسئلة (<span id="admin-tab-q-count">0</span>)</button>
+          <button type="button" class="admin-tab" data-admin-tab="questions">🗂️ إدارة الوحدات والأسئلة (<span id="admin-tab-u-count">0</span> وحدة • <span id="admin-tab-q-count">0</span> سؤال)</button>
         </div>
 
         <!-- تبويب 1: الأكواد والنسخ الاحتياطي -->
@@ -1211,7 +1301,6 @@
                 <button type="button" id="generate-code-btn" class="btn btn-primary" style="flex-shrink:0;">توليد كود</button>
               </div>
 
-              <!-- اختيار الصف والمادة عند تحديد "مادة محددة" -->
               <div id="gen-subj-picker" class="gen-subj-picker hidden">
                 <div class="form-grid-2">
                   <div class="form-group" style="margin-bottom:0;">
@@ -1239,16 +1328,17 @@
               <h3>النسخ الاحتياطي والتخزين الداخلي</h3>
               <p class="hint-text">
                 المواد: <strong id="admin-total-subj">0</strong> مادة •
+                الوحدات: <strong id="admin-total-u">0</strong> وحدة •
                 الأسئلة: <strong id="admin-total-q">0</strong> سؤال •
                 المحرك: <strong id="admin-db-engine">IndexedDB</strong>
               </p>
               <div class="json-actions">
-                <button type="button" id="export-json-btn" class="btn btn-accent">تصدير المواد وبنك الأسئلة (JSON)</button>
+                <button type="button" id="export-json-btn" class="btn btn-accent">تصدير المواد والوحدات والأسئلة (JSON)</button>
                 <label class="btn btn-outline" style="cursor:pointer;">
-                  استيراد ملف مواد / أسئلة (JSON)
+                  استيراد ملف بيانات (JSON)
                   <input type="file" id="import-json-input" accept=".json,application/json" hidden />
                 </label>
-                <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة المواد والأسئلة الافتراضية</button>
+                <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة البيانات الافتراضية</button>
               </div>
             </div>
           </div>
@@ -1256,7 +1346,6 @@
 
         <!-- تبويب 2: إدارة المواد الدراسية -->
         <div id="admin-tab-subjects" class="admin-tab-pane hidden">
-          <!-- الخطوة 1: تحديد الصف / المرحلة الدراسية أولاً -->
           <div class="card stage-selector-banner">
             <div class="form-grid-2" style="align-items: center;">
               <div>
@@ -1306,7 +1395,7 @@
                   <input type="text" id="subj-desc-input" placeholder="مثال: التاريخ الحديث والمعاصر" required />
                 </div>
                 <div class="form-group">
-                  <label>المراحل التي تظهر فيها المادة <span class="optional-tag">(الصف المحدد أعلاه مختار تلقائياً)</span>:</label>
+                  <label>المراحل التي تظهر فيها المادة:</label>
                   <div class="checkbox-group">
                     <label class="checkbox-item"><input type="checkbox" name="subj-stage" value="ninth" /> التاسع الأساسي</label>
                     <label class="checkbox-item"><input type="checkbox" name="subj-stage" value="bac_sci" checked /> البكالوريا العلمي</label>
@@ -1330,13 +1419,65 @@
           </div>
         </div>
 
-        <!-- تبويب 3: إدارة الوحدات والأسئلة (التنسيق المريح) -->
+        <!-- تبويب 3: إدارة الوحدات والأسئلة (بنظام هرمي مستقل ومرتب) -->
         <div id="admin-tab-questions" class="admin-tab-pane hidden">
+
+          <!-- القسم الأول: إضافة وحدة مستقلة لحالها -->
+          <div class="card unit-manager-card" id="unit-form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3 id="unit-form-title">1️⃣ إضافة وحدة جديدة لحالها</h3>
+                <p class="hint-text" style="margin-top:2px;">أنشئ الوحدة وحدد رقمها واسمها أولاً، ثم أضف إليها الأسئلة في القسم التالي.</p>
+              </div>
+            </div>
+
+            <form id="unit-form">
+              <input type="hidden" id="unit-edit-id" value="" />
+              <div class="form-grid-4">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="unit-stage">المرحلة الدراسية</label>
+                  <select id="unit-stage">
+                    <option value="bac_sci">البكالوريا - العلمي</option>
+                    <option value="bac_lit">البكالوريا - الأدبي</option>
+                    <option value="ninth">التاسع الأساسي</option>
+                    <option value="all">مشترك (جميع المراحل)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="unit-subject">المادة الدراسية</label>
+                  <select id="unit-subject" required></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="unit-number">رقم الوحدة</label>
+                  <input type="number" id="unit-number" min="1" max="50" value="1" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="unit-name">اسم الوحدة / الدرس</label>
+                  <input type="text" id="unit-name" placeholder="مثال: النهايات والاستمرار" required />
+                </div>
+              </div>
+
+              <div class="form-actions-row mt-12">
+                <span class="hint-text" style="margin:0;">ملاحظة: الوحدة رقم <code>1</code> مجانية في النسخة التجريبية، والوحدات <code>2+</code> تفتح بالتفعيل.</span>
+                <div class="form-buttons-group">
+                  <button type="submit" id="unit-submit-btn" class="btn btn-primary btn-sm">➕ إضافة الوحدة</button>
+                  <button type="button" id="unit-cancel-edit-btn" class="btn btn-outline btn-sm hidden">إلغاء التعديل</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="unit-preview-strip">
+              <span class="hint-text" style="margin:0; font-weight:700;">الوحدات الموجودة حالياً لهذه المادة والمرحلة (مرتبة):</span>
+              <div id="unit-existing-preview" class="unit-chips-row"></div>
+            </div>
+          </div>
+
+          <!-- القسم الثاني: إضافة سؤال وتحديد وحدته -->
           <div class="card" id="question-form-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
               <div>
-                <h3 id="aq-form-title">إضافة وحدة وسؤال مؤتمت جديد</h3>
-                <p class="hint-text" style="margin-top:2px;">اختر المرحلة والمادة، ثم اختر وحدة جاهزة أو أنشئ وحدة جديدة، ثم أضف السؤال ورسائل الصواب والخطأ.</p>
+                <h3 id="aq-form-title">2️⃣ إضافة سؤال مؤتمت وتحديد وحدته</h3>
+                <p class="hint-text" style="margin-top:2px;">اختر المرحلة والمادة ثم حدّد الوحدة التي ينتمي إليها هذا السؤال، وأضف السؤال الأول ثم الثاني تباعاً.</p>
               </div>
               <button type="button" id="aq-reset-all-btn" class="btn btn-outline btn-sm">🧹 مسح الحقول</button>
             </div>
@@ -1344,18 +1485,18 @@
             <form id="add-question-form">
               <input type="hidden" id="aq-edit-id" value="" />
 
-              <!-- الخطوة 1: المرحلة والمادة والوحدة -->
+              <!-- الخطوة 1: تحديد المرحلة والمادة والوحدة -->
               <div class="q-builder-section">
                 <div class="q-step-header">
-                  <span class="q-step-title"><span class="q-step-num">1</span> المرحلة والمادة والوحدة</span>
+                  <span class="q-step-title"><span class="q-step-num">أ</span> تحديد الوحدة المستهدفة</span>
                   <label class="checkbox-item" style="font-size:0.84rem;">
                     <input type="checkbox" id="aq-keep-unit" checked />
-                    <span>تثبيت هذه الوحدة للأسئلة المتتالية</span>
+                    <span>تثبيت نفس الوحدة لإضافة الأسئلة التالية تباعاً</span>
                   </label>
                 </div>
 
-                <div class="form-grid-2">
-                  <div class="form-group">
+                <div class="form-grid-3">
+                  <div class="form-group" style="margin-bottom:0;">
                     <label for="aq-stage">المرحلة الدراسية</label>
                     <select id="aq-stage">
                       <option value="bac_sci">البكالوريا - الفرع العلمي</option>
@@ -1364,33 +1505,26 @@
                       <option value="all">مشترك (جميع المراحل)</option>
                     </select>
                   </div>
-                  <div class="form-group">
-                    <label for="aq-subject">المادة الدراسية <span class="optional-tag">(تتحدث حسب المرحلة)</span></label>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="aq-subject">المادة الدراسية</label>
                     <select id="aq-subject" required></select>
                   </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="aq-unit-select">الوحدة المراد إضافة السؤال إليها</label>
+                    <select id="aq-unit-select" required></select>
+                  </div>
                 </div>
 
-                <div class="unit-chips-box">
-                  <label style="font-weight:700; font-size:0.86rem;">اختر وحدة موجودة أو أنشئ وحدة جديدة:</label>
-                  <div id="aq-unit-chips" class="unit-chips-row"></div>
-                </div>
-
-                <div class="form-grid-2">
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label for="aq-unit">رقم الوحدة <span class="optional-tag">(1 مجاني، 2+ مفعّل)</span></label>
-                    <input type="number" id="aq-unit" min="1" max="50" value="1" required />
-                  </div>
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label for="aq-unit-name">اسم الوحدة / الدرس</label>
-                    <input type="text" id="aq-unit-name" placeholder="مثال: النهايات والاستمرار" required />
-                  </div>
+                <div id="aq-no-units-alert" class="alert-warn hidden">
+                  <span>⚠️ لا توجد وحدات منشأة لهذه المادة والمرحلة بعد. أضف الوحدة أولاً من القسم (1️⃣) في الأعلى.</span>
+                  <button type="button" id="aq-go-create-unit-btn" class="btn btn-sm btn-primary">إنشاء وحدة الآن ↑</button>
                 </div>
               </div>
 
               <!-- الخطوة 2: نص السؤال والخيارات -->
               <div class="q-builder-section">
                 <div class="q-step-header">
-                  <span class="q-step-title"><span class="q-step-num">2</span> نص السؤال والخيارات الأربعة</span>
+                  <span class="q-step-title"><span class="q-step-num">ب</span> نص السؤال والخيارات الأربعة</span>
                   <span class="hint-text" style="margin:0;">اضغط الدائرة بجانب الخيار لتحديده كإجابة صحيحة</span>
                 </div>
 
@@ -1459,21 +1593,21 @@
                 </div>
               </div>
 
-              <!-- الخطوة 3: ماذا نكتب إذا كان صحيحاً وإذا كان خطأ -->
+              <!-- الخطوة 3: التغذية الراجعة -->
               <div class="q-builder-section">
                 <div class="q-step-header">
-                  <span class="q-step-title"><span class="q-step-num">3</span> التغذية الراجعة للطالب (عند الصواب والخطأ)</span>
+                  <span class="q-step-title"><span class="q-step-num">ج</span> التغذية الراجعة للطالب (عند الصواب والخطأ)</span>
                 </div>
 
                 <div class="feedback-editor-grid">
                   <div class="feedback-editor-box is-correct-box">
                     <label for="aq-correct-msg">✅ إذا كانت الإجابة صحيحة، نكتب:</label>
-                    <textarea id="aq-correct-msg" rows="2" placeholder="مثال: أحسنت! استنتاجك صحيح لأن التابع متصل وقابل للاشتقاق..." required></textarea>
+                    <textarea id="aq-correct-msg" rows="2" placeholder="مثال: أحسنت! استنتاجك صحيح..." required></textarea>
                   </div>
 
                   <div class="feedback-editor-box is-wrong-box">
                     <label for="aq-wrong-msg">❌ إذا كانت الإجابة خاطئة، نكتب:</label>
-                    <textarea id="aq-wrong-msg" rows="2" placeholder="مثال: انتبه! نسيت تحويل الإشارة عند نقل الحد إلى الطرف الآخر..." required></textarea>
+                    <textarea id="aq-wrong-msg" rows="2" placeholder="مثال: انتبه! نسيت تحويل الإشارة..." required></textarea>
                   </div>
                 </div>
               </div>
@@ -1487,10 +1621,14 @@
             </form>
           </div>
 
+          <!-- القسم الثالث: العرض المرتب في الأسفل (وحدة تلو وحدة، وسؤالاً تلو سؤال) -->
           <div class="card mt-20">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <h3>قائمة الأسئلة والتحكم بها</h3>
-              <span id="admin-q-filter-count" class="hint-text" style="margin:0;"></span>
+              <div>
+                <h3>3️⃣ الوحدات والأسئلة (عرض مرتب ومنظم)</h3>
+                <p class="hint-text" style="margin-top:2px;">مرتبة حسب المرحلة والمادة ورقم الوحدة، وبداخل كل وحدة أسئلتها بالترتيب (1، 2، 3...) مع إمكانية التعديل والحذف وإعادة الترتيب.</p>
+              </div>
+              <span id="admin-q-filter-count" class="hint-text" style="margin:0; font-weight:700;"></span>
             </div>
 
             <div class="filter-bar">
@@ -1504,6 +1642,9 @@
               </select>
               <select id="q-filter-subject">
                 <option value="filter_all">كل المواد</option>
+              </select>
+              <select id="q-filter-unit">
+                <option value="filter_all">كل الوحدات</option>
               </select>
             </div>
 
@@ -1602,7 +1743,7 @@
     (function () {
       'use strict';
 
-      /* ================= 1. المواد الخاصة بكل مرحلة (التاسع، بكالوريا علمي، بكالوريا أدبي) ================= */
+      /* ================= 1. المواد الخاصة بكل مرحلة ================= */
       const DEFAULT_SUBJECTS = [
         { id: 'math', name: 'الرياضيات', icon: '📐', desc: 'الجبر، التحليل، والهندسة', stages: ['ninth', 'bac_sci'] },
         { id: 'physics', name: 'الفيزياء', icon: '⚡', desc: 'الميكانيك، الكهرباء، والأمواج', stages: ['ninth', 'bac_sci'] },
@@ -1617,10 +1758,10 @@
         { id: 'national', name: 'التربية الوطنية', icon: '🏛️', desc: 'المواطنة، القانون، والتنمية', stages: ['ninth', 'bac_sci', 'bac_lit'] }
       ];
 
-      /* ================= 2. بنك الأسئلة الافتراضي مع رسائل الصواب والخطأ ================= */
+      /* ================= 2. بنك الأسئلة الافتراضي ================= */
       const DEFAULT_QUESTIONS = [
         {
-          id: 'math_1', stage: 'all', subject: 'math', unit: 1, unitName: 'الجبر والمعادلات',
+          id: 'math_1', stage: 'all', subject: 'math', unit: 1, unitName: 'الجبر والمعادلات', order: 1,
           question: 'ما مجموعة حلول المعادلة التربيعية <span class="math-expr">x² - 5x + 6 = 0</span> في ℝ؟',
           options: ['{2, 3}', '{-2, -3}', '{1, 6}', '{-1, 6}'],
           correctIndex: 0,
@@ -1629,7 +1770,7 @@
           explanation: 'نحلل المقدار إلى جداء عاملين: (x - 2)(x - 3) = 0، ومنه إما x = 2 أو x = 3.'
         },
         {
-          id: 'math_2', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'النهايات والاستمرار',
+          id: 'math_2', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'النهايات والاشتقاق', order: 1,
           question: 'ما قيمة المقدار <span class="math-expr">lim(x→2) (x² - 4) / (x - 2)</span> ؟',
           options: ['0', '2', '4', 'غير موجودة'],
           correctIndex: 2,
@@ -1638,7 +1779,7 @@
           explanation: 'نحلل البسط كفرق مربعين (x - 2)(x + 2) ثم نختصر (x - 2) مع المقام، وبالتعويض x = 2 نحصل على 2 + 2 = 4.'
         },
         {
-          id: 'math_3', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'الاشتقاق وتطبيقاته',
+          id: 'math_3', stage: 'bac_sci', subject: 'math', unit: 1, unitName: 'النهايات والاشتقاق', order: 2,
           question: 'إذا كان التابع <span class="math-expr">f(x) = 3x² - 4x + 7</span>، فما قيمة مشتقه عند <span class="math-expr">x = 2</span> أي <span class="math-expr">f\'(2)</span>؟',
           options: ['6', '8', '10', '12'],
           correctIndex: 1,
@@ -1647,7 +1788,7 @@
           explanation: 'مشتق التابع هو f\'(x) = 6x - 4. وبالتعويض عن x = 2 نجد: 6(2) - 4 = 12 - 4 = 8.'
         },
         {
-          id: 'math_4', stage: 'bac_sci', subject: 'math', unit: 2, unitName: 'الهندسة والأشعة',
+          id: 'math_4', stage: 'bac_sci', subject: 'math', unit: 2, unitName: 'الهندسة والأشعة', order: 1,
           question: 'في معلم متجانس، إذا كان الشعاع <span class="math-expr">u⃗ = (3, 4)</span>، فما طويلة هذا الشعاع <span class="math-expr">‖u⃗‖</span>؟',
           options: ['7', '5', '12', '√7'],
           correctIndex: 1,
@@ -1656,7 +1797,7 @@
           explanation: 'طويلة الشعاع تُحسب بالعلاقة √(x² + y²) = √(3² + 4²) = √(9 + 16) = √25 = 5.'
         },
         {
-          id: 'math_5', stage: 'ninth', subject: 'math', unit: 2, unitName: 'الهندسة وفيثاغورس',
+          id: 'math_5', stage: 'ninth', subject: 'math', unit: 2, unitName: 'الهندسة وفيثاغورس', order: 1,
           question: 'مثلث قائم الزاوية طولا ضلعيه القائمين 6 سم و 8 سم، ما طول وتره؟',
           options: ['10 سم', '12 سم', '14 سم', '48 سم'],
           correctIndex: 0,
@@ -1665,7 +1806,7 @@
           explanation: 'حسب مبرهنة فيثاغورس: مربع الوتر = 6² + 8² = 36 + 64 = 100، وبأخذ الجذر التربيعي يكون الوتر = 10 سم.'
         },
         {
-          id: 'math_6', stage: 'bac_sci', subject: 'math', unit: 3, unitName: 'الاحتمالات والمتتاليات',
+          id: 'math_6', stage: 'bac_sci', subject: 'math', unit: 3, unitName: 'الاحتمالات والمتتاليات', order: 1,
           question: 'متتالية حسابية حدها الأول <span class="math-expr">u₁ = 3</span> وأساسها <span class="math-expr">r = 4</span>، ما قيمة الحد الخامس <span class="math-expr">u₅</span>؟',
           options: ['15', '17', '19', '23'],
           correctIndex: 2,
@@ -1674,7 +1815,7 @@
           explanation: 'الحد العام للمتتالية الحسابية هو uₙ = u₁ + (n - 1)r، إذاً u₅ = 3 + (4 × 4) = 3 + 16 = 19.'
         },
         {
-          id: 'eng_1', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          id: 'eng_1', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول', order: 1,
           question: 'Choose the correct verb: "I ______ in Damascus since 2018."',
           options: ['lived', 'have lived', 'am living', 'will live'],
           correctIndex: 1,
@@ -1683,7 +1824,7 @@
           explanation: 'نستخدم الحاضر التام (have lived) لوجود الدلالة الزمنية since التي تدل على حدث بدأ في الماضي ومستمر حتى الآن.'
         },
         {
-          id: 'eng_2', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          id: 'eng_2', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول', order: 2,
           question: 'Choose the correct passive form: "The new school ______ by the engineers last year."',
           options: ['built', 'is built', 'was built', 'has built'],
           correctIndex: 2,
@@ -1692,7 +1833,7 @@
           explanation: 'الجملة مبنية للمجهول في الزمن الماضي البسيط (لوجود last year)، لذا نستخدم القاعدة: was/were + V3.'
         },
         {
-          id: 'eng_3', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول',
+          id: 'eng_3', stage: 'all', subject: 'english', unit: 1, unitName: 'الأزمنة والمبني للمجهول', order: 3,
           question: 'Complete the collocation: "Students should ______ a great effort before the final exams."',
           options: ['do', 'make', 'take', 'have'],
           correctIndex: 1,
@@ -1701,7 +1842,7 @@
           explanation: 'التعبير الاصطلاحي الصحيح في اللغة الإنجليزية هو (make an effort) بمعنى يبذل جهداً، وليس do.'
         },
         {
-          id: 'eng_4', stage: 'all', subject: 'english', unit: 2, unitName: 'الشرط والكلام المنقول',
+          id: 'eng_4', stage: 'all', subject: 'english', unit: 2, unitName: 'الشرط والكلام المنقول', order: 1,
           question: 'Complete the 2nd conditional: "If I ______ enough free time, I would learn a new language."',
           options: ['have', 'had', 'will have', 'would have'],
           correctIndex: 1,
@@ -1710,7 +1851,7 @@
           explanation: 'في الجملة الشرطية من النوع الثاني (Type 2) نستخدم الماضي البسيط بعد If لوجود (would + مصدر) في جواب الشرط.'
         },
         {
-          id: 'fr_1', stage: 'all', subject: 'french', unit: 1, unitName: 'القواعد والتراكيب الأساسية',
+          id: 'fr_1', stage: 'all', subject: 'french', unit: 1, unitName: 'القواعد والتراكيب الأساسية', order: 1,
           question: 'Choisissez le mot convenable : "______ il pleuve, nous sortirons."',
           options: ['Parce que', 'Bien qu\'', 'Pour que', 'Pendant qu\''],
           correctIndex: 1,
@@ -1719,7 +1860,7 @@
           explanation: 'الأداة Bien que تعبر عن التناقض وتأخذ صيغة Subjonctif في اللغة الفرنسية.'
         },
         {
-          id: 'phy_1', stage: 'all', subject: 'physics', unit: 1, unitName: 'الكهرباء والميكانيك',
+          id: 'phy_1', stage: 'all', subject: 'physics', unit: 1, unitName: 'الكهرباء والميكانيك', order: 1,
           question: 'حسب قانون أوم، إذا مر تيار شدته <span class="math-expr">I = 2 A</span> في مقاومة <span class="math-expr">R = 10 Ω</span>، فما فرق الكمون بين طرفيها؟',
           options: ['5 V', '12 V', '20 V', '0.2 V'],
           correctIndex: 2,
@@ -1728,7 +1869,7 @@
           explanation: 'وفق قانون أوم: U = R × I = 10 × 2 = 20 فولت.'
         },
         {
-          id: 'phy_2', stage: 'all', subject: 'physics', unit: 2, unitName: 'الطاقة والحركة',
+          id: 'phy_2', stage: 'all', subject: 'physics', unit: 2, unitName: 'الطاقة والحركة', order: 1,
           question: 'تُقاس الطاقة الحركية لجسم متحرك في الجملة الدولية بواحدة:',
           options: ['النيوتن', 'الجول', 'الواط', 'الأمبير'],
           correctIndex: 1,
@@ -1737,7 +1878,7 @@
           explanation: 'الطاقة بجميع أشكالها تُقاس بواحدة الجول (J)، بينما الواط للاستطاعة والنيوتن للقوة.'
         },
         {
-          id: 'chem_1', stage: 'all', subject: 'chemistry', unit: 1, unitName: 'الحموض والأسس',
+          id: 'chem_1', stage: 'all', subject: 'chemistry', unit: 1, unitName: 'الحموض والأسس', order: 1,
           question: 'ما قيمة درجة الحموضة <span class="math-expr">pH</span> للماء المقطر النقي عند الدرجة 25°C؟',
           options: ['0', '5', '7', '14'],
           correctIndex: 2,
@@ -1746,7 +1887,7 @@
           explanation: 'الماء النقي معتدل كيميائياً لأن تركيز أيونات الهيدرونيوم يساوي تركيز الهيدروكسيد، لذا تكون pH = 7.'
         },
         {
-          id: 'sci_1', stage: 'all', subject: 'science', unit: 1, unitName: 'الجهاز العصبي',
+          id: 'sci_1', stage: 'all', subject: 'science', unit: 1, unitName: 'الجهاز العصبي', order: 1,
           question: 'ما الجزء المسؤول عن حفظ توازن الجسم وتنسيق الحركات الإرادية في الدماغ؟',
           options: ['المخيخ', 'البصلة السيسائية', 'النخاع الشوكي', 'الغدة النخامية'],
           correctIndex: 0,
@@ -1755,7 +1896,7 @@
           explanation: 'المخيخ هو المركز العصبي المسؤول عن التوازن وتنسيق التقلصات العضلية أثناء الحركة.'
         },
         {
-          id: 'phi_1', stage: 'bac_lit', subject: 'philosophy', unit: 1, unitName: 'مدخل إلى الفلسفة والمعرفة',
+          id: 'phi_1', stage: 'bac_lit', subject: 'philosophy', unit: 1, unitName: 'مدخل إلى الفلسفة والمعرفة', order: 1,
           question: 'يُعرَّف المذهب الفلسفي الذي يرجع أصل المعرفة الإنسانية إلى التجربة الحسية وحدها بـ:',
           options: ['المذهب العقلي', 'المذهب التجريبي', 'المذهب المثالي', 'الحدسية'],
           correctIndex: 1,
@@ -1764,7 +1905,7 @@
           explanation: 'المذهب التجريبي يؤكد أن العقل صفحة بيضاء والتجربة الحسية هي التي تنقش عليها المعارف.'
         },
         {
-          id: 'his_1', stage: 'bac_lit', subject: 'history', unit: 1, unitName: 'التاريخ الحديث والمعاصر',
+          id: 'his_1', stage: 'bac_lit', subject: 'history', unit: 1, unitName: 'التاريخ الحديث والمعاصر', order: 1,
           question: 'عُقد مؤتمر باندونغ لدول عدم الانحياز في عام 1955 في دولة:',
           options: ['مصر', 'الهند', 'إندونيسيا', 'يوغوسلافيا'],
           correctIndex: 2,
@@ -1773,7 +1914,7 @@
           explanation: 'استضافت مدينة باندونغ الإندونيسية المؤتمر الآسيوي الإفريقي الأول عام 1955.'
         },
         {
-          id: 'geo_1', stage: 'bac_lit', subject: 'geography', unit: 1, unitName: 'الجغرافيا البشرية والسكان',
+          id: 'geo_1', stage: 'bac_lit', subject: 'geography', unit: 1, unitName: 'الجغرافيا البشرية والسكان', order: 1,
           question: 'يُحسب معدل الزيادة الطبيعية للسكان من خلال:',
           options: [
             'مجموع المواليد والوفيات',
@@ -1787,7 +1928,7 @@
           explanation: 'معدل الزيادة الطبيعية يساوي الفارق بين معدل المواليد الأحياء ومعدل الوفيات خلال عام واحد.'
         },
         {
-          id: 'arb_1', stage: 'all', subject: 'arabic', unit: 1, unitName: 'النحو والصرف',
+          id: 'arb_1', stage: 'all', subject: 'arabic', unit: 1, unitName: 'النحو والصرف', order: 1,
           question: 'ما إعراب كلمة (ضاحكاً) في جملة: "دخل الطالبُ الصفَّ ضاحكاً"؟',
           options: ['صفة منصوبة', 'حال منصوبة', 'تمييز منصوب', 'مفعول به'],
           correctIndex: 1,
@@ -1796,7 +1937,7 @@
           explanation: '(ضاحكاً) اسم نكرة مشتق منصوب يبين هيئة صاحبه المعرفة (الطالب) عند وقوع الفعل، لذا يُعرب حالاً منصوبة.'
         },
         {
-          id: 'arb_2', stage: 'bac_lit', subject: 'arabic', unit: 2, unitName: 'البلاغة والعروض',
+          id: 'arb_2', stage: 'bac_lit', subject: 'arabic', unit: 2, unitName: 'البلاغة والعروض', order: 1,
           question: 'ما نوع الصورة البيانية في قولنا: "ابتسمَ الصباحُ للناجحين"؟',
           options: ['تشبيه بليغ', 'استعارة مكنية', 'استعارة تصريحية', 'كناية عن صفة'],
           correctIndex: 1,
@@ -1805,7 +1946,7 @@
           explanation: 'شُبّه الصباح بإنسان يبتسم، وحُذف المشبه به (الإنسان) ورُمز له بشيء من لوازمه (ابتسم)، فهي استعارة مكنية.'
         },
         {
-          id: 'nat_1', stage: 'all', subject: 'national', unit: 1, unitName: 'المواطنة والقانون',
+          id: 'nat_1', stage: 'all', subject: 'national', unit: 1, unitName: 'المواطنة والقانون', order: 1,
           question: 'يُعد الدستور في الدولة الحديثة:',
           options: ['مجموعة أعراف تجارية فقط', 'القانون الأعلى الذي يحدد نظام الحكم والحقوق', 'لائحة داخلية للبلديات', 'قراراً إدارياً مؤقتاً'],
           correctIndex: 1,
@@ -1903,6 +2044,15 @@
           await this.setKV('rafiq_subjects_v1', list);
         },
 
+        async getAllUnits() {
+          const saved = await this.getKV('rafiq_units_v1', null);
+          return Array.isArray(saved) ? saved : null;
+        },
+
+        async saveAllUnits(list) {
+          await this.setKV('rafiq_units_v1', list);
+        },
+
         async getAllQuestions() {
           if (this.db) {
             try {
@@ -1968,6 +2118,13 @@
         all: 'جميع المراحل'
       };
 
+      const STAGE_ORDER = {
+        bac_sci: 1,
+        bac_lit: 2,
+        ninth: 3,
+        all: 4
+      };
+
       const STAGE_TO_CODE_PREFIX = {
         ninth: 'NIN',
         bac_sci: 'SCI',
@@ -1986,6 +2143,7 @@
       const state = {
         user: null,
         subjects: [],
+        units: [],
         questions: [],
         progress: { solvedIds: [], correctCount: 0, totalAttempts: 0 },
         mistakes: [],
@@ -2035,7 +2193,80 @@
         $('confirm-modal').classList.add('hidden');
       }
 
-      /* ================= 5. التحقق وتوليد الأكواد (للمراحل وللمواد المحددة) ================= */
+      /* ================= 5. بناء ومزامنة الوحدات المستقلة ================= */
+      function buildUnitsAndSyncQuestions(unitsList, questionsList) {
+        const units = Array.isArray(unitsList) ? [...unitsList] : [];
+        const unitById = new Map(units.map((u) => [u.id, u]));
+        const unitByKey = new Map(units.map((u) => [`${u.stage}|${u.subject}|${u.number}`, u]));
+        let unitsChanged = false;
+        let questionsChanged = false;
+
+        // تتبع أعلى ترتيب لكل وحدة
+        const unitOrderCounters = new Map();
+
+        questionsList.forEach((q) => {
+          const stage = q.stage || 'all';
+          const num = Math.max(1, Number(q.unit) || 1);
+          let targetUnit = q.unitId ? unitById.get(q.unitId) : null;
+
+          if (!targetUnit) {
+            const key = `${stage}|${q.subject}|${num}`;
+            targetUnit = unitByKey.get(key);
+            if (!targetUnit) {
+              const newUnit = {
+                id: `u_${stage}_${q.subject}_${num}_${unitByKey.size + 1}`,
+                stage,
+                subject: q.subject,
+                number: num,
+                name: (q.unitName || `الوحدة ${num}`).trim()
+              };
+              units.push(newUnit);
+              unitById.set(newUnit.id, newUnit);
+              unitByKey.set(key, newUnit);
+              targetUnit = newUnit;
+              unitsChanged = true;
+            }
+          }
+
+          if (q.unitId !== targetUnit.id) {
+            q.unitId = targetUnit.id;
+            questionsChanged = true;
+          }
+          if (q.unit !== targetUnit.number || q.unitName !== targetUnit.name) {
+            q.unit = targetUnit.number;
+            q.unitName = targetUnit.name;
+            questionsChanged = true;
+          }
+
+          const nextOrder = (unitOrderCounters.get(targetUnit.id) || 0) + 1;
+          if (typeof q.order !== 'number' || Number.isNaN(q.order)) {
+            q.order = nextOrder;
+            questionsChanged = true;
+          }
+          unitOrderCounters.set(targetUnit.id, Math.max(nextOrder, q.order));
+        });
+
+        return { units, unitsChanged, questionsChanged };
+      }
+
+      function sortQuestionsInsideUnit(list) {
+        return [...list].sort((a, b) => (a.order ?? 99999) - (b.order ?? 99999));
+      }
+
+      function sortUnits(list) {
+        const subjMap = new Map(state.subjects.map((s) => [s.id, s.name]));
+        return [...list].sort((a, b) => {
+          const stDiff = (STAGE_ORDER[a.stage] || 99) - (STAGE_ORDER[b.stage] || 99);
+          if (stDiff !== 0) return stDiff;
+          const sA = subjMap.get(a.subject) || a.subject;
+          const sB = subjMap.get(b.subject) || b.subject;
+          const sDiff = sA.localeCompare(sB, 'ar');
+          if (sDiff !== 0) return sDiff;
+          return (a.number || 0) - (b.number || 0);
+        });
+      }
+
+      /* ================= 6. التحقق وتوليد الأكواد (للمراحل وللمواد المحددة) ================= */
       function encodeSubjectKey(subjectId) {
         const idStr = String(subjectId || '');
         if (/^[a-z0-9]+$/.test(idStr) && !idStr.toUpperCase().startsWith('ID') && !idStr.toUpperCase().startsWith('HX')) {
@@ -2101,7 +2332,6 @@
         const code = (rawCode || '').trim().toUpperCase();
         if (!code) return { valid: false, reason: 'يرجى إدخال كود التفعيل.' };
 
-        // 1. الأكواد الثابتة
         if (STATIC_CODES[code]) {
           const info = STATIC_CODES[code];
           if (info.stage !== 'all' && info.stage !== selectedStage) {
@@ -2113,7 +2343,6 @@
           return { valid: true, type: 'full', code };
         }
 
-        // 2. أكواد المراحل والكود الشامل المولدة
         const stageMatch = code.match(/^(LIN|NIN|SCI|LIT)-(\d{4})-(\d{2})$/);
         if (stageMatch) {
           const [, prefix, digits, checksum] = stageMatch;
@@ -2133,7 +2362,6 @@
           return { valid: true, type: 'full', code };
         }
 
-        // 3. أكواد المواد المحددة (SUB-<STAGE>-<KEY>-<SALT4>-<CS2>)
         const subjMatch = code.match(/^SUB-(NIN|SCI|LIT)-([A-Z0-9]+)-(\d{4})-(\d{2})$/);
         if (subjMatch) {
           const [, stageCode, key, salt4, checksum] = subjMatch;
@@ -2203,7 +2431,7 @@
         );
       }
 
-      /* ================= 6. الوضع الليلي والتنقل ================= */
+      /* ================= 7. الوضع الليلي والتنقل ================= */
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         InternalStorage.setKV(KEYS.THEME, theme);
@@ -2240,7 +2468,7 @@
         badge.classList.toggle('hidden', count === 0);
       }
 
-      /* ================= 7. لوحة تحكم الطالب ================= */
+      /* ================= 8. لوحة تحكم الطالب ================= */
       function renderDashboard() {
         if (!state.user) return;
         if (!Array.isArray(state.user.unlockedSubjects)) state.user.unlockedSubjects = [];
@@ -2330,7 +2558,7 @@
         });
       }
 
-      /* ================= 8. نافذة المادة والاختبارات ================= */
+      /* ================= 9. نافذة المادة والاختبارات ================= */
       function openSubjectModal(subject) {
         state.currentSubject = subject;
         const unlocked = isSubjectUnlocked(subject.id);
@@ -2342,6 +2570,16 @@
 
         const stageQs = getStageQuestions().filter((q) => q.subject === subject.id);
         const unitsMap = new Map();
+
+        // ضم الوحدات المنشأة لهذه المادة في مرحلة الطالب
+        state.units
+          .filter((u) => u.subject === subject.id && (u.stage === 'all' || u.stage === state.user.stage))
+          .forEach((u) => {
+            if (!unitsMap.has(u.number)) {
+              unitsMap.set(u.number, { unit: u.number, name: u.name, questions: [] });
+            }
+          });
+
         stageQs.forEach((q) => {
           if (!unitsMap.has(q.unit)) {
             unitsMap.set(q.unit, { unit: q.unit, name: q.unitName || `الوحدة ${q.unit}`, questions: [] });
@@ -2352,40 +2590,43 @@
         const unitsList = $('modal-units-list');
         unitsList.innerHTML = '';
 
-        if (unitsMap.size === 0) {
+        const nonEmptyUnits = Array.from(unitsMap.values())
+          .filter((u) => u.questions.length > 0)
+          .sort((a, b) => a.unit - b.unit);
+
+        if (nonEmptyUnits.length === 0) {
           unitsList.innerHTML = '<p class="hint-text">لا توجد أسئلة مضافة لهذه المادة في مرحلتك حالياً. يمكنك إضافتها من لوحة الإدارة.</p>';
         } else {
-          Array.from(unitsMap.values())
-            .sort((a, b) => a.unit - b.unit)
-            .forEach((u) => {
-              const isLocked = !unlocked && u.unit > 1;
-              const row = document.createElement('div');
-              row.className = `unit-row ${isLocked ? 'locked' : ''}`;
-              row.innerHTML = `
-                <div>
-                  <div class="unit-title">${isLocked ? '🔒 ' : ''}الوحدة ${u.unit}: ${escapeHTML(u.name)}</div>
-                  <div class="unit-count">${u.questions.length} أسئلة مؤتمتة</div>
-                </div>
-                <button type="button" class="btn btn-sm ${isLocked ? 'btn-outline' : 'btn-primary'}">
-                  ${isLocked ? 'مقفلة (فعّل الكود)' : 'بدء الاختبار'}
-                </button>
-              `;
-              row.querySelector('button').addEventListener('click', () => {
-                if (isLocked) {
-                  closeSubjectModal();
-                  openUpgradeModal();
-                  return;
-                }
+          nonEmptyUnits.forEach((u) => {
+            const isLocked = !unlocked && u.unit > 1;
+            const orderedQs = sortQuestionsInsideUnit(u.questions);
+            const row = document.createElement('div');
+            row.className = `unit-row ${isLocked ? 'locked' : ''}`;
+            row.innerHTML = `
+              <div>
+                <div class="unit-title">${isLocked ? '🔒 ' : ''}الوحدة ${u.unit}: ${escapeHTML(u.name)}</div>
+                <div class="unit-count">${orderedQs.length} أسئلة مؤتمتة</div>
+              </div>
+              <button type="button" class="btn btn-sm ${isLocked ? 'btn-outline' : 'btn-primary'}">
+                ${isLocked ? 'مقفلة (فعّل الكود)' : 'بدء الاختبار'}
+              </button>
+            `;
+            row.querySelector('button').addEventListener('click', () => {
+              if (isLocked) {
                 closeSubjectModal();
-                startQuiz({
-                  mode: 'unit',
-                  title: `${subject.name} - الوحدة ${u.unit}`,
-                  items: u.questions,
-                  useTimer: $('exam-timer-toggle').checked
-                });
+                openUpgradeModal();
+                return;
+              }
+              closeSubjectModal();
+              startQuiz({
+                mode: 'unit',
+                title: `${subject.name} - الوحدة ${u.unit}`,
+                items: orderedQs,
+                useTimer: $('exam-timer-toggle').checked
               });
-              unitsList.appendChild(row);
             });
+            unitsList.appendChild(row);
+          });
         }
 
         const compBtn = $('start-comprehensive-btn');
@@ -2397,11 +2638,12 @@
             return;
           }
           if (stageQs.length === 0) return showToast('لا توجد أسئلة كافية في هذه المادة.');
+          const orderedAll = [...stageQs].sort((a, b) => (a.unit - b.unit) || ((a.order ?? 999) - (b.order ?? 999)));
           closeSubjectModal();
           startQuiz({
             mode: 'comprehensive',
             title: `اختبار شامل - ${subject.name}`,
-            items: stageQs,
+            items: orderedAll,
             useTimer: $('exam-timer-toggle').checked
           });
         };
@@ -2425,7 +2667,7 @@
 
       function closeSubjectModal() { $('subject-modal').classList.add('hidden'); }
 
-      /* ================= 9. محرك الاختبارات المؤتمتة ================= */
+      /* ================= 10. محرك الاختبارات المؤتمتة ================= */
       function stopQuizTimer() {
         if (state.quiz.timerInterval) {
           clearInterval(state.quiz.timerInterval);
@@ -2578,7 +2820,7 @@
         switchView('result-view');
       }
 
-      /* ================= 10. صفحة نقاط ضعفي ================= */
+      /* ================= 11. صفحة نقاط ضعفي ================= */
       function renderWeaknessView() {
         const mistakeSet = new Set(state.mistakes);
         const wrongQuestions = state.questions.filter((q) => mistakeSet.has(q.id));
@@ -2607,15 +2849,16 @@
 
         bySubject.forEach((list, subjId) => {
           const subjInfo = state.subjects.find((s) => s.id === subjId) || { name: subjId, icon: '📘' };
+          const orderedList = [...list].sort((a, b) => (a.unit - b.unit) || ((a.order ?? 999) - (b.order ?? 999)));
           const card = document.createElement('div');
           card.className = 'card weakness-group-card';
           card.innerHTML = `
             <div class="weakness-group-head">
-              <h4>${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)} (${list.length} أخطاء)</h4>
+              <h4>${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)} (${orderedList.length} أخطاء)</h4>
               <button type="button" class="btn btn-sm btn-accent retest-subj-btn">إعادة اختبار أخطاء المادة</button>
             </div>
             <div>
-              ${list.map((q) => `
+              ${orderedList.map((q) => `
                 <div class="weakness-item">
                   <div class="weakness-item-q">${q.question}</div>
                   <div class="weakness-item-meta">الوحدة ${q.unit}: ${escapeHTML(q.unitName)} • الحل الصحيح: ${escapeHTML(q.options[q.correctIndex])}</div>
@@ -2623,7 +2866,7 @@
               `).join('')}
             </div>`;
           card.querySelector('.retest-subj-btn').addEventListener('click', () => {
-            startQuiz({ mode: 'weakness', title: `إعادة اختبار أخطائي - ${subjInfo.name}`, items: list });
+            startQuiz({ mode: 'weakness', title: `إعادة اختبار أخطائي - ${subjInfo.name}`, items: orderedList });
           });
           container.appendChild(card);
         });
@@ -2633,7 +2876,7 @@
         };
       }
 
-      /* ================= 11. لوحة الإدارة المطورة (أكواد + مواد + وحدات وأسئلة) ================= */
+      /* ================= 12. لوحة الإدارة (الأكواد + المواد + الوحدات والأسئلة المرتبة) ================= */
       function openAdminLogin() {
         $('admin-password-input').value = '';
         $('admin-login-error').classList.add('hidden');
@@ -2651,8 +2894,10 @@
 
       function updateAdminCounters() {
         $('admin-total-subj').textContent = state.subjects.length;
+        $('admin-total-u').textContent = state.units.length;
         $('admin-total-q').textContent = state.questions.length;
         $('admin-tab-subj-count').textContent = state.subjects.length;
+        $('admin-tab-u-count').textContent = state.units.length;
         $('admin-tab-q-count').textContent = state.questions.length;
         $('admin-db-engine').textContent = InternalStorage.engineName;
       }
@@ -2685,7 +2930,85 @@
         }
       }
 
-      function syncAqSubjectsByStage(preferredSubjId = null) {
+      /* --- مزامنة قسم إدارة الوحدات المستقل (1️⃣) --- */
+      function syncUnitSubjectsByStage(preferredSubjId = null) {
+        const selectedStage = $('unit-stage').value;
+        const select = $('unit-subject');
+        const prevVal = preferredSubjId || select.value;
+
+        const matchingSubjects = state.subjects.filter((s) => {
+          if (selectedStage === 'all') return true;
+          return !s.stages || s.stages.includes(selectedStage);
+        });
+
+        select.innerHTML = '';
+        if (matchingSubjects.length === 0) {
+          select.innerHTML = '<option value="">لا توجد مواد لهذه المرحلة</option>';
+        } else {
+          matchingSubjects.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.icon} ${s.name}`;
+            select.appendChild(opt);
+          });
+        }
+
+        if (prevVal && [...select.options].some((o) => o.value === prevVal)) {
+          select.value = prevVal;
+        }
+        renderUnitExistingPreview();
+      }
+
+      function renderUnitExistingPreview() {
+        const stageVal = $('unit-stage').value;
+        const subjId = $('unit-subject').value;
+        const strip = $('unit-existing-preview');
+        strip.innerHTML = '';
+
+        if (!subjId) {
+          strip.innerHTML = '<span class="hint-text" style="margin:0;">أضف مادة دراسية أولاً.</span>';
+          return;
+        }
+
+        const matchingUnits = state.units
+          .filter((u) => u.subject === subjId && (u.stage === stageVal || (stageVal !== 'all' && u.stage === 'all')))
+          .sort((a, b) => a.number - b.number);
+
+        let maxNum = 0;
+        if (matchingUnits.length === 0) {
+          strip.innerHTML = '<span class="hint-text" style="margin:0;">لا توجد وحدات منشأة بعد لهذه المادة. اكتب اسم الوحدة واضغط "إضافة الوحدة".</span>';
+        } else {
+          matchingUnits.forEach((u) => {
+            if (u.number > maxNum) maxNum = u.number;
+            const qCount = state.questions.filter((q) => q.unitId === u.id).length;
+            const chip = document.createElement('span');
+            chip.className = 'unit-chip';
+            chip.innerHTML = `
+              <span>الوحدة ${u.number}: ${escapeHTML(u.name)}</span>
+              ${u.stage === 'all' && stageVal !== 'all' ? '<small style="color:var(--text-muted);">(مشترك)</small>' : ''}
+              <span class="unit-chip-count">${qCount} س</span>
+            `;
+            strip.appendChild(chip);
+          });
+        }
+
+        // اقتراح رقم الوحدة التالية تلقائياً عند الإضافة (ليس عند التعديل)
+        if (!$('unit-edit-id').value) {
+          $('unit-number').value = maxNum + 1;
+        }
+      }
+
+      function resetUnitForm() {
+        $('unit-edit-id').value = '';
+        $('unit-form-title').textContent = '1️⃣ إضافة وحدة جديدة لحالها';
+        $('unit-submit-btn').textContent = '➕ إضافة الوحدة';
+        $('unit-cancel-edit-btn').classList.add('hidden');
+        $('unit-name').value = '';
+        renderUnitExistingPreview();
+      }
+
+      /* --- مزامنة قسم إضافة الأسئلة واختيار الوحدة (2️⃣) --- */
+      function syncAqSubjectsByStage(preferredSubjId = null, preferredUnitId = null) {
         const selectedStage = $('aq-stage').value;
         const aqSelect = $('aq-subject');
         const prevVal = preferredSubjId || aqSelect.value;
@@ -2710,9 +3033,48 @@
         if (prevVal && [...aqSelect.options].some((o) => o.value === prevVal)) {
           aqSelect.value = prevVal;
         }
-        renderUnitQuickChips();
+        syncAqUnitSelect(preferredUnitId);
       }
 
+      function syncAqUnitSelect(preferredUnitId = null) {
+        const stageVal = $('aq-stage').value;
+        const subjId = $('aq-subject').value;
+        const unitSelect = $('aq-unit-select');
+        const prevUnitId = preferredUnitId || unitSelect.value;
+        unitSelect.innerHTML = '';
+
+        const matchingUnits = state.units
+          .filter((u) => {
+            if (u.subject !== subjId) return false;
+            if (stageVal === 'all') return u.stage === 'all';
+            return u.stage === stageVal || u.stage === 'all';
+          })
+          .sort((a, b) => a.number - b.number);
+
+        const noUnitsAlert = $('aq-no-units-alert');
+        const submitBtn = $('aq-submit-btn');
+
+        if (matchingUnits.length === 0) {
+          unitSelect.innerHTML = '<option value="">— لا توجد وحدات منشأة —</option>';
+          noUnitsAlert.classList.remove('hidden');
+          submitBtn.disabled = true;
+        } else {
+          noUnitsAlert.classList.add('hidden');
+          submitBtn.disabled = false;
+          matchingUnits.forEach((u) => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            const sharedTag = (u.stage === 'all' && stageVal !== 'all') ? ' (مشترك)' : '';
+            opt.textContent = `الوحدة ${u.number}: ${u.name}${sharedTag}`;
+            unitSelect.appendChild(opt);
+          });
+          if (prevUnitId && [...unitSelect.options].some((o) => o.value === prevUnitId)) {
+            unitSelect.value = prevUnitId;
+          }
+        }
+      }
+
+      /* --- مزامنة فلاتر القائمة السفلية المرتبة (3️⃣) --- */
       function syncFilterSubjectsDropdown() {
         const filterSelect = $('q-filter-subject');
         const prevFilter = filterSelect.value;
@@ -2724,55 +3086,35 @@
           filterSelect.appendChild(opt);
         });
         if ([...filterSelect.options].some((o) => o.value === prevFilter)) filterSelect.value = prevFilter;
+        syncFilterUnitsDropdown();
       }
 
-      function renderUnitQuickChips() {
-        const container = $('aq-unit-chips');
-        const subjId = $('aq-subject').value;
-        const stageVal = $('aq-stage').value;
-        const currentUnitNum = Number($('aq-unit').value) || 1;
-        container.innerHTML = '';
+      function syncFilterUnitsDropdown() {
+        const stageVal = $('q-filter-stage').value;
+        const subjVal = $('q-filter-subject').value;
+        const unitSelect = $('q-filter-unit');
+        const prevUnit = unitSelect.value;
 
-        if (!subjId) {
-          container.innerHTML = '<span class="hint-text" style="margin:0;">أضف مادة دراسية أولاً</span>';
-          return;
+        unitSelect.innerHTML = '<option value="filter_all">كل الوحدات</option>';
+        const matchingUnits = sortUnits(
+          state.units.filter((u) => {
+            if (stageVal !== 'filter_all' && u.stage !== stageVal) return false;
+            if (subjVal !== 'filter_all' && u.subject !== subjVal) return false;
+            return true;
+          })
+        );
+
+        matchingUnits.forEach((u) => {
+          const subjInfo = state.subjects.find((s) => s.id === u.subject);
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = `${subjInfo ? subjInfo.name + ' - ' : ''}الوحدة ${u.number}: ${u.name}`;
+          unitSelect.appendChild(opt);
+        });
+
+        if ([...unitSelect.options].some((o) => o.value === prevUnit)) {
+          unitSelect.value = prevUnit;
         }
-
-        const unitMap = new Map();
-        state.questions.forEach((q) => {
-          if (q.subject !== subjId) return;
-          if (stageVal !== 'all' && q.stage !== 'all' && q.stage !== stageVal) return;
-          if (!unitMap.has(q.unit)) unitMap.set(q.unit, q.unitName || `الوحدة ${q.unit}`);
-        });
-
-        const sortedUnits = Array.from(unitMap.entries()).sort((a, b) => a[0] - b[0]);
-        let maxUnit = 0;
-
-        sortedUnits.forEach(([uNum, uName]) => {
-          if (uNum > maxUnit) maxUnit = uNum;
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = `unit-chip ${uNum === currentUnitNum ? 'active' : ''}`;
-          chip.textContent = `الوحدة ${uNum}: ${uName}`;
-          chip.addEventListener('click', () => {
-            $('aq-unit').value = uNum;
-            $('aq-unit-name').value = uName;
-            renderUnitQuickChips();
-          });
-          container.appendChild(chip);
-        });
-
-        const newChip = document.createElement('button');
-        newChip.type = 'button';
-        newChip.className = 'unit-chip new-unit';
-        newChip.textContent = `+ وحدة جديدة (رقم ${maxUnit + 1})`;
-        newChip.addEventListener('click', () => {
-          $('aq-unit').value = maxUnit + 1;
-          $('aq-unit-name').value = '';
-          renderUnitQuickChips();
-          $('aq-unit-name').focus();
-        });
-        container.appendChild(newChip);
       }
 
       function updateOptionCardHighlights() {
@@ -2786,8 +3128,9 @@
       function renderAdminPanel() {
         updateAdminCounters();
         syncGenSubjectDropdown();
-        syncFilterSubjectsDropdown();
+        syncUnitSubjectsByStage();
         syncAqSubjectsByStage();
+        syncFilterSubjectsDropdown();
         renderGeneratedCodes();
         renderAdminSubjectsList();
         renderAdminQuestionsList();
@@ -2817,7 +3160,7 @@
         });
       }
 
-      /* --- إدارة المواد (مصفاة حسب الصف المحدد أولاً) --- */
+      /* --- إدارة المواد --- */
       function applyDefaultStageCheckboxesForFilter() {
         const selectedStage = $('admin-subj-stage-filter').value;
         document.querySelectorAll('input[name="subj-stage"]').forEach((cb) => {
@@ -2857,6 +3200,9 @@
           const qCount = state.questions.filter(
             (q) => q.subject === subj.id && (q.stage === 'all' || q.stage === selectedStage)
           ).length;
+          const uCount = state.units.filter(
+            (u) => u.subject === subj.id && (u.stage === 'all' || u.stage === selectedStage)
+          ).length;
           const stagesText = (subj.stages && subj.stages.length)
             ? subj.stages.map((st) => STAGE_LABELS[st] || st).join(' • ')
             : 'جميع المراحل';
@@ -2869,7 +3215,7 @@
               <div class="admin-item-meta"><span>${escapeHTML(subj.desc)}</span></div>
               <div class="admin-item-meta" style="margin-top:4px;">
                 <span class="tag-pill" style="margin:0;">${escapeHTML(stagesText)}</span>
-                <span>• ${qCount} سؤال في هذا الصف</span>
+                <span>• ${uCount} وحدة • ${qCount} سؤال</span>
               </div>
             </div>
             <div class="admin-item-actions">
@@ -2895,17 +3241,20 @@
 
           item.querySelector('.del-subj-btn').addEventListener('click', () => {
             const totalSubjQ = state.questions.filter((q) => q.subject === subj.id).length;
-            const msg = totalSubjQ > 0
-              ? `هل أنت متأكد من حذف مادة "${subj.name}"؟ سيتم أيضاً حذف (${totalSubjQ}) سؤال مرتبط بها.`
+            const totalSubjU = state.units.filter((u) => u.subject === subj.id).length;
+            const msg = (totalSubjQ > 0 || totalSubjU > 0)
+              ? `هل أنت متأكد من حذف مادة "${subj.name}"؟ سيتم أيضاً حذف (${totalSubjU}) وحدة و(${totalSubjQ}) سؤال مرتبط بها.`
               : `هل أنت متأكد من حذف مادة "${subj.name}"؟`;
             openConfirmModal('حذف المادة الدراسية', msg, async () => {
               state.subjects = state.subjects.filter((s) => s.id !== subj.id);
+              state.units = state.units.filter((u) => u.subject !== subj.id);
               const removedQIds = new Set(state.questions.filter((q) => q.subject === subj.id).map((q) => q.id));
               state.questions = state.questions.filter((q) => q.subject !== subj.id);
               state.mistakes = state.mistakes.filter((id) => !removedQIds.has(id));
               state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
 
               await InternalStorage.saveAllSubjects(state.subjects);
+              await InternalStorage.saveAllUnits(state.units);
               await InternalStorage.saveAllQuestions(state.questions);
               await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
               await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
@@ -2921,7 +3270,7 @@
         });
       }
 
-      /* --- إدارة الأسئلة --- */
+      /* --- نموذج الأسئلة --- */
       function clearQuestionBodyOnly() {
         $('aq-question').value = '';
         $('aq-opt-0').value = '';
@@ -2936,118 +3285,256 @@
       }
 
       function resetQuestionForm() {
+        const currentStage = $('aq-stage').value;
+        const currentSubj = $('aq-subject').value;
+        const currentUnit = $('aq-unit-select').value;
+
         $('aq-edit-id').value = '';
-        $('aq-form-title').textContent = 'إضافة وحدة وسؤال مؤتمت جديد';
+        $('aq-form-title').textContent = '2️⃣ إضافة سؤال مؤتمت وتحديد وحدته';
         $('aq-submit-btn').textContent = '💾 حفظ السؤال وإضافة سؤال آخر';
         $('aq-cancel-edit-btn').classList.add('hidden');
         $('add-question-form').reset();
         $('aq-keep-unit').checked = true;
-        $('aq-unit').value = 1;
-        syncAqSubjectsByStage();
+
+        $('aq-stage').value = currentStage;
+        syncAqSubjectsByStage(currentSubj, currentUnit);
         updateOptionCardHighlights();
       }
 
+      /* --- تحريك سؤال للأعلى أو الأسفل داخل وحدته --- */
+      async function moveQuestionInUnit(unitId, questionId, direction) {
+        const unitQs = sortQuestionsInsideUnit(state.questions.filter((q) => q.unitId === unitId));
+        const idx = unitQs.findIndex((q) => q.id === questionId);
+        const targetIdx = idx + direction;
+        if (idx === -1 || targetIdx < 0 || targetIdx >= unitQs.length) return;
+
+        // تبديل الموضعين
+        const temp = unitQs[idx];
+        unitQs[idx] = unitQs[targetIdx];
+        unitQs[targetIdx] = temp;
+
+        // إعادة ترقيم الترتيب 1..n
+        unitQs.forEach((q, i) => { q.order = i + 1; });
+
+        await InternalStorage.saveAllQuestions(state.questions);
+        renderAdminQuestionsList();
+      }
+
+      /* --- العرض المرتب في الأسفل (وحدة تلو وحدة، وسؤالاً تلو سؤال) --- */
       function renderAdminQuestionsList() {
         const container = $('admin-questions-list');
         const searchVal = ($('q-filter-search').value || '').trim().toLowerCase();
         const stageVal = $('q-filter-stage').value;
         const subjVal = $('q-filter-subject').value;
+        const unitFilterVal = $('q-filter-unit').value;
 
-        const filtered = state.questions.filter((q) => {
-          if (stageVal !== 'filter_all' && q.stage !== stageVal) return false;
-          if (subjVal !== 'filter_all' && q.subject !== subjVal) return false;
-          if (searchVal) {
-            const plainQ = q.question.replace(/<[^>]+>/g, '').toLowerCase();
-            const unitN = (q.unitName || '').toLowerCase();
-            if (!plainQ.includes(searchVal) && !unitN.includes(searchVal)) return false;
-          }
-          return true;
-        });
+        // 1. تصفية الوحدات وترتيبها بصرامة: المرحلة ← المادة ← رقم الوحدة
+        const filteredUnits = sortUnits(
+          state.units.filter((u) => {
+            if (stageVal !== 'filter_all' && u.stage !== stageVal) return false;
+            if (subjVal !== 'filter_all' && u.subject !== subjVal) return false;
+            if (unitFilterVal !== 'filter_all' && u.id !== unitFilterVal) return false;
+            return true;
+          })
+        );
 
-        $('admin-q-filter-count').textContent = `عرض ${filtered.length} من أصل ${state.questions.length} سؤال`;
+        let displayedUnitsCount = 0;
+        let displayedQuestionsCount = 0;
         container.innerHTML = '';
 
-        if (filtered.length === 0) {
-          container.innerHTML = '<p class="hint-text">لا توجد أسئلة مطابقة للبحث أو التصفية الحالية.</p>';
-          return;
-        }
+        filteredUnits.forEach((unit) => {
+          const allUnitQuestions = sortQuestionsInsideUnit(
+            state.questions.filter((q) => q.unitId === unit.id)
+          );
 
-        filtered.forEach((q) => {
-          const subjInfo = state.subjects.find((s) => s.id === q.subject) || { name: q.subject, icon: '📘' };
-          const okPreview = q.correctMessage || q.explanation || '—';
-          const errPreview = q.wrongMessage || q.explanation || '—';
+          const matchingQuestions = searchVal
+            ? allUnitQuestions.filter((q) => {
+                const plainQ = q.question.replace(/<[^>]+>/g, '').toLowerCase();
+                const unitN = (unit.name || '').toLowerCase();
+                return plainQ.includes(searchVal) || unitN.includes(searchVal);
+              })
+            : allUnitQuestions;
 
-          const item = document.createElement('div');
-          item.className = 'admin-list-item';
-          item.innerHTML = `
-            <div class="admin-item-body">
-              <div class="admin-item-meta" style="margin-bottom:6px;">
-                <span class="tag-pill" style="margin:0;">${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)}</span>
-                <span class="tag-pill" style="margin:0;">${escapeHTML(STAGE_LABELS[q.stage] || q.stage)}</span>
-                <span>الوحدة ${q.unit}: ${escapeHTML(q.unitName)}</span>
-              </div>
-              <div class="admin-item-title">${q.question}</div>
-              <div class="admin-item-meta">
-                <span>الإجابة الصحيحة: <strong>(${LETTERS[q.correctIndex]}) ${escapeHTML(q.options[q.correctIndex] || '')}</strong></span>
-              </div>
-              <div class="mini-feedback-preview">
-                <span class="mini-fb-ok">✅ عند الصواب: ${escapeHTML(okPreview)}</span>
-                <span class="mini-fb-err">❌ عند الخطأ: ${escapeHTML(errPreview)}</span>
-              </div>
+          // عند البحث النصي، نخفي الوحدات التي لا تحتوي نتائج مطابقة لا في اسمها ولا في أسئلتها
+          if (searchVal && matchingQuestions.length === 0 && !(unit.name || '').toLowerCase().includes(searchVal)) {
+            return;
+          }
+
+          displayedUnitsCount++;
+          displayedQuestionsCount += matchingQuestions.length;
+
+          const subjInfo = state.subjects.find((s) => s.id === unit.subject) || { name: unit.subject, icon: '📘' };
+          const unitCard = document.createElement('div');
+          unitCard.className = 'unit-group-card';
+
+          const header = document.createElement('div');
+          header.className = 'unit-group-header';
+          header.innerHTML = `
+            <div class="unit-group-title-wrap">
+              <span class="tag-pill" style="margin:0;">${escapeHTML(STAGE_LABELS[unit.stage] || unit.stage)}</span>
+              <span class="tag-pill" style="margin:0;">${escapeHTML(subjInfo.icon)} ${escapeHTML(subjInfo.name)}</span>
+              <span class="unit-group-title">الوحدة ${unit.number}: ${escapeHTML(unit.name)}</span>
+              <span class="hint-text" style="margin:0;">(${allUnitQuestions.length} سؤال)</span>
             </div>
             <div class="admin-item-actions">
-              <button type="button" class="btn btn-sm btn-outline edit-q-btn">تعديل</button>
-              <button type="button" class="btn btn-sm btn-danger-outline del-q-btn">حذف</button>
+              <button type="button" class="btn btn-xs btn-accent add-q-to-unit-btn">➕ إضافة سؤال لهذه الوحدة</button>
+              <button type="button" class="btn btn-xs btn-outline edit-unit-btn">✏️ تعديل الوحدة</button>
+              <button type="button" class="btn btn-xs btn-danger-outline del-unit-btn">🗑️ حذف الوحدة</button>
             </div>
           `;
 
-          item.querySelector('.edit-q-btn').addEventListener('click', () => {
-            $('aq-edit-id').value = q.id;
-            $('aq-stage').value = q.stage || 'all';
-            syncAqSubjectsByStage(q.subject);
-            $('aq-unit').value = q.unit || 1;
-            $('aq-unit-name').value = q.unitName || '';
-            renderUnitQuickChips();
+          // إضافة سؤال مباشرة إلى هذه الوحدة
+          header.querySelector('.add-q-to-unit-btn').addEventListener('click', () => {
+            $('aq-edit-id').value = '';
+            $('aq-form-title').textContent = `2️⃣ إضافة سؤال إلى: الوحدة ${unit.number} (${unit.name})`;
+            $('aq-submit-btn').textContent = '💾 حفظ السؤال في هذه الوحدة';
+            $('aq-cancel-edit-btn').classList.add('hidden');
 
-            $('aq-question').value = q.question || '';
-            $('aq-opt-0').value = q.options[0] || '';
-            $('aq-opt-1').value = q.options[1] || '';
-            $('aq-opt-2').value = q.options[2] || '';
-            $('aq-opt-3').value = q.options[3] || '';
-
-            const cIdx = String(q.correctIndex ?? 0);
-            const radio = document.querySelector(`input[name="aq-correct-radio"][value="${cIdx}"]`);
-            if (radio) radio.checked = true;
-            updateOptionCardHighlights();
-
-            $('aq-correct-msg').value = q.correctMessage || q.explanation || '';
-            $('aq-wrong-msg').value = q.wrongMessage || q.explanation || '';
-
-            $('aq-form-title').textContent = 'تعديل السؤال المحدد';
-            $('aq-submit-btn').textContent = 'حفظ التعديلات';
-            $('aq-cancel-edit-btn').classList.remove('hidden');
+            $('aq-stage').value = unit.stage;
+            syncAqSubjectsByStage(unit.subject, unit.id);
             $('question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => $('aq-question').focus(), 250);
           });
 
-          item.querySelector('.del-q-btn').addEventListener('click', () => {
-            openConfirmModal('حذف السؤال', 'هل أنت متأكد من حذف هذا السؤال نهائياً من بنك الأسئلة؟', async () => {
-              state.questions = state.questions.filter((x) => x.id !== q.id);
-              state.mistakes = state.mistakes.filter((id) => id !== q.id);
-              state.progress.solvedIds = state.progress.solvedIds.filter((id) => id !== q.id);
+          // تعديل هذه الوحدة
+          header.querySelector('.edit-unit-btn').addEventListener('click', () => {
+            $('unit-edit-id').value = unit.id;
+            $('unit-stage').value = unit.stage;
+            syncUnitSubjectsByStage(unit.subject);
+            $('unit-number').value = unit.number;
+            $('unit-name').value = unit.name;
+            $('unit-form-title').textContent = `تعديل الوحدة ${unit.number}: ${unit.name}`;
+            $('unit-submit-btn').textContent = '💾 حفظ تعديل الوحدة';
+            $('unit-cancel-edit-btn').classList.remove('hidden');
+            $('unit-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => $('unit-name').focus(), 250);
+          });
 
+          // حذف هذه الوحدة مع أسئلتها
+          header.querySelector('.del-unit-btn').addEventListener('click', () => {
+            const msg = allUnitQuestions.length > 0
+              ? `هل أنت متأكد من حذف "الوحدة ${unit.number}: ${unit.name}"؟ سيتم أيضاً حذف (${allUnitQuestions.length}) سؤال بداخلها.`
+              : `هل أنت متأكد من حذف "الوحدة ${unit.number}: ${unit.name}"؟`;
+            openConfirmModal('حذف الوحدة', msg, async () => {
+              state.units = state.units.filter((u) => u.id !== unit.id);
+              const removedQIds = new Set(allUnitQuestions.map((q) => q.id));
+              state.questions = state.questions.filter((q) => q.unitId !== unit.id);
+              state.mistakes = state.mistakes.filter((id) => !removedQIds.has(id));
+              state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
+
+              await InternalStorage.saveAllUnits(state.units);
               await InternalStorage.saveAllQuestions(state.questions);
               await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
               await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
 
-              if ($('aq-edit-id').value === q.id) resetQuestionForm();
+              if ($('unit-edit-id').value === unit.id) resetUnitForm();
               updateWeaknessBadge();
               renderAdminPanel();
-              showToast('تم حذف السؤال بنجاح.');
+              showToast(`تم حذف الوحدة "${unit.name}".`);
             });
           });
 
-          container.appendChild(item);
+          const body = document.createElement('div');
+          body.className = 'unit-group-body';
+
+          if (matchingQuestions.length === 0) {
+            body.innerHTML = '<p class="hint-text" style="margin:0; text-align:center; padding:8px;">لا توجد أسئلة في هذه الوحدة حتى الآن. اضغط "➕ إضافة سؤال لهذه الوحدة" للبدء.</p>';
+          } else {
+            matchingQuestions.forEach((q, idx) => {
+              const okPreview = q.correctMessage || q.explanation || '—';
+              const errPreview = q.wrongMessage || q.explanation || '—';
+
+              const row = document.createElement('div');
+              row.className = 'unit-question-row';
+              row.innerHTML = `
+                <div class="admin-item-body">
+                  <div class="admin-item-title">
+                    <span class="q-seq-badge">سؤال ${idx + 1}</span>
+                    <span>${q.question}</span>
+                  </div>
+                  <div class="admin-item-meta">
+                    <span>الإجابة الصحيحة: <strong>(${LETTERS[q.correctIndex]}) ${escapeHTML(q.options[q.correctIndex] || '')}</strong></span>
+                  </div>
+                  <div class="mini-feedback-preview">
+                    <span class="mini-fb-ok">✅ عند الصواب: ${escapeHTML(okPreview)}</span>
+                    <span class="mini-fb-err">❌ عند الخطأ: ${escapeHTML(errPreview)}</span>
+                  </div>
+                </div>
+                <div class="admin-item-actions">
+                  ${!searchVal ? `
+                    <button type="button" class="btn btn-xs btn-outline move-up-btn" title="تحريك للأعلى" ${idx === 0 ? 'disabled' : ''}>⬆️</button>
+                    <button type="button" class="btn btn-xs btn-outline move-down-btn" title="تحريك للأسفل" ${idx === matchingQuestions.length - 1 ? 'disabled' : ''}>⬇️</button>
+                  ` : ''}
+                  <button type="button" class="btn btn-xs btn-outline edit-q-btn">تعديل</button>
+                  <button type="button" class="btn btn-xs btn-danger-outline del-q-btn">حذف</button>
+                </div>
+              `;
+
+              if (!searchVal) {
+                row.querySelector('.move-up-btn').addEventListener('click', () => moveQuestionInUnit(unit.id, q.id, -1));
+                row.querySelector('.move-down-btn').addEventListener('click', () => moveQuestionInUnit(unit.id, q.id, 1));
+              }
+
+              row.querySelector('.edit-q-btn').addEventListener('click', () => {
+                $('aq-edit-id').value = q.id;
+                $('aq-stage').value = q.stage || 'all';
+                syncAqSubjectsByStage(q.subject, q.unitId);
+
+                $('aq-question').value = q.question || '';
+                $('aq-opt-0').value = q.options[0] || '';
+                $('aq-opt-1').value = q.options[1] || '';
+                $('aq-opt-2').value = q.options[2] || '';
+                $('aq-opt-3').value = q.options[3] || '';
+
+                const cIdx = String(q.correctIndex ?? 0);
+                const radio = document.querySelector(`input[name="aq-correct-radio"][value="${cIdx}"]`);
+                if (radio) radio.checked = true;
+                updateOptionCardHighlights();
+
+                $('aq-correct-msg').value = q.correctMessage || q.explanation || '';
+                $('aq-wrong-msg').value = q.wrongMessage || q.explanation || '';
+
+                $('aq-form-title').textContent = `تعديل سؤال في: الوحدة ${unit.number} (${unit.name})`;
+                $('aq-submit-btn').textContent = 'حفظ التعديلات';
+                $('aq-cancel-edit-btn').classList.remove('hidden');
+                $('question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+
+              row.querySelector('.del-q-btn').addEventListener('click', () => {
+                openConfirmModal('حذف السؤال', `هل أنت متأكد من حذف السؤال رقم ${idx + 1} من "${unit.name}"؟`, async () => {
+                  state.questions = state.questions.filter((x) => x.id !== q.id);
+                  state.mistakes = state.mistakes.filter((id) => id !== q.id);
+                  state.progress.solvedIds = state.progress.solvedIds.filter((id) => id !== q.id);
+
+                  // إعادة ترقيم الأسئلة المتبقية داخل الوحدة
+                  const remaining = sortQuestionsInsideUnit(state.questions.filter((x) => x.unitId === unit.id));
+                  remaining.forEach((rq, i) => { rq.order = i + 1; });
+
+                  await InternalStorage.saveAllQuestions(state.questions);
+                  await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+                  await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+
+                  if ($('aq-edit-id').value === q.id) resetQuestionForm();
+                  updateWeaknessBadge();
+                  renderAdminPanel();
+                  showToast('تم حذف السؤال بنجاح.');
+                });
+              });
+
+              body.appendChild(row);
+            });
+          }
+
+          unitCard.appendChild(header);
+          unitCard.appendChild(body);
+          container.appendChild(unitCard);
         });
+
+        $('admin-q-filter-count').textContent = `عرض ${displayedUnitsCount} وحدة • ${displayedQuestionsCount} سؤال (مرتبة)`;
+
+        if (displayedUnitsCount === 0) {
+          container.innerHTML = '<p class="hint-text">لا توجد وحدات أو أسئلة مطابقة للبحث أو التصفية الحالية.</p>';
+        }
       }
 
       function openUpgradeModal() {
@@ -3056,40 +3543,49 @@
         $('upgrade-modal').classList.remove('hidden');
       }
 
-      /* ================= 12. دمج مواد وأسئلة البكالوريا عند الترقية من نسخة أقدم ================= */
+      /* ================= 13. الترحيل عند الترقية من نسخة أقدم ================= */
       async function migrateLegacyDataIfNeeded() {
         const migrated = await InternalStorage.getKV(KEYS.MIGRATED_V2, false);
-        if (migrated) return;
+        if (!migrated) {
+          let changedSubjects = false;
+          const subjMap = new Map(state.subjects.map((s) => [s.id, s]));
+          DEFAULT_SUBJECTS.forEach((defSubj) => {
+            if (!subjMap.has(defSubj.id)) {
+              state.subjects.push(JSON.parse(JSON.stringify(defSubj)));
+              changedSubjects = true;
+            }
+          });
+          if (changedSubjects) await InternalStorage.saveAllSubjects(state.subjects);
 
-        let changedSubjects = false;
-        const subjMap = new Map(state.subjects.map((s) => [s.id, s]));
-        DEFAULT_SUBJECTS.forEach((defSubj) => {
-          if (!subjMap.has(defSubj.id)) {
-            state.subjects.push(JSON.parse(JSON.stringify(defSubj)));
-            changedSubjects = true;
-          }
-        });
-        if (changedSubjects) await InternalStorage.saveAllSubjects(state.subjects);
+          let changedQuestions = false;
+          const qMap = new Map(state.questions.map((q) => [q.id, q]));
+          DEFAULT_QUESTIONS.forEach((defQ) => {
+            const existing = qMap.get(defQ.id);
+            if (!existing) {
+              state.questions.push(JSON.parse(JSON.stringify(defQ)));
+              changedQuestions = true;
+            } else if (!existing.correctMessage || !existing.wrongMessage) {
+              existing.correctMessage = existing.correctMessage || defQ.correctMessage;
+              existing.wrongMessage = existing.wrongMessage || defQ.wrongMessage;
+              changedQuestions = true;
+            }
+          });
+          if (changedQuestions) await InternalStorage.saveAllQuestions(state.questions);
+          await InternalStorage.setKV(KEYS.MIGRATED_V2, true);
+        }
 
-        let changedQuestions = false;
-        const qMap = new Map(state.questions.map((q) => [q.id, q]));
-        DEFAULT_QUESTIONS.forEach((defQ) => {
-          const existing = qMap.get(defQ.id);
-          if (!existing) {
-            state.questions.push(JSON.parse(JSON.stringify(defQ)));
-            changedQuestions = true;
-          } else if (!existing.correctMessage || !existing.wrongMessage) {
-            existing.correctMessage = existing.correctMessage || defQ.correctMessage;
-            existing.wrongMessage = existing.wrongMessage || defQ.wrongMessage;
-            changedQuestions = true;
-          }
-        });
-        if (changedQuestions) await InternalStorage.saveAllQuestions(state.questions);
-
-        await InternalStorage.setKV(KEYS.MIGRATED_V2, true);
+        // مزامنة وبناء الوحدات المستقلة من الأسئلة الحالية إذا لم تكن مبنية بعد
+        const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
+        state.units = synced.units;
+        if (synced.unitsChanged || await InternalStorage.getKV('rafiq_units_v1', null) === null) {
+          await InternalStorage.saveAllUnits(state.units);
+        }
+        if (synced.questionsChanged) {
+          await InternalStorage.saveAllQuestions(state.questions);
+        }
       }
 
-      /* ================= 13. ربط الأحداث ونقطة البداية ================= */
+      /* ================= 14. ربط الأحداث ونقطة البداية ================= */
       async function init() {
         await InternalStorage.init();
 
@@ -3102,6 +3598,7 @@
         }
 
         state.subjects = await InternalStorage.getAllSubjects();
+        state.units = (await InternalStorage.getAllUnits()) || [];
         state.questions = await InternalStorage.getAllQuestions();
         state.progress = await InternalStorage.getKV(KEYS.PROGRESS, { solvedIds: [], correctCount: 0, totalAttempts: 0 });
         state.mistakes = await InternalStorage.getKV(KEYS.MISTAKES, []);
@@ -3145,25 +3642,13 @@
           errBox.classList.add('hidden');
 
           if (check.type === 'full') {
-            state.user = {
-              name,
-              stage,
-              activated: true,
-              unlockedSubjects: [],
-              codeUsed: check.code
-            };
+            state.user = { name, stage, activated: true, unlockedSubjects: [], codeUsed: check.code };
             await InternalStorage.setKV(KEYS.USER, state.user);
             showAppShell(true);
             switchView('dashboard-view');
             showToast('تم تفعيل حسابك بالكامل وحفظه في التخزين الداخلي!');
           } else {
-            state.user = {
-              name,
-              stage,
-              activated: false,
-              unlockedSubjects: [check.subjectId],
-              codeUsed: check.code
-            };
+            state.user = { name, stage, activated: false, unlockedSubjects: [check.subjectId], codeUsed: check.code };
             await InternalStorage.setKV(KEYS.USER, state.user);
             showAppShell(true);
             switchView('dashboard-view');
@@ -3220,9 +3705,7 @@
             return;
           }
 
-          if (!Array.isArray(state.user.unlockedSubjects)) {
-            state.user.unlockedSubjects = [];
-          }
+          if (!Array.isArray(state.user.unlockedSubjects)) state.user.unlockedSubjects = [];
 
           if (check.type === 'full') {
             state.user.activated = true;
@@ -3287,7 +3770,7 @@
           tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
         });
 
-        // أحداث مولّد الأكواد (مراحل + مادة محددة)
+        // مولّد الأكواد
         $('gen-code-stage').addEventListener('change', syncGenSubjectDropdown);
         $('gen-subj-stage').addEventListener('change', syncGenSubjectDropdown);
 
@@ -3297,9 +3780,7 @@
           if (prefix === 'SUBJ') {
             const stageVal = $('gen-subj-stage').value;
             const subjId = $('gen-subj-id').value;
-            if (!subjId) {
-              return showToast('لا توجد مواد متاحة في هذا الصف لتوليد كود لها.');
-            }
+            if (!subjId) return showToast('لا توجد مواد متاحة في هذا الصف لتوليد كود لها.');
             const subjObj = state.subjects.find((s) => s.id === subjId);
             const code = generateSubjectCode(stageVal, subjId);
             const label = `مادة: ${subjObj ? subjObj.name : subjId} (${STAGE_LABELS[stageVal]})`;
@@ -3311,12 +3792,7 @@
             return;
           }
 
-          const labels = {
-            NIN: 'التاسع الأساسي',
-            SCI: 'بكالوريا علمي',
-            LIT: 'بكالوريا أدبي',
-            LIN: 'شامل المراحل'
-          };
+          const labels = { NIN: 'التاسع الأساسي', SCI: 'بكالوريا علمي', LIT: 'بكالوريا أدبي', LIN: 'شامل المراحل' };
           const code = generateInstituteCode(prefix);
           state.generatedCodes.unshift({ code, label: labels[prefix] });
           state.generatedCodes = state.generatedCodes.slice(0, 30);
@@ -3325,22 +3801,16 @@
           showToast(`تم توليد الكود: ${code}`);
         });
 
-        // اختيار الصف أولاً في تبويب إدارة المواد
+        // إدارة المواد
         $('admin-subj-stage-filter').addEventListener('change', () => {
           renderAdminSubjectsList();
-          if (!$('subj-edit-id').value) {
-            applyDefaultStageCheckboxesForFilter();
-          }
+          if (!$('subj-edit-id').value) applyDefaultStageCheckboxesForFilter();
         });
 
-        // اختيار إيموجي سريع للمادة
         document.querySelectorAll('.emoji-chip').forEach((chip) => {
-          chip.addEventListener('click', () => {
-            $('subj-icon-input').value = chip.dataset.emoji;
-          });
+          chip.addEventListener('click', () => { $('subj-icon-input').value = chip.dataset.emoji; });
         });
 
-        // حفظ أو تعديل مادة
         $('subject-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const editId = $('subj-edit-id').value;
@@ -3350,23 +3820,16 @@
           let stages = Array.from(document.querySelectorAll('input[name="subj-stage"]:checked')).map((c) => c.value);
 
           if (!name) return showToast('يرجى كتابة اسم المادة.');
-          if (stages.length === 0) {
-            stages = [$('admin-subj-stage-filter').value];
-          }
+          if (stages.length === 0) stages = [$('admin-subj-stage-filter').value];
 
           if (editId) {
             const target = state.subjects.find((s) => s.id === editId);
-            if (target) {
-              target.name = name;
-              target.icon = icon;
-              target.desc = desc;
-              target.stages = stages;
-            }
+            if (target) { target.name = name; target.icon = icon; target.desc = desc; target.stages = stages; }
             showToast(`تم تحديث مادة "${name}" بنجاح!`);
           } else {
             const newId = `subj_${Date.now()}`;
             state.subjects.push({ id: newId, name, icon, desc, stages });
-            showToast(`تمت إضافة مادة "${name}" وربطها بالصف المحدد بنجاح!`);
+            showToast(`تمت إضافة مادة "${name}" بنجاح!`);
           }
 
           await InternalStorage.saveAllSubjects(state.subjects);
@@ -3375,10 +3838,74 @@
         });
         $('subj-cancel-edit-btn').addEventListener('click', resetSubjectForm);
 
-        // أحداث منشئ الوحدة والأسئلة المريح
+        // أحداث قسم إدارة الوحدات المستقل (1️⃣)
+        $('unit-stage').addEventListener('change', () => syncUnitSubjectsByStage());
+        $('unit-subject').addEventListener('change', renderUnitExistingPreview);
+
+        $('unit-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const editId = $('unit-edit-id').value;
+          const stage = $('unit-stage').value;
+          const subject = $('unit-subject').value;
+          const number = Math.max(1, Number($('unit-number').value) || 1);
+          const name = $('unit-name').value.trim();
+
+          if (!subject) return showToast('يرجى إضافة مادة دراسية أولاً.');
+          if (!name) return showToast('يرجى كتابة اسم الوحدة.');
+
+          let savedUnitId = editId;
+
+          if (editId) {
+            const target = state.units.find((u) => u.id === editId);
+            if (target) {
+              target.stage = stage;
+              target.subject = subject;
+              target.number = number;
+              target.name = name;
+              // مزامنة الأسئلة المرتبطة بهذه الوحدة
+              state.questions.forEach((q) => {
+                if (q.unitId === editId) {
+                  q.stage = stage;
+                  q.subject = subject;
+                  q.unit = number;
+                  q.unitName = name;
+                }
+              });
+              await InternalStorage.saveAllQuestions(state.questions);
+            }
+            showToast(`تم تحديث "الوحدة ${number}: ${name}" بنجاح!`);
+          } else {
+            const dup = state.units.find((u) => u.stage === stage && u.subject === subject && u.number === number);
+            if (dup) {
+              return showToast(`الوحدة رقم ${number} موجودة بالفعل لهذه المادة في نفس المرحلة ("${dup.name}").`);
+            }
+            savedUnitId = `unit_${Date.now()}`;
+            state.units.push({ id: savedUnitId, stage, subject, number, name });
+            showToast(`تمت إضافة "الوحدة ${number}: ${name}"! يمكنك الآن إضافة الأسئلة إليها بالأسفل.`);
+          }
+
+          await InternalStorage.saveAllUnits(state.units);
+          resetUnitForm();
+
+          // تحديد الوحدة المضافة تلقائياً في نموذج إضافة السؤال لتسهيل العمل
+          $('aq-stage').value = stage;
+          syncAqSubjectsByStage(subject, savedUnitId);
+          updateAdminCounters();
+          syncFilterUnitsDropdown();
+          renderAdminQuestionsList();
+        });
+        $('unit-cancel-edit-btn').addEventListener('click', resetUnitForm);
+
+        // أحداث قسم إضافة الأسئلة واختيار الوحدة (2️⃣)
         $('aq-stage').addEventListener('change', () => syncAqSubjectsByStage());
-        $('aq-subject').addEventListener('change', renderUnitQuickChips);
-        $('aq-unit').addEventListener('input', renderUnitQuickChips);
+        $('aq-subject').addEventListener('change', () => syncAqUnitSelect());
+
+        $('aq-go-create-unit-btn').addEventListener('click', () => {
+          $('unit-stage').value = $('aq-stage').value;
+          syncUnitSubjectsByStage($('aq-subject').value);
+          $('unit-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(() => $('unit-name').focus(), 250);
+        });
 
         document.querySelectorAll('input[name="aq-correct-radio"]').forEach((radio) => {
           radio.addEventListener('change', updateOptionCardHighlights);
@@ -3404,11 +3931,12 @@
 
         $('aq-reset-all-btn').addEventListener('click', resetQuestionForm);
 
-        // حفظ أو تعديل سؤال
+        // حفظ أو تعديل سؤال مرتبط بالوحدة المختارة
         $('add-question-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const subjId = $('aq-subject').value;
-          if (!subjId) return showToast('يرجى إضافة مادة دراسية لهذه المرحلة أولاً.');
+          const unitId = $('aq-unit-select').value;
+          const targetUnit = state.units.find((u) => u.id === unitId);
+          if (!targetUnit) return showToast('يرجى إنشاء وحدة أولاً ثم اختيارها.');
 
           const editId = $('aq-edit-id').value;
           const checkedRadio = document.querySelector('input[name="aq-correct-radio"]:checked');
@@ -3416,12 +3944,25 @@
           const correctMessage = $('aq-correct-msg').value.trim();
           const wrongMessage = $('aq-wrong-msg').value.trim();
 
+          // حساب ترتيب السؤال داخل الوحدة
+          const existingInUnit = state.questions.filter((q) => q.unitId === targetUnit.id);
+          let qOrder = existingInUnit.reduce((max, q) => Math.max(max, q.order || 0), 0) + 1;
+
+          if (editId) {
+            const oldQ = state.questions.find((q) => q.id === editId);
+            if (oldQ && oldQ.unitId === targetUnit.id) {
+              qOrder = oldQ.order || qOrder;
+            }
+          }
+
           const qData = {
             id: editId || `custom_${Date.now()}`,
-            stage: $('aq-stage').value,
-            subject: subjId,
-            unit: Math.max(1, Number($('aq-unit').value) || 1),
-            unitName: $('aq-unit-name').value.trim(),
+            stage: targetUnit.stage,
+            subject: targetUnit.subject,
+            unitId: targetUnit.id,
+            unit: targetUnit.number,
+            unitName: targetUnit.name,
+            order: qOrder,
             question: $('aq-question').value.trim(),
             options: [
               $('aq-opt-0').value.trim(),
@@ -3449,31 +3990,39 @@
             if ($('aq-keep-unit').checked) {
               clearQuestionBodyOnly();
               updateAdminCounters();
-              renderUnitQuickChips();
+              renderUnitExistingPreview();
               renderAdminQuestionsList();
               $('aq-question').focus();
-              showToast('تم حفظ السؤال! يمكنك كتابة السؤال التالي لنفس الوحدة فوراً.');
+              showToast(`تم حفظ السؤال رقم ${qOrder} في "${targetUnit.name}"! أضف السؤال التالي الآن.`);
             } else {
               resetQuestionForm();
               renderAdminPanel();
-              showToast('تم حفظ السؤال في التخزين الداخلي بنجاح!');
+              showToast('تم حفظ السؤال في الوحدة بنجاح!');
             }
           }
         });
         $('aq-cancel-edit-btn').addEventListener('click', resetQuestionForm);
 
-        // فلاتر البحث في الأسئلة
+        // فلاتر القائمة السفلية المرتبة
         $('q-filter-search').addEventListener('input', renderAdminQuestionsList);
-        $('q-filter-stage').addEventListener('change', renderAdminQuestionsList);
-        $('q-filter-subject').addEventListener('change', renderAdminQuestionsList);
+        $('q-filter-stage').addEventListener('change', () => {
+          syncFilterUnitsDropdown();
+          renderAdminQuestionsList();
+        });
+        $('q-filter-subject').addEventListener('change', () => {
+          syncFilterUnitsDropdown();
+          renderAdminQuestionsList();
+        });
+        $('q-filter-unit').addEventListener('change', renderAdminQuestionsList);
 
-        // تصدير JSON (المواد + الأسئلة)
+        // تصدير JSON (المواد + الوحدات + الأسئلة)
         $('export-json-btn').addEventListener('click', () => {
           const payload = {
             app: 'RafiqStudy',
-            version: 3,
+            version: 4,
             exportedAt: new Date().toISOString(),
             subjects: state.subjects,
+            units: state.units,
             questions: state.questions
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -3483,7 +4032,7 @@
           a.download = `rafiq-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           URL.revokeObjectURL(url);
-          showToast('تم تصدير المواد وبنك الأسئلة (JSON).');
+          showToast('تم تصدير المواد والوحدات وبنك الأسئلة (JSON).');
         });
 
         // استيراد JSON
@@ -3492,20 +4041,23 @@
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
-            let importedQ = [];
             let importedSubj = [];
+            let importedUnits = [];
+            let importedQ = [];
 
             if (Array.isArray(parsed)) {
               importedQ = parsed;
             } else if (parsed && typeof parsed === 'object') {
               if (Array.isArray(parsed.subjects)) importedSubj = parsed.subjects;
+              if (Array.isArray(parsed.units)) importedUnits = parsed.units;
               if (Array.isArray(parsed.questions)) importedQ = parsed.questions;
             }
 
             const validSubj = importedSubj.filter((s) => s.id && s.name);
+            const validUnits = importedUnits.filter((u) => u.id && u.subject && u.name);
             const validQ = importedQ.filter((q) => q.id && q.subject && q.question && Array.isArray(q.options));
 
-            if (validSubj.length === 0 && validQ.length === 0) throw new Error();
+            if (validSubj.length === 0 && validUnits.length === 0 && validQ.length === 0) throw new Error();
 
             if (validSubj.length > 0) {
               const sMap = new Map(state.subjects.map((s) => [s.id, s]));
@@ -3514,15 +4066,25 @@
               await InternalStorage.saveAllSubjects(state.subjects);
             }
 
+            if (validUnits.length > 0) {
+              const uMap = new Map(state.units.map((u) => [u.id, u]));
+              validUnits.forEach((u) => uMap.set(u.id, u));
+              state.units = Array.from(uMap.values());
+            }
+
             if (validQ.length > 0) {
               const qMap = new Map(state.questions.map((q) => [q.id, q]));
               validQ.forEach((q) => qMap.set(q.id, q));
               state.questions = Array.from(qMap.values());
-              await InternalStorage.saveAllQuestions(state.questions);
             }
 
+            const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
+            state.units = synced.units;
+            await InternalStorage.saveAllUnits(state.units);
+            await InternalStorage.saveAllQuestions(state.questions);
+
             renderAdminPanel();
-            showToast(`تم الاستيراد بنجاح (${validSubj.length} مادة، ${validQ.length} سؤال).`);
+            showToast(`تم الاستيراد بنجاح (${validSubj.length} مادة، ${validUnits.length} وحدة، ${validQ.length} سؤال).`);
           } catch (_) {
             showToast('تعذر الاستيراد؛ تأكد من صحة ملف JSON.');
           }
@@ -3533,16 +4095,22 @@
         $('reset-data-btn').addEventListener('click', () => {
           openConfirmModal(
             'استعادة البيانات الافتراضية',
-            'سيتم استعادة المواد والأسئلة الافتراضية وحذف أي مواد أو أسئلة مضافة يدوياً. هل تريد المتابعة؟',
+            'سيتم استعادة المواد والوحدات والأسئلة الافتراضية وحذف أي إضافات يدوية. هل تريد المتابعة؟',
             async () => {
               state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
               state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+              const synced = buildUnitsAndSyncQuestions([], state.questions);
+              state.units = synced.units;
+
               await InternalStorage.saveAllSubjects(state.subjects);
+              await InternalStorage.saveAllUnits(state.units);
               await InternalStorage.saveAllQuestions(state.questions);
+
               resetSubjectForm();
+              resetUnitForm();
               resetQuestionForm();
               renderAdminPanel();
-              showToast('تمت استعادة المواد والأسئلة الافتراضية.');
+              showToast('تمت استعادة المواد والوحدات والأسئلة الافتراضية.');
             }
           );
         });
