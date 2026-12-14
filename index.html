@@ -127,6 +127,8 @@
     .btn-primary { background: linear-gradient(135deg, #1e3a8a, #0284c7); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { opacity: 0.94; }
     .btn-accent { background: var(--sky-blue); color: #ffffff; }
+    .btn-accent:hover:not(:disabled) { opacity: 0.92; }
+    [data-theme="dark"] .btn-accent { background: #0284c7; color: #ffffff; }
     .btn-outline { background: transparent; color: var(--blue-dark); border-color: var(--border-color); }
     .btn-outline:hover:not(:disabled) { background: var(--bg-elevated); }
     .btn-danger-outline { background: transparent; color: var(--danger-text); border-color: var(--danger-border); }
@@ -658,6 +660,29 @@
     .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
+    .ai-settings-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.6fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 12px;
+    }
+    .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .ai-status-pill.ready {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
     .checkbox-group {
       display: flex;
       gap: 14px;
@@ -1035,7 +1060,8 @@
       .special-exams-row,
       .filter-bar,
       .options-editor-grid,
-      .feedback-editor-grid {
+      .feedback-editor-grid,
+      .ai-settings-row {
         grid-template-columns: 1fr;
       }
       .offline-pill { display: none; }
@@ -1284,7 +1310,7 @@
           <button type="button" class="admin-tab" data-admin-tab="questions">🗂️ إدارة الوحدات والأسئلة (<span id="admin-tab-u-count">0</span> وحدة • <span id="admin-tab-q-count">0</span> سؤال)</button>
         </div>
 
-        <!-- تبويب 1: الأكواد والنسخ الاحتياطي -->
+        <!-- تبويب 1: الأكواد والنسخ الاحتياطي وإعدادات الذكاء الاصطناعي -->
         <div id="admin-tab-codes" class="admin-tab-pane">
           <div class="admin-grid">
             <div class="card">
@@ -1339,6 +1365,36 @@
                   <input type="file" id="import-json-input" accept=".json,application/json" hidden />
                 </label>
                 <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة البيانات الافتراضية</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- بطاقة إعدادات الذكاء الاصطناعي (لتوليد التغذية الراجعة تلقائياً) -->
+          <div class="card mt-20">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <h3>🤖 إعدادات الذكاء الاصطناعي (لتوليد التغذية الراجعة)</h3>
+                <p class="hint-text" style="margin-top:2px;">أدخل مفتاح Gemini أو OpenAI لتوليد تغذية راجعة ذكية عبر الإنترنت، أو اتركه فارغاً ليتم التوليد تلقائياً بالوضع المحلي (أوفلاين).</p>
+              </div>
+              <span id="ai-config-status" class="ai-status-pill">الوضع المحلي الأوفلاين نشط</span>
+            </div>
+
+            <div class="ai-settings-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="ai-provider-select">مزود الخدمة</label>
+                <select id="ai-provider-select">
+                  <option value="gemini">Google Gemini (موصى به)</option>
+                  <option value="openai">OpenAI (ChatGPT)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="ai-api-key-input">مفتاح API <span class="optional-tag">(محفوظ داخلياً على جهازك فقط)</span></label>
+                <input type="password" id="ai-api-key-input" dir="ltr" placeholder="AIza... أو sk-..." autocomplete="off" />
+              </div>
+              <div class="form-buttons-group">
+                <button type="button" id="save-ai-config-btn" class="btn btn-primary btn-sm">💾 حفظ المفتاح</button>
+                <button type="button" id="test-ai-config-btn" class="btn btn-accent btn-sm">⚡ اختبار سريع</button>
+                <button type="button" id="clear-ai-config-btn" class="btn btn-outline btn-sm">مسح</button>
               </div>
             </div>
           </div>
@@ -1597,6 +1653,7 @@
               <div class="q-builder-section">
                 <div class="q-step-header">
                   <span class="q-step-title"><span class="q-step-num">ج</span> التغذية الراجعة للطالب (عند الصواب والخطأ)</span>
+                  <button type="button" id="aq-auto-feedback-btn" class="btn btn-sm btn-accent">✨ توليد التغذية الراجعة تلقائياً</button>
                 </div>
 
                 <div class="feedback-editor-grid">
@@ -2101,6 +2158,7 @@
         MISTAKES: 'rafiq_mistakes_v1',
         THEME: 'rafiq_theme_v1',
         GEN_CODES: 'rafiq_gen_codes_v1',
+        AI_CONFIG: 'rafiq_ai_config_v1',
         MIGRATED_V2: 'rafiq_bac_v2_migrated'
       };
 
@@ -2148,6 +2206,7 @@
         progress: { solvedIds: [], correctCount: 0, totalAttempts: 0 },
         mistakes: [],
         generatedCodes: [],
+        aiConfig: { provider: 'gemini', apiKey: '' },
         currentSubject: null,
         quiz: {
           active: false,
@@ -2172,13 +2231,22 @@
           .replace(/"/g, '&quot;');
       }
 
+      function stripHtmlTags(html) {
+        try {
+          const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+          return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        } catch (_) {
+          return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+      }
+
       function showToast(msg) {
         const box = $('toast-container');
         const el = document.createElement('div');
         el.className = 'toast';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
+        setTimeout(() => el.remove(), 3200);
       }
 
       let confirmCallback = null;
@@ -2201,7 +2269,6 @@
         let unitsChanged = false;
         let questionsChanged = false;
 
-        // تتبع أعلى ترتيب لكل وحدة
         const unitOrderCounters = new Map();
 
         questionsList.forEach((q) => {
@@ -2571,7 +2638,6 @@
         const stageQs = getStageQuestions().filter((q) => q.subject === subject.id);
         const unitsMap = new Map();
 
-        // ضم الوحدات المنشأة لهذه المادة في مرحلة الطالب
         state.units
           .filter((u) => u.subject === subject.id && (u.stage === 'all' || u.stage === state.user.stage))
           .forEach((u) => {
@@ -2876,7 +2942,229 @@
         };
       }
 
-      /* ================= 12. لوحة الإدارة (الأكواد + المواد + الوحدات والأسئلة المرتبة) ================= */
+      /* ================= 12. محرك التوليد التلقائي للتغذية الراجعة (AI + Fallback أوفلاين) ================= */
+      function renderAiConfigUI() {
+        const provider = state.aiConfig?.provider || 'gemini';
+        const apiKey = state.aiConfig?.apiKey || '';
+        $('ai-provider-select').value = provider;
+        $('ai-api-key-input').value = apiKey;
+
+        const statusEl = $('ai-config-status');
+        if (apiKey.trim()) {
+          const label = provider === 'openai' ? 'OpenAI' : 'Gemini';
+          statusEl.textContent = `✓ مفتاح ${label} محفوظ وجاهز`;
+          statusEl.classList.add('ready');
+        } else {
+          statusEl.textContent = 'الوضع المحلي الأوفلاين نشط (بدون مفتاح API)';
+          statusEl.classList.remove('ready');
+        }
+      }
+
+      function extractJsonFeedback(rawText) {
+        let cleaned = String(rawText || '').trim();
+        const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+        if (fenceMatch) cleaned = fenceMatch[1].trim();
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+        }
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed.correctMessage !== 'string' || typeof parsed.wrongMessage !== 'string') {
+          throw new Error('صيغة JSON غير مكتملة');
+        }
+        return {
+          correctMessage: parsed.correctMessage.trim(),
+          wrongMessage: parsed.wrongMessage.trim()
+        };
+      }
+
+      async function requestFeedbackFromGemini(apiKey, promptText) {
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = null;
+
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                temperature: 0.4,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            const msg = errData?.error?.message || `HTTP ${res.status}`;
+            lastErr = new Error(msg);
+            if (res.status === 404) continue;
+            throw lastErr;
+          }
+
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return extractJsonFeedback(text);
+        }
+        throw lastErr || new Error('تعذر الاتصال بخدمة Gemini');
+      }
+
+      async function requestFeedbackFromOpenAI(apiKey, promptText) {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            temperature: 0.4,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: 'أنت معلم خبير ومصمم مناهج تعليمية عربية. التزم بإرجاع كائن JSON صالح فقط.' },
+              { role: 'user', content: promptText }
+            ]
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const text = data?.choices?.[0]?.message?.content || '';
+        return extractJsonFeedback(text);
+      }
+
+      function generateLocalFallbackFeedback({ stageName, subjectName, unitName, cleanQuestion, options, correctIndex }) {
+        const correctOpt = options[correctIndex];
+        const correctLetter = LETTERS[correctIndex];
+        const wrongOpts = options.filter((_, idx) => idx !== correctIndex);
+        const shortQ = cleanQuestion.length > 85 ? cleanQuestion.slice(0, 82) + '...' : cleanQuestion;
+        const unitLabel = unitName || 'هذا الدرس';
+        const subjLabel = subjectName || 'المادة';
+
+        const isMathOrSci = /[=+\-×÷²³√]|lim|pH|أوم|طاقة|معادلة|احسب|قيمة|طول|شعاع|مشتق/i.test(cleanQuestion)
+          || ['الرياضيات', 'الفيزياء', 'الكيمياء'].includes(subjLabel);
+        const isForeignLang = /[a-zA-Z]{4,}/.test(cleanQuestion)
+          && ['اللغة الإنجليزية', 'اللغة الفرنسية'].includes(subjLabel);
+
+        let correctMessage = '';
+        let wrongMessage = '';
+
+        if (isMathOrSci) {
+          correctMessage = `أحسنت! الإجابة (${correctLetter}) "${correctOpt}" صحيحة تماماً؛ فهي ناتج التطبيق السليم لقوانين وحدة "${unitLabel}" في ${subjLabel} على معطيات المسألة.`;
+          wrongMessage = `انتبه في الحساب أو القانون! الخيارات الأخرى مثل ("${wrongOpts[0]}" أو "${wrongOpts[1]}") تنتج عادةً عن خطأ في التعويض أو الإشارة أو التحويل. راجع خطوات "${unitLabel}" لتصل إلى القيمة الدقيقة (${correctOpt}).`;
+        } else if (isForeignLang) {
+          correctMessage = `ممتاز! اختيارك (${correctLetter}) "${correctOpt}" يوافق القاعدة اللغوية والتراكيب المطلوبة في "${unitLabel}" (${subjLabel}).`;
+          wrongMessage = `تنبّه لدلالة الجملة وزمنها أو موقعها الإعرابي/النحوي! الخيارات ("${wrongOpts[0]}"، "${wrongOpts[1]}") لا تنسجم مع سياق السؤال؛ الصواب هو "${correctOpt}" وفق قواعد "${unitLabel}".`;
+        } else {
+          correctMessage = `إجابة موفقة! الخيار (${correctLetter}) "${correctOpt}" يعبّر بدقة عن الفكرة الأساسية المطروحة في "${shortQ}" ضمن وحدة "${unitLabel}" (${stageName}).`;
+          wrongMessage = `فكّر في المطلوب الأساسي من السؤال! الخيارات الأخرى ("${wrongOpts[0]}"، "${wrongOpts[1]}") تشتّت عن المعنى الدقيق؛ الفكرة الصحيحة هي "${correctOpt}" كما ورد في "${unitLabel}" بمادة ${subjLabel}.`;
+        }
+
+        return { correctMessage, wrongMessage };
+      }
+
+      async function handleAutoGenerateFeedback() {
+        const btn = $('aq-auto-feedback-btn');
+        const cleanQuestion = stripHtmlTags($('aq-question').value);
+        const options = [
+          $('aq-opt-0').value.trim(),
+          $('aq-opt-1').value.trim(),
+          $('aq-opt-2').value.trim(),
+          $('aq-opt-3').value.trim()
+        ];
+
+        if (!cleanQuestion || options.some((opt) => !opt)) {
+          showToast('يرجى كتابة نص السؤال والخيارات الأربعة كاملة أولاً قبل توليد التغذية الراجعة.');
+          return;
+        }
+
+        const stageVal = $('aq-stage').value;
+        const stageName = STAGE_LABELS[stageVal] || $('aq-stage').options[$('aq-stage').selectedIndex]?.textContent || '';
+
+        const subjId = $('aq-subject').value;
+        const subjObj = state.subjects.find((s) => s.id === subjId);
+        const subjectName = subjObj
+          ? subjObj.name
+          : ($('aq-subject').options[$('aq-subject').selectedIndex]?.textContent || '').trim();
+
+        const unitId = $('aq-unit-select').value;
+        const unitObj = state.units.find((u) => u.id === unitId);
+        const unitName = unitObj
+          ? unitObj.name
+          : ($('aq-unit-select').options[$('aq-unit-select').selectedIndex]?.textContent || 'الوحدة المحددة').trim();
+
+        const checkedRadio = document.querySelector('input[name="aq-correct-radio"]:checked');
+        const correctIndex = Number(checkedRadio ? checkedRadio.value : 0);
+
+        const origBtnText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ جاري التوليد...';
+
+        try {
+          const apiKey = (state.aiConfig?.apiKey || '').trim();
+          const provider = state.aiConfig?.provider || 'gemini';
+          const isOnline = navigator.onLine !== false;
+
+          if (!isOnline || !apiKey) {
+            const localRes = generateLocalFallbackFeedback({
+              stageName, subjectName, unitName, cleanQuestion, options, correctIndex
+            });
+            $('aq-correct-msg').value = localRes.correctMessage;
+            $('aq-wrong-msg').value = localRes.wrongMessage;
+            showToast(
+              !isOnline
+                ? 'لا يوجد اتصال بالإنترنت — تم توليد التغذية الراجعة محلياً (أوفلاين).'
+                : 'تم توليد التغذية الراجعة بالمولّد المحلي الذكي (يمكنك إضافة API Key في لوحة الإدارة للتوليد السحابي).'
+            );
+            return;
+          }
+
+          const promptText = `أنت معلم خبير ومصمم مناهج تعليمية للمرحلة (${stageName}).
+اكتب تغذية راجعة تربوية باللغة العربية الفصحى المبسطة والواضحة لسؤال مؤتمت:
+- المادة: ${subjectName}
+- الوحدة: ${unitName}
+- السؤال: ${cleanQuestion}
+- الخيارات:
+  أ) ${options[0]}
+  ب) ${options[1]}
+  ج) ${options[2]}
+  د) ${options[3]}
+- الإجابة الصحيحة هي: (${LETTERS[correctIndex]}) ${options[correctIndex]}
+
+المطلوب إرجاع كائن JSON فقط بدون أي نص إضافي بالبنية التالية:
+{
+  "correctMessage": "رسالة تعزيزية موجزة (جملة أو جملتان) تشرح باختصار سبب صحة الإجابة المختارة",
+  "wrongMessage": "رسالة توجيهية موجزة (جملة أو جملتان) تشرح سبب خطأ الخيارات الأخرى وتوضح الفكرة الصحيحة للطالب دون تعقيد"
+}`;
+
+          const aiResult = provider === 'openai'
+            ? await requestFeedbackFromOpenAI(apiKey, promptText)
+            : await requestFeedbackFromGemini(apiKey, promptText);
+
+          $('aq-correct-msg').value = aiResult.correctMessage;
+          $('aq-wrong-msg').value = aiResult.wrongMessage;
+          showToast('✨ تم توليد التغذية الراجعة بنجاح! يمكنك تعديلها يدوياً إذا رغبت.');
+        } catch (err) {
+          const fallbackRes = generateLocalFallbackFeedback({
+            stageName, subjectName, unitName, cleanQuestion, options, correctIndex
+          });
+          $('aq-correct-msg').value = fallbackRes.correctMessage;
+          $('aq-wrong-msg').value = fallbackRes.wrongMessage;
+          showToast(`تعذر الاتصال بالذكاء الاصطناعي (${err.message || 'خطأ شبكة'}) — تم التوليد محلياً كبديل.`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origBtnText;
+        }
+      }
+
+      /* ================= 13. لوحة الإدارة (الأكواد + المواد + الوحدات والأسئلة المرتبة) ================= */
       function openAdminLogin() {
         $('admin-password-input').value = '';
         $('admin-login-error').classList.add('hidden');
@@ -2992,7 +3280,6 @@
           });
         }
 
-        // اقتراح رقم الوحدة التالية تلقائياً عند الإضافة (ليس عند التعديل)
         if (!$('unit-edit-id').value) {
           $('unit-number').value = maxNum + 1;
         }
@@ -3127,6 +3414,7 @@
 
       function renderAdminPanel() {
         updateAdminCounters();
+        renderAiConfigUI();
         syncGenSubjectDropdown();
         syncUnitSubjectsByStage();
         syncAqSubjectsByStage();
@@ -3308,12 +3596,10 @@
         const targetIdx = idx + direction;
         if (idx === -1 || targetIdx < 0 || targetIdx >= unitQs.length) return;
 
-        // تبديل الموضعين
         const temp = unitQs[idx];
         unitQs[idx] = unitQs[targetIdx];
         unitQs[targetIdx] = temp;
 
-        // إعادة ترقيم الترتيب 1..n
         unitQs.forEach((q, i) => { q.order = i + 1; });
 
         await InternalStorage.saveAllQuestions(state.questions);
@@ -3328,7 +3614,6 @@
         const subjVal = $('q-filter-subject').value;
         const unitFilterVal = $('q-filter-unit').value;
 
-        // 1. تصفية الوحدات وترتيبها بصرامة: المرحلة ← المادة ← رقم الوحدة
         const filteredUnits = sortUnits(
           state.units.filter((u) => {
             if (stageVal !== 'filter_all' && u.stage !== stageVal) return false;
@@ -3355,7 +3640,6 @@
               })
             : allUnitQuestions;
 
-          // عند البحث النصي، نخفي الوحدات التي لا تحتوي نتائج مطابقة لا في اسمها ولا في أسئلتها
           if (searchVal && matchingQuestions.length === 0 && !(unit.name || '').toLowerCase().includes(searchVal)) {
             return;
           }
@@ -3383,7 +3667,6 @@
             </div>
           `;
 
-          // إضافة سؤال مباشرة إلى هذه الوحدة
           header.querySelector('.add-q-to-unit-btn').addEventListener('click', () => {
             $('aq-edit-id').value = '';
             $('aq-form-title').textContent = `2️⃣ إضافة سؤال إلى: الوحدة ${unit.number} (${unit.name})`;
@@ -3396,7 +3679,6 @@
             setTimeout(() => $('aq-question').focus(), 250);
           });
 
-          // تعديل هذه الوحدة
           header.querySelector('.edit-unit-btn').addEventListener('click', () => {
             $('unit-edit-id').value = unit.id;
             $('unit-stage').value = unit.stage;
@@ -3410,7 +3692,6 @@
             setTimeout(() => $('unit-name').focus(), 250);
           });
 
-          // حذف هذه الوحدة مع أسئلتها
           header.querySelector('.del-unit-btn').addEventListener('click', () => {
             const msg = allUnitQuestions.length > 0
               ? `هل أنت متأكد من حذف "الوحدة ${unit.number}: ${unit.name}"؟ سيتم أيضاً حذف (${allUnitQuestions.length}) سؤال بداخلها.`
@@ -3506,7 +3787,6 @@
                   state.mistakes = state.mistakes.filter((id) => id !== q.id);
                   state.progress.solvedIds = state.progress.solvedIds.filter((id) => id !== q.id);
 
-                  // إعادة ترقيم الأسئلة المتبقية داخل الوحدة
                   const remaining = sortQuestionsInsideUnit(state.questions.filter((x) => x.unitId === unit.id));
                   remaining.forEach((rq, i) => { rq.order = i + 1; });
 
@@ -3543,7 +3823,7 @@
         $('upgrade-modal').classList.remove('hidden');
       }
 
-      /* ================= 13. الترحيل عند الترقية من نسخة أقدم ================= */
+      /* ================= 14. الترحيل عند الترقية من نسخة أقدم ================= */
       async function migrateLegacyDataIfNeeded() {
         const migrated = await InternalStorage.getKV(KEYS.MIGRATED_V2, false);
         if (!migrated) {
@@ -3574,7 +3854,6 @@
           await InternalStorage.setKV(KEYS.MIGRATED_V2, true);
         }
 
-        // مزامنة وبناء الوحدات المستقلة من الأسئلة الحالية إذا لم تكن مبنية بعد
         const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
         state.units = synced.units;
         if (synced.unitsChanged || await InternalStorage.getKV('rafiq_units_v1', null) === null) {
@@ -3585,7 +3864,7 @@
         }
       }
 
-      /* ================= 14. ربط الأحداث ونقطة البداية ================= */
+      /* ================= 15. ربط الأحداث ونقطة البداية ================= */
       async function init() {
         await InternalStorage.init();
 
@@ -3603,6 +3882,7 @@
         state.progress = await InternalStorage.getKV(KEYS.PROGRESS, { solvedIds: [], correctCount: 0, totalAttempts: 0 });
         state.mistakes = await InternalStorage.getKV(KEYS.MISTAKES, []);
         state.generatedCodes = await InternalStorage.getKV(KEYS.GEN_CODES, []);
+        state.aiConfig = (await InternalStorage.getKV(KEYS.AI_CONFIG, { provider: 'gemini', apiKey: '' })) || { provider: 'gemini', apiKey: '' };
 
         await migrateLegacyDataIfNeeded();
 
@@ -3770,6 +4050,67 @@
           tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
         });
 
+        // إعدادات الذكاء الاصطناعي (حفظ / اختبار سريع / مسح)
+        $('ai-api-key-input').addEventListener('input', () => {
+          const val = $('ai-api-key-input').value.trim();
+          if (val.startsWith('AIza')) $('ai-provider-select').value = 'gemini';
+          else if (val.startsWith('sk-')) $('ai-provider-select').value = 'openai';
+        });
+
+        $('save-ai-config-btn').addEventListener('click', async () => {
+          const provider = $('ai-provider-select').value;
+          const apiKey = $('ai-api-key-input').value.trim();
+          state.aiConfig = { provider, apiKey };
+          await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+          renderAiConfigUI();
+          showToast(apiKey ? 'تم حفظ مفتاح API في التخزين الداخلي بنجاح.' : 'تم التبديل إلى الوضع المحلي الأوفلاين.');
+        });
+
+        $('clear-ai-config-btn').addEventListener('click', async () => {
+          $('ai-api-key-input').value = '';
+          state.aiConfig = { provider: $('ai-provider-select').value, apiKey: '' };
+          await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+          renderAiConfigUI();
+          showToast('تم مسح مفتاح API وتفعيل الوضع المحلي الأوفلاين.');
+        });
+
+        $('test-ai-config-btn').addEventListener('click', async () => {
+          const provider = $('ai-provider-select').value;
+          const apiKey = $('ai-api-key-input').value.trim() || (state.aiConfig?.apiKey || '').trim();
+          const testBtn = $('test-ai-config-btn');
+
+          if (!apiKey) {
+            showToast('أدخل مفتاح API أولاً لاختبار الاتصال، أو اتركه فارغاً لاستخدام التوليد المحلي الأوفلاين.');
+            return;
+          }
+          if (navigator.onLine === false) {
+            showToast('لا يوجد اتصال بالإنترنت حالياً. سيعمل النظام بالمولّد المحلي الأوفلاين.');
+            return;
+          }
+
+          const orig = testBtn.textContent;
+          testBtn.disabled = true;
+          testBtn.textContent = '⏳ جاري الاختبار...';
+
+          try {
+            const pingPrompt = 'أجب بكائن JSON فقط: {"correctMessage":"اختبار ناجح","wrongMessage":"اختبار ناجح"}';
+            if (provider === 'openai') {
+              await requestFeedbackFromOpenAI(apiKey, pingPrompt);
+            } else {
+              await requestFeedbackFromGemini(apiKey, pingPrompt);
+            }
+            state.aiConfig = { provider, apiKey };
+            await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+            renderAiConfigUI();
+            showToast('✓ تم الاتصال بنجاح! المفتاح يعمل وجاهز للتوليد التلقائي.');
+          } catch (err) {
+            showToast(`فشل اختبار المفتاح: ${err.message || 'تأكد من صحة المفتاح والاتصال.'}`);
+          } finally {
+            testBtn.disabled = false;
+            testBtn.textContent = orig;
+          }
+        });
+
         // مولّد الأكواد
         $('gen-code-stage').addEventListener('change', syncGenSubjectDropdown);
         $('gen-subj-stage').addEventListener('change', syncGenSubjectDropdown);
@@ -3862,7 +4203,6 @@
               target.subject = subject;
               target.number = number;
               target.name = name;
-              // مزامنة الأسئلة المرتبطة بهذه الوحدة
               state.questions.forEach((q) => {
                 if (q.unitId === editId) {
                   q.stage = stage;
@@ -3887,7 +4227,6 @@
           await InternalStorage.saveAllUnits(state.units);
           resetUnitForm();
 
-          // تحديد الوحدة المضافة تلقائياً في نموذج إضافة السؤال لتسهيل العمل
           $('aq-stage').value = stage;
           syncAqSubjectsByStage(subject, savedUnitId);
           updateAdminCounters();
@@ -3929,6 +4268,7 @@
           });
         });
 
+        $('aq-auto-feedback-btn').addEventListener('click', handleAutoGenerateFeedback);
         $('aq-reset-all-btn').addEventListener('click', resetQuestionForm);
 
         // حفظ أو تعديل سؤال مرتبط بالوحدة المختارة
@@ -3944,7 +4284,6 @@
           const correctMessage = $('aq-correct-msg').value.trim();
           const wrongMessage = $('aq-wrong-msg').value.trim();
 
-          // حساب ترتيب السؤال داخل الوحدة
           const existingInUnit = state.questions.filter((q) => q.unitId === targetUnit.id);
           let qOrder = existingInUnit.reduce((max, q) => Math.max(max, q.order || 0), 0) + 1;
 
