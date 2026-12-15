@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>رفيق الدراسة | منصة التدريب المؤتمت (ملف واحد أوفلاين)</title>
+  <title>رفيق الدراسة | منصة التدريب المؤتمت (Firebase)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -105,6 +105,30 @@
       box-shadow: var(--shadow-sm);
       padding: 22px;
     }
+
+    /* ================= شاشة التحميل السحابي ================= */
+    .db-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 20px;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border-color);
+      border-top-color: var(--sky-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ================= الأزرار والمدخلات ================= */
     .btn {
@@ -273,6 +297,10 @@
       border-radius: 999px;
       background: var(--success-bg);
       color: var(--success-text);
+    }
+    .offline-pill.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
     }
 
     .nav-links {
@@ -1090,6 +1118,12 @@
 </head>
 <body>
 
+  <div id="db-loading-overlay" class="db-loading-overlay">
+    <div class="spinner"></div>
+    <h3>جاري الاتصال بقاعدة بيانات Firebase...</h3>
+    <p class="subtitle">يتم تحميل المراحل والمواد والأسئلة وإعدادات المنصة.</p>
+  </div>
+
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- ================= 1. شاشة التفعيل والدخول ================= -->
@@ -1104,7 +1138,7 @@
             </svg>
           </div>
           <h1 id="auth-brand-title">رفيق الدراسة</h1>
-          <p id="auth-brand-subtitle" class="subtitle">منصتك الذكية للتدريب على الأسئلة المؤتمتة (تخزين داخلي بدون إنترنت)</p>
+          <p id="auth-brand-subtitle" class="subtitle">منصتك الذكية للتدريب على الأسئلة المؤتمتة (متصل بقاعدة بيانات Firebase)</p>
         </div>
 
         <form id="activation-form" class="auth-form">
@@ -1147,11 +1181,11 @@
         <div class="nav-brand">
           <span class="nav-logo-dot"></span>
           <span id="nav-brand-title" class="nav-title">رفيق الدراسة</span>
-          <span id="storage-status-pill" class="offline-pill" title="تخزين داخلي محلي يعمل بدون إنترنت">
+          <span id="storage-status-pill" class="offline-pill" title="متزامن مع قاعدة بيانات Firebase Cloud Firestore">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            تخزين داخلي أوفلاين
+            Firebase Cloud DB
           </span>
         </div>
 
@@ -1192,7 +1226,7 @@
               <button type="button" id="edit-my-profile-btn" class="btn btn-xs btn-outline hidden">✏️ تعديل بياناتي</button>
             </div>
             <h2>مرحباً، <span id="welcome-name">الطالب</span> 👋</h2>
-            <p id="welcome-sub-text" class="welcome-sub">جميع بياناتك وتقدمك محفوظة في التخزين الداخلي للجهاز بأمان.</p>
+            <p id="welcome-sub-text" class="welcome-sub">جميع بياناتك وتقدمك محفوظة ومتزامنة مع قاعدة بيانات Firebase.</p>
             <div id="upgrade-banner" class="upgrade-inline hidden">
               <span id="upgrade-banner-text">أنت تستخدم النسخة التجريبية.</span>
               <button type="button" id="open-upgrade-modal-btn" class="btn btn-sm btn-accent">تفعيل الكود الآن</button>
@@ -1311,9 +1345,12 @@
         <div class="admin-header card">
           <div>
             <h2>لوحة تحكم إدارة المعهد</h2>
-            <p class="subtitle">تخصيص المراحل والصفوف، الأكواد، المواد، الوحدات، الأسئلة، وإعدادات المنصة بالكامل</p>
+            <p class="subtitle">تخصيص المراحل والصفوف، الأكواد، المواد، الوحدات، الأسئلة، وإعدادات المنصة (متصل بـ Firebase)</p>
           </div>
-          <button type="button" id="admin-close-btn" class="btn btn-outline btn-sm">العودة للتطبيق</button>
+          <div class="admin-item-actions">
+            <button type="button" id="admin-sync-btn" class="btn btn-accent btn-sm">🔄 تحديث من السحابة</button>
+            <button type="button" id="admin-close-btn" class="btn btn-outline btn-sm">العودة للتطبيق</button>
+          </div>
         </div>
 
         <div class="admin-tabs">
@@ -1329,7 +1366,7 @@
           <div class="admin-grid">
             <div class="card">
               <h3>مولّد أكواد التفعيل (مراحل ومواد محددة)</h3>
-              <p class="hint-text">يدعم جميع المراحل الحالية والجديدة (مثل السبر الترشيحي وغيرها)، وأكواد المواد المنفردة أوفلاين.</p>
+              <p class="hint-text">يدعم جميع المراحل الحالية والجديدة (مثل السبر الترشيحي وغيرها)، وأكواد المواد المنفردة.</p>
               <div class="form-row">
                 <select id="gen-code-stage"></select>
                 <button type="button" id="generate-code-btn" class="btn btn-primary" style="flex-shrink:0;">توليد كود</button>
@@ -1353,22 +1390,22 @@
             </div>
 
             <div class="card">
-              <h3>النسخ الاحتياطي والتخزين الداخلي</h3>
+              <h3>النسخ الاحتياطي وقاعدة البيانات</h3>
               <p class="hint-text">
                 المراحل: <strong id="admin-total-stages">0</strong> •
                 المواد: <strong id="admin-total-subj">0</strong> •
                 الوحدات: <strong id="admin-total-u">0</strong> •
                 الأسئلة: <strong id="admin-total-q">0</strong>
                 <br />
-                المحرك: <strong id="admin-db-engine">IndexedDB</strong>
+                المحرك: <strong id="admin-db-engine">Firebase Cloud Firestore</strong>
               </p>
               <div class="json-actions">
                 <button type="button" id="export-json-btn" class="btn btn-accent">تصدير شامل: الإعدادات + المراحل + المواد + الوحدات + الأسئلة (JSON)</button>
                 <label class="btn btn-outline" style="cursor:pointer;">
-                  استيراد ملف بيانات شامل (JSON)
+                  استيراد ملف بيانات شامل (JSON) إلى Firebase
                   <input type="file" id="import-json-input" accept=".json,application/json" hidden />
                 </label>
-                <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة البيانات الافتراضية</button>
+                <button type="button" id="reset-data-btn" class="btn btn-danger-outline btn-sm">استعادة البيانات الافتراضية في Firebase</button>
               </div>
             </div>
           </div>
@@ -1378,9 +1415,9 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div>
                 <h3>🤖 إعدادات الذكاء الاصطناعي (لتوليد التغذية الراجعة)</h3>
-                <p class="hint-text" style="margin-top:2px;">أدخل مفتاح Gemini أو OpenAI لتوليد تغذية راجعة ذكية عبر الإنترنت، أو اتركه فارغاً ليتم التوليد تلقائياً بالوضع المحلي (أوفلاين).</p>
+                <p class="hint-text" style="margin-top:2px;">أدخل مفتاح Gemini أو OpenAI لتوليد تغذية راجعة ذكية عبر الإنترنت، أو اتركه فارغاً ليتم التوليد تلقائياً بالوضع المحلي.</p>
               </div>
-              <span id="ai-config-status" class="ai-status-pill">الوضع المحلي الأوفلاين نشط</span>
+              <span id="ai-config-status" class="ai-status-pill">الوضع المحلي نشط</span>
             </div>
 
             <div class="ai-settings-row">
@@ -1392,7 +1429,7 @@
                 </select>
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label for="ai-api-key-input">مفتاح API <span class="optional-tag">(محفوظ داخلياً على جهازك فقط)</span></label>
+                <label for="ai-api-key-input">مفتاح API <span class="optional-tag">(محفوظ على جهاز الإدارة فقط للأمان)</span></label>
                 <input type="password" id="ai-api-key-input" dir="ltr" placeholder="AIza... أو sk-..." autocomplete="off" />
               </div>
               <div class="form-buttons-group">
@@ -1812,7 +1849,7 @@
               </form>
             </div>
 
-            <!-- تعديل بيانات الطالب الحالي + إدارة الأكواد الثابتة المخصصة -->
+            <!-- تعديل بيانات الطالب الحالي + إدارة الطلاب والأكواد الثابتة -->
             <div style="display:flex; flex-direction:column; gap:16px;">
               <div class="card">
                 <h3 class="settings-section-title">👤 تعديل بيانات الحساب الحالي (الطالب)</h3>
@@ -1839,8 +1876,14 @@
                     <label>المواد المفتوحة بالكامل لهذا الطالب:</label>
                     <div id="admin-stu-subjects-boxes" class="checkbox-group"></div>
                   </div>
-                  <button type="submit" class="btn btn-accent btn-sm">💾 تطبيق التعديل على الحساب الحالي</button>
+                  <button type="submit" class="btn btn-accent btn-sm">💾 تطبيق التعديل وحفظه في Firebase</button>
                 </form>
+              </div>
+
+              <div class="card">
+                <h3 class="settings-section-title">🎓 الطلاب المسجلون في Firebase (<span id="admin-students-count">0</span>)</h3>
+                <p class="hint-text">عرض وإدارة حسابات الطلاب المحفوظة في قاعدة البيانات السحابية.</p>
+                <div id="admin-students-list" class="admin-list" style="max-height:240px; overflow-y:auto;"></div>
               </div>
 
               <div class="card">
@@ -1862,7 +1905,7 @@
     </main>
 
     <footer class="app-footer">
-      <span id="footer-brand-text">رفيق الدراسة © 2026 — نسخة الملف الواحد (تخزين داخلي أوفلاين)</span>
+      <span id="footer-brand-text">رفيق الدراسة © 2026 — متصل بقاعدة بيانات Firebase Cloud Firestore</span>
       <div class="footer-links">
         <button type="button" id="logout-reset-btn" class="link-subtle">تغيير الطالب / المرحلة</button>
         <span>•</span>
@@ -1877,7 +1920,7 @@
       <div class="modal-header">
         <div>
           <h3 id="modal-subject-title">المادة</h3>
-          <span id="modal-subject-status" class="offline-mini">محفوظ في التخزين الداخلي ✓</span>
+          <span id="modal-subject-status" class="offline-mini">متزامن مع Firebase DB ✓</span>
         </div>
         <button type="button" id="close-modal-btn" class="icon-btn" aria-label="إغلاق">✕</button>
       </div>
@@ -1968,11 +2011,50 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    /* ================= تهيئة Firebase ================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCmx9LBeKws3WjGunGteAgPDyc6G7CKC5Y",
+      authDomain: "studypal-dd61e.firebaseapp.com",
+      projectId: "studypal-dd61e",
+      storageBucket: "studypal-dd61e.firebasestorage.app",
+      messagingSenderId: "596468674695",
+      appId: "1:596468674695:web:19bd71b7fe78e9d7810822",
+      measurementId: "G-SG3NMHFCR2"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    try { getAnalytics(firebaseApp); } catch (_) {}
+
+    let db;
+    try {
+      db = initializeFirestore(firebaseApp, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (_) {
+      db = getFirestore(firebaseApp);
+    }
+
     (function () {
       'use strict';
 
-      /* ================= 1. الإعدادات والمراحل والمواد والأسئلة الافتراضية ================= */
+      /* ================= 1. الإعدادات والمراحل والمواد والأسئلة الافتراضية (للتأسيس الأولي في DB) ================= */
       const DEFAULT_STAGES = [
         { id: 'ninth', name: 'التاسع الأساسي (الإعدادية)', desc: 'شهادة التعليم الأساسي', codePrefix: 'NIN', order: 1 },
         { id: 'bac_sci', name: 'البكالوريا - الفرع العلمي', desc: 'الشهادة الثانوية العامة - الفرع العلمي', codePrefix: 'SCI', order: 2 },
@@ -1982,9 +2064,9 @@
 
       const DEFAULT_SETTINGS = {
         brandName: 'رفيق الدراسة',
-        brandSubtitle: 'منصتك الذكية للتدريب على الأسئلة المؤتمتة (تخزين داخلي بدون إنترنت)',
-        welcomeSubText: 'جميع بياناتك وتقدمك محفوظة في التخزين الداخلي للجهاز بأمان.',
-        footerText: 'رفيق الدراسة © 2026 — نسخة الملف الواحد (تخزين داخلي أوفلاين)',
+        brandSubtitle: 'منصتك الذكية للتدريب على الأسئلة المؤتمتة (متصل بقاعدة بيانات Firebase)',
+        welcomeSubText: 'جميع بياناتك وتقدمك محفوظة ومتزامنة مع قاعدة بيانات Firebase.',
+        footerText: 'رفيق الدراسة © 2026 — متصل بقاعدة بيانات Firebase Cloud Firestore',
         adminPassword: 'admin123',
         showCodeHints: true,
         allowTrial: true,
@@ -2214,156 +2296,212 @@
         }
       ];
 
-      /* ================= 2. طبقة التخزين الداخلي المزدوجة ================= */
-      const InternalStorage = {
-        dbName: 'RafiqStudyInternalDB',
-        dbVersion: 1,
-        engineName: 'LocalStorage',
-        db: null,
+      /* ================= 2. طبقة قاعدة بيانات Firebase Cloud Firestore ================= */
+      function cleanForFirestore(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
 
-        async init() {
-          if ('indexedDB' in window) {
-            try {
-              this.db = await new Promise((resolve, reject) => {
-                const req = indexedDB.open(this.dbName, this.dbVersion);
-                req.onupgradeneeded = (e) => {
-                  const db = e.target.result;
-                  if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
-                  if (!db.objectStoreNames.contains('questions')) db.createObjectStore('questions', { keyPath: 'id' });
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-              });
-              this.engineName = 'IndexedDB + LocalStorage';
-            } catch (_) {
-              this.db = null;
-              this.engineName = 'LocalStorage (آمن)';
-            }
-          }
-        },
-
-        async getKV(key, fallbackVal = null) {
-          if (this.db) {
-            try {
-              const val = await new Promise((resolve) => {
-                const tx = this.db.transaction('kv', 'readonly');
-                const req = tx.objectStore('kv').get(key);
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve(undefined);
-              });
-              if (val !== undefined) return val;
-            } catch (_) {}
-          }
+      const LocalPref = {
+        get(key, fallback = null) {
           try {
             const raw = localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : fallbackVal;
+            return raw ? JSON.parse(raw) : fallback;
           } catch (_) {
-            return fallbackVal;
+            return fallback;
           }
         },
-
-        async setKV(key, value) {
-          try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
-          if (this.db) {
-            try {
-              await new Promise((resolve) => {
-                const tx = this.db.transaction('kv', 'readwrite');
-                tx.objectStore('kv').put(value, key);
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => resolve();
-              });
-            } catch (_) {}
-          }
+        set(key, val) {
+          try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
         },
-
-        async removeKV(key) {
+        remove(key) {
           try { localStorage.removeItem(key); } catch (_) {}
-          if (this.db) {
-            try {
-              await new Promise((resolve) => {
-                const tx = this.db.transaction('kv', 'readwrite');
-                tx.objectStore('kv').delete(key);
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => resolve();
-              });
-            } catch (_) {}
+        }
+      };
+
+      const FirebaseDB = {
+        engineName: 'Firebase Cloud Firestore',
+        connected: false,
+
+        updateStatusPill(isOnline, labelText = null) {
+          const pill = $('storage-status-pill');
+          if (!pill) return;
+          if (isOnline) {
+            pill.classList.remove('is-warn');
+            pill.innerHTML = `
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              ${labelText || 'Firebase Cloud DB'}
+            `;
+          } else {
+            pill.classList.add('is-warn');
+            pill.textContent = labelText || 'وضع الكاش (أوفلاين)';
           }
         },
 
-        async getAllSubjects() {
-          const saved = await this.getKV('rafiq_subjects_v1', null);
-          if (Array.isArray(saved)) return saved;
+        async fetchCollection(colName) {
+          const snap = await getDocs(collection(db, colName));
+          const list = [];
+          snap.forEach((d) => {
+            list.push({ id: d.id, ...d.data() });
+          });
+          this.connected = true;
+          return list;
+        },
+
+        async syncCollection(colName, items) {
+          const colRef = collection(db, colName);
+          const snap = await getDocs(colRef);
+          const existingIds = new Set();
+          snap.forEach((d) => existingIds.add(d.id));
+
+          const targetIds = new Set(items.map((item) => String(item.id)));
+          const ops = [];
+
+          existingIds.forEach((id) => {
+            if (!targetIds.has(id)) {
+              ops.push({ type: 'delete', ref: doc(db, colName, id) });
+            }
+          });
+
+          items.forEach((item) => {
+            const clean = cleanForFirestore(item);
+            ops.push({ type: 'set', ref: doc(db, colName, String(item.id)), data: clean });
+          });
+
+          for (let i = 0; i < ops.length; i += 450) {
+            const batch = writeBatch(db);
+            const chunk = ops.slice(i, i + 450);
+            chunk.forEach((op) => {
+              if (op.type === 'delete') batch.delete(op.ref);
+              else batch.set(op.ref, op.data);
+            });
+            await batch.commit();
+          }
+        },
+
+        async getSettings() {
+          const snap = await getDoc(doc(db, 'app_data', 'settings'));
+          if (snap.exists()) {
+            return mergeSettingsWithDefaults(snap.data());
+          }
+          const def = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+          await this.saveSettings(def);
+          return def;
+        },
+
+        async saveSettings(obj) {
+          await setDoc(doc(db, 'app_data', 'settings'), cleanForFirestore(obj));
+        },
+
+        async getStages() {
+          const list = await this.fetchCollection('stages');
+          if (list.length > 0) return list;
+          const copy = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+          await this.saveStages(copy);
+          return copy;
+        },
+
+        async saveStages(list) {
+          await this.syncCollection('stages', list);
+        },
+
+        async getSubjects() {
+          const list = await this.fetchCollection('subjects');
+          if (list.length > 0) return list;
           const copy = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
-          await this.saveAllSubjects(copy);
+          await this.saveSubjects(copy);
           return copy;
         },
 
-        async saveAllSubjects(list) {
-          await this.setKV('rafiq_subjects_v1', list);
+        async saveSubjects(list) {
+          await this.syncCollection('subjects', list);
         },
 
-        async getAllUnits() {
-          const saved = await this.getKV('rafiq_units_v1', null);
-          return Array.isArray(saved) ? saved : null;
+        async getUnits() {
+          return await this.fetchCollection('units');
         },
 
-        async saveAllUnits(list) {
-          await this.setKV('rafiq_units_v1', list);
+        async saveUnits(list) {
+          await this.syncCollection('units', list);
         },
 
-        async getAllQuestions() {
-          if (this.db) {
-            try {
-              const items = await new Promise((resolve) => {
-                const tx = this.db.transaction('questions', 'readonly');
-                const req = tx.objectStore('questions').getAll();
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve([]);
-              });
-              if (items && items.length > 0) return items;
-            } catch (_) {}
-          }
-          const raw = localStorage.getItem('rafiq_questions_v1');
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed)) return parsed;
-            } catch (_) {}
-          }
+        async getQuestions() {
+          const list = await this.fetchCollection('questions');
+          if (list.length > 0) return list;
           const copy = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
-          await this.saveAllQuestions(copy);
+          await this.saveQuestions(copy);
           return copy;
         },
 
-        async saveAllQuestions(list) {
-          try { localStorage.setItem('rafiq_questions_v1', JSON.stringify(list)); } catch (_) {}
-          if (this.db) {
-            try {
-              await new Promise((resolve) => {
-                const tx = this.db.transaction('questions', 'readwrite');
-                const store = tx.objectStore('questions');
-                store.clear();
-                list.forEach((q) => store.put(q));
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => resolve();
-              });
-            } catch (_) {}
+        async saveQuestions(list) {
+          await this.syncCollection('questions', list);
+        },
+
+        async getGeneratedCodes() {
+          const snap = await getDoc(doc(db, 'app_data', 'generated_codes'));
+          if (snap.exists() && Array.isArray(snap.data().items)) {
+            return snap.data().items;
           }
+          return [];
+        },
+
+        async saveGeneratedCodes(items) {
+          await setDoc(doc(db, 'app_data', 'generated_codes'), { items: cleanForFirestore(items) });
+        },
+
+        async getStudentById(studentId) {
+          if (!studentId) return null;
+          const snap = await getDoc(doc(db, 'students', studentId));
+          if (!snap.exists()) return null;
+          return { id: snap.id, ...snap.data() };
+        },
+
+        async saveCurrentStudentSession() {
+          if (!state.user) return;
+          let studentId = LocalPref.get(KEYS.STUDENT_ID, null);
+          if (!studentId) {
+            studentId = state.user.id || `stu_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            LocalPref.set(KEYS.STUDENT_ID, studentId);
+          }
+          state.user.id = studentId;
+          const payload = cleanForFirestore({
+            id: studentId,
+            name: state.user.name,
+            stage: state.user.stage,
+            activated: !!state.user.activated,
+            unlockedSubjects: Array.isArray(state.user.unlockedSubjects) ? state.user.unlockedSubjects : [],
+            codeUsed: state.user.codeUsed || null,
+            progress: state.progress || { solvedIds: [], correctCount: 0, totalAttempts: 0 },
+            mistakes: Array.isArray(state.mistakes) ? state.mistakes : [],
+            updatedAt: new Date().toISOString()
+          });
+          LocalPref.set(KEYS.USER_CACHE, payload);
+          await setDoc(doc(db, 'students', studentId), payload);
+        },
+
+        async getAllStudents() {
+          return await this.fetchCollection('students');
+        },
+
+        async updateStudentRecord(studentId, partial) {
+          await setDoc(doc(db, 'students', studentId), cleanForFirestore({
+            ...partial,
+            updatedAt: new Date().toISOString()
+          }), { merge: true });
+        },
+
+        async deleteStudentRecord(studentId) {
+          await deleteDoc(doc(db, 'students', studentId));
         }
       };
 
       /* ================= 3. الثوابت والحالة العامة ================= */
       const KEYS = {
-        USER: 'rafiq_user_v1',
-        STAGES: 'rafiq_stages_v1',
-        SETTINGS: 'rafiq_settings_v1',
-        PROGRESS: 'rafiq_progress_v1',
-        MISTAKES: 'rafiq_mistakes_v1',
+        STUDENT_ID: 'rafiq_fb_student_id_v1',
+        USER_CACHE: 'rafiq_fb_user_cache_v1',
         THEME: 'rafiq_theme_v1',
-        GEN_CODES: 'rafiq_gen_codes_v1',
-        AI_CONFIG: 'rafiq_ai_config_v1',
-        MIGRATED_V2: 'rafiq_bac_v2_migrated',
-        MIGRATED_V5: 'rafiq_dynamic_v5_migrated'
+        AI_CONFIG: 'rafiq_ai_config_v1'
       };
 
       const LETTERS = ['أ', 'ب', 'ج', 'د'];
@@ -2375,6 +2513,7 @@
         subjects: [],
         units: [],
         questions: [],
+        studentsList: [],
         progress: { solvedIds: [], correctCount: 0, totalAttempts: 0 },
         mistakes: [],
         generatedCodes: [],
@@ -2405,8 +2544,8 @@
 
       function stripHtmlTags(html) {
         try {
-          const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
-          return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+          const docParsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
+          return (docParsed.body.textContent || '').replace(/\s+/g, ' ').trim();
         } catch (_) {
           return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
         }
@@ -2418,7 +2557,7 @@
         el.className = 'toast';
         el.textContent = msg;
         box.appendChild(el);
-        setTimeout(() => el.remove(), 3400);
+        setTimeout(() => el.remove(), 3500);
       }
 
       let confirmCallback = null;
@@ -2528,12 +2667,10 @@
       function syncAllStageUI() {
         const sortedStages = getSortedStages();
 
-        // 1. شاشة التفعيل وتعديل الطالب
         populateSelectWithStages($('stage-select'));
         populateSelectWithStages($('self-edit-stage'));
         populateSelectWithStages($('admin-stu-stage'));
 
-        // 2. مولّد الأكواد
         const genCodeSel = $('gen-code-stage');
         const prevGenMode = genCodeSel.value;
         genCodeSel.innerHTML = '';
@@ -2557,20 +2694,17 @@
 
         populateSelectWithStages($('gen-subj-stage'));
 
-        // 3. الأكواد الثابتة في الإعدادات
         populateSelectWithStages($('sc-stage-select'), {
           includeAllStagesOption: true,
           allStagesLabel: 'شامل لجميع المراحل'
         });
 
-        // 4. إدارة المواد
         populateSelectWithStages($('admin-subj-stage-filter'), {
           includeFilterAllOption: true,
           filterAllLabel: 'عرض كل المراحل'
         });
         renderSubjectStageCheckboxes();
 
-        // 5. إدارة الوحدات والأسئلة وفلاتر البحث
         populateSelectWithStages($('unit-stage'), { includeAllStagesOption: true });
         populateSelectWithStages($('aq-stage'), { includeAllStagesOption: true });
         populateSelectWithStages($('q-filter-stage'), {
@@ -2595,14 +2729,13 @@
 
       function applySettingsToUI() {
         const s = state.settings;
-        document.title = `${s.brandName} | منصة التدريب المؤتمت`;
+        document.title = `${s.brandName} | منصة التدريب المؤتمت (Firebase)`;
         $('auth-brand-title').textContent = s.brandName;
         $('auth-brand-subtitle').textContent = s.brandSubtitle;
         $('nav-brand-title').textContent = s.brandName;
         $('welcome-sub-text').textContent = s.welcomeSubText;
         $('footer-brand-text').textContent = s.footerText;
 
-        // تلميحات الأكواد التجريبية في شاشة الدخول
         const hintsEl = $('activation-hint-codes');
         const activeStatic = (s.staticCodes || []).filter((c) => c.enabled);
         if (s.showCodeHints && activeStatic.length > 0) {
@@ -2615,7 +2748,6 @@
           hintsEl.classList.add('hidden');
         }
 
-        // النسخة التجريبية
         const trialBtn = $('trial-btn');
         const freeN = Number(s.trialFreeUnits) || 0;
         if (s.allowTrial) {
@@ -2633,17 +2765,14 @@
           $('code-optional-label').textContent = '(مطلوب للتفعيل)';
         }
 
-        // زر الاختبار السريع
         $('start-quick-quiz-btn').textContent = `⏱️ اختبار سريع (${s.quickQuizMinutes} د • ${s.quickQuizCount} س)`;
 
-        // تلميح الوحدات في لوحة الإدارة
         if ($('unit-trial-rule-hint')) {
           $('unit-trial-rule-hint').innerHTML = freeN > 0
             ? `ملاحظة: أول <code>${freeN}</code> وحدة مجانية في النسخة التجريبية، وما بعدها يفتح بالتفعيل.`
             : 'ملاحظة: النسخة التجريبية بدون وحدات مجانية حالياً (كل الوحدات تتطلب تفعيلاً).';
         }
 
-        // تلميح كلمة المرور في نافذة دخول الإدارة
         const adminHint = $('admin-login-hint');
         if (s.adminPassword === 'admin123') {
           adminHint.innerHTML = 'كلمة المرور الافتراضية للاختبار: <code>admin123</code>';
@@ -2651,7 +2780,6 @@
           adminHint.textContent = 'أدخل كلمة مرور الإدارة المخصصة للدخول إلى لوحة التحكم.';
         }
 
-        // زر تعديل الطالب الذاتي
         $('edit-my-profile-btn').classList.toggle('hidden', !s.allowStudentProfileEdit);
       }
 
@@ -2800,7 +2928,6 @@
         const code = (rawCode || '').trim().toUpperCase();
         if (!code) return { valid: false, reason: 'يرجى إدخال كود التفعيل.' };
 
-        // 1. فحص الأكواد الثابتة المخصصة من الإعدادات
         const staticEntry = (state.settings.staticCodes || []).find(
           (c) => c.enabled && String(c.code || '').trim().toUpperCase() === code
         );
@@ -2814,7 +2941,6 @@
           return { valid: true, type: 'full', code };
         }
 
-        // 2. فحص كود مادة محددة (SUB-<STAGE_PREFIX>-<KEY>-<4DIGITS>-<CS>)
         const subjMatch = code.match(/^SUB-([A-Z0-9]{2,10})-([A-Z0-9]+)-(\d{4})-(\d{2})$/);
         if (subjMatch) {
           const [, stageCode, key, salt4, checksum] = subjMatch;
@@ -2855,7 +2981,6 @@
           };
         }
 
-        // 3. فحص كود مرحلة كاملة أو كود شامل (<PREFIX>-<4DIGITS>-<CS>)
         const stageMatch = code.match(/^([A-Z0-9]{2,10})-(\d{4})-(\d{2})$/);
         if (stageMatch) {
           const [, prefix, digits, checksum] = stageMatch;
@@ -2911,7 +3036,7 @@
       /* ================= 8. الوضع الليلي والتنقل ================= */
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        InternalStorage.setKV(KEYS.THEME, theme);
+        LocalPref.set(KEYS.THEME, theme);
         const isDark = theme === 'dark';
         $('icon-moon').classList.toggle('hidden', isDark);
         $('icon-sun').classList.toggle('hidden', !isDark);
@@ -2923,7 +3048,7 @@
         $('app-shell').classList.toggle('hidden', !show);
       }
 
-      function switchView(viewId) {
+      async function switchView(viewId) {
         ['dashboard-view', 'quiz-view', 'result-view', 'weakness-view', 'admin-view'].forEach((id) => {
           $(id).classList.toggle('hidden', id !== viewId);
           $(id).classList.toggle('active', id === viewId);
@@ -2933,7 +3058,7 @@
 
         if (viewId === 'dashboard-view') renderDashboard();
         if (viewId === 'weakness-view') renderWeaknessView();
-        if (viewId === 'admin-view') renderAdminPanel();
+        if (viewId === 'admin-view') await renderAdminPanel();
       }
 
       function updateWeaknessBadge() {
@@ -2950,10 +3075,9 @@
         if (!state.user) return;
         if (!Array.isArray(state.user.unlockedSubjects)) state.user.unlockedSubjects = [];
 
-        // تأكد من وجود المرحلة الحالية للطالب (إذا حُذفت، انتقل لأول مرحلة متاحة)
         if (!getStageById(state.user.stage) && state.stages.length > 0) {
           state.user.stage = getSortedStages()[0].id;
-          InternalStorage.setKV(KEYS.USER, state.user);
+          FirebaseDB.saveCurrentStudentSession().catch(() => {});
         }
 
         const stageTitle = getStageName(state.user.stage);
@@ -2990,7 +3114,7 @@
         }
 
         const stageQs = getStageQuestions();
-        const solvedSet = new Set(state.progress.solvedIds);
+        const solvedSet = new Set(state.progress.solvedIds || []);
         const solvedInStage = stageQs.filter((q) => solvedSet.has(q.id)).length;
         const pct = stageQs.length ? Math.round((solvedInStage / stageQs.length) * 100) : 0;
         const accuracy = state.progress.totalAttempts
@@ -3025,7 +3149,7 @@
 
           const topBadge = (!state.user.activated && unlocked)
             ? '<span class="subject-unlocked-badge">مفعّلة بالكامل ✓</span>'
-            : '<span class="offline-ready-badge">Offline Ready ✓</span>';
+            : '<span class="offline-ready-badge">Firebase DB ✓</span>';
 
           const card = document.createElement('div');
           card.className = 'subject-card card';
@@ -3290,7 +3414,6 @@
 
           if (state.mistakes.includes(q.id)) {
             state.mistakes = state.mistakes.filter((id) => id !== q.id);
-            InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
             updateWeaknessBadge();
             $('why-wrong-title').textContent = 'أحسنت! تمت إزالة السؤال من قائمة نقاط ضعفك 🎉';
           } else {
@@ -3304,7 +3427,6 @@
         } else {
           if (!state.mistakes.includes(q.id)) {
             state.mistakes.push(q.id);
-            InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
             updateWeaknessBadge();
           }
 
@@ -3315,7 +3437,7 @@
           $('why-wrong-explanation').textContent = mainMessage;
         }
 
-        InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+        FirebaseDB.saveCurrentStudentSession().catch(() => {});
 
         const nextBtn = $('quiz-next-btn');
         nextBtn.textContent = state.quiz.index + 1 < state.quiz.items.length ? 'السؤال التالي' : 'عرض النتيجة';
@@ -3392,7 +3514,7 @@
             `;
             wItem.querySelector('.remove-weakness-btn').addEventListener('click', async () => {
               state.mistakes = state.mistakes.filter((id) => id !== q.id);
-              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
+              await FirebaseDB.saveCurrentStudentSession();
               updateWeaknessBadge();
               renderWeaknessView();
               showToast('تمت إزالة السؤال من نقاط ضعفي.');
@@ -3411,7 +3533,7 @@
         };
       }
 
-      /* ================= 13. محرك التوليد التلقائي للتغذية الراجعة (AI + Fallback أوفلاين) ================= */
+      /* ================= 13. محرك التوليد التلقائي للتغذية الراجعة (AI + Fallback محلي) ================= */
       function renderAiConfigUI() {
         const provider = state.aiConfig?.provider || 'gemini';
         const apiKey = state.aiConfig?.apiKey || '';
@@ -3424,7 +3546,7 @@
           statusEl.textContent = `✓ مفتاح ${label} محفوظ وجاهز`;
           statusEl.classList.add('ready');
         } else {
-          statusEl.textContent = 'الوضع المحلي الأوفلاين نشط (بدون مفتاح API)';
+          statusEl.textContent = 'الوضع المحلي نشط (بدون مفتاح API)';
           statusEl.classList.remove('ready');
         }
       }
@@ -3590,8 +3712,8 @@
             $('aq-wrong-msg').value = localRes.wrongMessage;
             showToast(
               !isOnline
-                ? 'لا يوجد اتصال بالإنترنت — تم توليد التغذية الراجعة محلياً (أوفلاين).'
-                : 'تم توليد التغذية الراجعة بالمولّد المحلي الذكي (يمكنك إضافة API Key في لوحة الإدارة للتوليد السحابي).'
+                ? 'لا يوجد اتصال بالإنترنت — تم توليد التغذية الراجعة محلياً.'
+                : 'تم توليد التغذية الراجعة بالمولّد المحلي الذكي (يمكنك إضافة API Key للتوليد السحابي).'
             );
             return;
           }
@@ -3634,7 +3756,7 @@
         }
       }
 
-      /* ================= 14. لوحة الإدارة (الأكواد + المراحل + المواد + الوحدات والأسئلة + الإعدادات) ================= */
+      /* ================= 14. لوحة الإدارة (متزامنة مع Firebase) ================= */
       function openAdminLogin() {
         $('admin-password-input').value = '';
         $('admin-login-error').classList.add('hidden');
@@ -3660,7 +3782,7 @@
         $('admin-tab-subj-count').textContent = state.subjects.length;
         $('admin-tab-u-count').textContent = state.units.length;
         $('admin-tab-q-count').textContent = state.questions.length;
-        $('admin-db-engine').textContent = InternalStorage.engineName;
+        $('admin-db-engine').textContent = FirebaseDB.engineName;
       }
 
       function syncGenSubjectDropdown() {
@@ -3691,7 +3813,6 @@
         }
       }
 
-      /* --- إدارة المراحل والصفوف --- */
       function resetStageForm() {
         $('stage-edit-id').value = '';
         $('stage-form-title').textContent = 'إضافة مرحلة / صف دراسي جديد';
@@ -3714,9 +3835,9 @@
         sorted.forEach((st, i) => { st.order = i + 1; });
 
         state.stages = sorted;
-        await InternalStorage.saveAllStages(state.stages);
+        await FirebaseDB.saveStages(state.stages);
         applySettingsToUI();
-        renderAdminPanel();
+        await renderAdminPanel();
         if (state.user) renderDashboard();
       }
 
@@ -3790,24 +3911,22 @@
               state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
 
               state.settings.staticCodes = (state.settings.staticCodes || []).filter((c) => c.stageId !== st.id);
-              await InternalStorage.saveAllSettings(state.settings);
-              await InternalStorage.saveAllStages(state.stages);
-              await InternalStorage.saveAllSubjects(state.subjects);
-              await InternalStorage.saveAllUnits(state.units);
-              await InternalStorage.saveAllQuestions(state.questions);
-              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
-              await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+              await FirebaseDB.saveSettings(state.settings);
+              await FirebaseDB.saveStages(state.stages);
+              await FirebaseDB.saveSubjects(state.subjects);
+              await FirebaseDB.saveUnits(state.units);
+              await FirebaseDB.saveQuestions(state.questions);
 
               if (state.user && state.user.stage === st.id && state.stages.length > 0) {
                 state.user.stage = getSortedStages()[0].id;
-                await InternalStorage.setKV(KEYS.USER, state.user);
               }
+              await FirebaseDB.saveCurrentStudentSession();
 
               if ($('stage-edit-id').value === st.id) resetStageForm();
               updateWeaknessBadge();
               applySettingsToUI();
-              renderAdminPanel();
-              showToast(`تم حذف مرحلة "${st.name}".`);
+              await renderAdminPanel();
+              showToast(`تم حذف مرحلة "${st.name}" من قاعدة البيانات.`);
             });
           });
 
@@ -3815,7 +3934,6 @@
         });
       }
 
-      /* --- مزامنة قسم إدارة الوحدات المستقل (1️⃣) --- */
       function syncUnitSubjectsByStage(preferredSubjId = null) {
         const selectedStage = $('unit-stage').value;
         const select = $('unit-subject');
@@ -3891,7 +4009,6 @@
         renderUnitExistingPreview();
       }
 
-      /* --- مزامنة قسم إضافة الأسئلة واختيار الوحدة (2️⃣) --- */
       function syncAqSubjectsByStage(preferredSubjId = null, preferredUnitId = null) {
         const selectedStage = $('aq-stage').value;
         const aqSelect = $('aq-subject');
@@ -3958,7 +4075,6 @@
         }
       }
 
-      /* --- مزامنة فلاتر القائمة السفلية المرتبة (3️⃣) --- */
       function syncFilterSubjectsDropdown() {
         const filterSelect = $('q-filter-subject');
         const prevFilter = filterSelect.value;
@@ -4022,7 +4138,72 @@
         }).join(' | ') + '</small>';
       }
 
-      /* --- تبويب إعدادات المنصة وبيانات الطالب والأكواد الثابتة --- */
+      async function renderAdminStudentsList() {
+        const container = $('admin-students-list');
+        if (!container) return;
+        container.innerHTML = '<p class="hint-text">جاري جلب بيانات الطلاب من Firebase...</p>';
+        try {
+          const students = await FirebaseDB.getAllStudents();
+          students.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+          state.studentsList = students;
+          $('admin-students-count').textContent = students.length;
+          container.innerHTML = '';
+
+          if (students.length === 0) {
+            container.innerHTML = '<p class="hint-text">لا يوجد طلاب مسجلون في قاعدة البيانات بعد.</p>';
+            return;
+          }
+
+          students.forEach((stu) => {
+            const solvedCnt = Array.isArray(stu.progress?.solvedIds) ? stu.progress.solvedIds.length : 0;
+            const statusText = stu.activated
+              ? 'مفعّل بالكامل ✓'
+              : (Array.isArray(stu.unlockedSubjects) && stu.unlockedSubjects.length > 0
+                ? `جزئي (${stu.unlockedSubjects.length} مادة)`
+                : 'تجريبي');
+            const isCurrent = state.user && state.user.id === stu.id;
+
+            const row = document.createElement('div');
+            row.className = 'code-row';
+            row.innerHTML = `
+              <div>
+                <strong>${escapeHTML(stu.name || 'بدون اسم')}</strong> ${isCurrent ? '<span class="tag-pill" style="margin:0;">أنت</span>' : ''}
+                <div class="hint-text" style="margin-top:2px;">
+                  ${escapeHTML(getStageName(stu.stage))} • ${statusText} • حل ${solvedCnt} سؤال
+                </div>
+              </div>
+              <div class="admin-item-actions">
+                <button type="button" class="btn btn-xs btn-outline toggle-stu-act-btn">${stu.activated ? 'تحويل لتجريبي' : 'تفعيل كامل'}</button>
+                <button type="button" class="btn btn-xs btn-danger-outline del-stu-btn">حذف</button>
+              </div>
+            `;
+
+            row.querySelector('.toggle-stu-act-btn').addEventListener('click', async () => {
+              const newAct = !stu.activated;
+              await FirebaseDB.updateStudentRecord(stu.id, { activated: newAct });
+              if (state.user && state.user.id === stu.id) {
+                state.user.activated = newAct;
+                renderDashboard();
+              }
+              await renderAdminStudentsList();
+              showToast(`تم ${newAct ? 'تفعيل' : 'إلغاء تفعيل'} حساب "${stu.name}".`);
+            });
+
+            row.querySelector('.del-stu-btn').addEventListener('click', () => {
+              openConfirmModal('حذف سجل الطالب', `هل أنت متأكد من حذف بيانات الطالب "${stu.name}" من Firebase؟`, async () => {
+                await FirebaseDB.deleteStudentRecord(stu.id);
+                await renderAdminStudentsList();
+                showToast('تم حذف سجل الطالب من قاعدة البيانات.');
+              });
+            });
+
+            container.appendChild(row);
+          });
+        } catch (err) {
+          container.innerHTML = `<p class="hint-text">تعذر جلب قائمة الطلاب (${escapeHTML(err.message)}).</p>`;
+        }
+      }
+
       function renderSettingsTab() {
         const s = state.settings;
         $('set-brand-name').value = s.brandName || '';
@@ -4039,7 +4220,6 @@
         $('set-show-code-hints').checked = !!s.showCodeHints;
         $('set-allow-student-edit').checked = !!s.allowStudentProfileEdit;
 
-        // تعبئة بيانات الطالب الحالي
         if (state.user) {
           $('admin-stu-name').value = state.user.name || '';
           $('admin-stu-stage').value = state.user.stage || (getSortedStages()[0]?.id || '');
@@ -4105,24 +4285,24 @@
           `;
           row.querySelector('.toggle-sc-btn').addEventListener('click', async () => {
             state.settings.staticCodes[idx].enabled = !state.settings.staticCodes[idx].enabled;
-            await InternalStorage.saveAllSettings(state.settings);
+            await FirebaseDB.saveSettings(state.settings);
             applySettingsToUI();
             renderAdminStaticCodesRef();
             renderStaticCodesAdminList();
           });
           row.querySelector('.del-sc-btn').addEventListener('click', async () => {
             state.settings.staticCodes.splice(idx, 1);
-            await InternalStorage.saveAllSettings(state.settings);
+            await FirebaseDB.saveSettings(state.settings);
             applySettingsToUI();
             renderAdminStaticCodesRef();
             renderStaticCodesAdminList();
-            showToast('تم حذف الكود الثابت.');
+            showToast('تم حذف الكود الثابت من Firebase.');
           });
           list.appendChild(row);
         });
       }
 
-      function renderAdminPanel() {
+      async function renderAdminPanel() {
         updateAdminCounters();
         syncAllStageUI();
         renderAiConfigUI();
@@ -4136,6 +4316,7 @@
         renderAdminSubjectsList();
         renderAdminQuestionsList();
         renderSettingsTab();
+        await renderAdminStudentsList();
       }
 
       function renderGeneratedCodes() {
@@ -4162,7 +4343,6 @@
         });
       }
 
-      /* --- إدارة المواد --- */
       function applyDefaultStageCheckboxesForFilter() {
         const selectedStage = $('admin-subj-stage-filter').value;
         document.querySelectorAll('input[name="subj-stage"]').forEach((cb) => {
@@ -4192,8 +4372,8 @@
         sorted.forEach((s, i) => { s.order = i + 1; });
 
         state.subjects = sorted;
-        await InternalStorage.saveAllSubjects(state.subjects);
-        renderAdminPanel();
+        await FirebaseDB.saveSubjects(state.subjects);
+        await renderAdminPanel();
         if (state.user) renderDashboard();
       }
 
@@ -4280,16 +4460,15 @@
               state.mistakes = state.mistakes.filter((id) => !removedQIds.has(id));
               state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
 
-              await InternalStorage.saveAllSubjects(state.subjects);
-              await InternalStorage.saveAllUnits(state.units);
-              await InternalStorage.saveAllQuestions(state.questions);
-              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
-              await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+              await FirebaseDB.saveSubjects(state.subjects);
+              await FirebaseDB.saveUnits(state.units);
+              await FirebaseDB.saveQuestions(state.questions);
+              await FirebaseDB.saveCurrentStudentSession();
 
               if ($('subj-edit-id').value === subj.id) resetSubjectForm();
               updateWeaknessBadge();
-              renderAdminPanel();
-              showToast(`تم حذف مادة "${subj.name}".`);
+              await renderAdminPanel();
+              showToast(`تم حذف مادة "${subj.name}" من قاعدة البيانات.`);
             });
           });
 
@@ -4297,7 +4476,6 @@
         });
       }
 
-      /* --- نموذج الأسئلة --- */
       function clearQuestionBodyOnly() {
         $('aq-question').value = '';
         $('aq-opt-0').value = '';
@@ -4329,7 +4507,6 @@
         updateOptionCardHighlights();
       }
 
-      /* --- تحريك سؤال للأعلى أو الأسفل داخل وحدته --- */
       async function moveQuestionInUnit(unitId, questionId, direction) {
         const unitQs = sortQuestionsInsideUnit(state.questions.filter((q) => q.unitId === unitId));
         const idx = unitQs.findIndex((q) => q.id === questionId);
@@ -4342,11 +4519,10 @@
 
         unitQs.forEach((q, i) => { q.order = i + 1; });
 
-        await InternalStorage.saveAllQuestions(state.questions);
+        await FirebaseDB.saveQuestions(state.questions);
         renderAdminQuestionsList();
       }
 
-      /* --- العرض المرتب في الأسفل (وحدة تلو وحدة، وسؤالاً تلو سؤال) --- */
       function renderAdminQuestionsList() {
         const container = $('admin-questions-list');
         const searchVal = ($('q-filter-search').value || '').trim().toLowerCase();
@@ -4443,15 +4619,14 @@
               state.mistakes = state.mistakes.filter((id) => !removedQIds.has(id));
               state.progress.solvedIds = state.progress.solvedIds.filter((id) => !removedQIds.has(id));
 
-              await InternalStorage.saveAllUnits(state.units);
-              await InternalStorage.saveAllQuestions(state.questions);
-              await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
-              await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+              await FirebaseDB.saveUnits(state.units);
+              await FirebaseDB.saveQuestions(state.questions);
+              await FirebaseDB.saveCurrentStudentSession();
 
               if ($('unit-edit-id').value === unit.id) resetUnitForm();
               updateWeaknessBadge();
-              renderAdminPanel();
-              showToast(`تم حذف الوحدة "${unit.name}".`);
+              await renderAdminPanel();
+              showToast(`تم حذف الوحدة "${unit.name}" من قاعدة البيانات.`);
             });
           });
 
@@ -4514,7 +4689,7 @@
                 if (radio) radio.checked = true;
                 updateOptionCardHighlights();
 
-                $('aq-correct-msg').value = q.correctMessage || q.explanation || '';
+                $('aq-correct-msg').value =$('aq-correct-msg').value = q.correctMessage || q.explanation || '';
                 $('aq-wrong-msg').value = q.wrongMessage || q.explanation || '';
                 $('aq-explanation').value = (q.explanation && q.explanation !== q.wrongMessage && q.explanation !== q.correctMessage)
                   ? q.explanation
@@ -4535,14 +4710,13 @@
                   const remaining = sortQuestionsInsideUnit(state.questions.filter((x) => x.unitId === unit.id));
                   remaining.forEach((rq, i) => { rq.order = i + 1; });
 
-                  await InternalStorage.saveAllQuestions(state.questions);
-                  await InternalStorage.setKV(KEYS.MISTAKES, state.mistakes);
-                  await InternalStorage.setKV(KEYS.PROGRESS, state.progress);
+                  await FirebaseDB.saveQuestions(state.questions);
+                  await FirebaseDB.saveCurrentStudentSession();
 
                   if ($('aq-edit-id').value === q.id) resetQuestionForm();
                   updateWeaknessBadge();
-                  renderAdminPanel();
-                  showToast('تم حذف السؤال بنجاح.');
+                  await renderAdminPanel();
+                  showToast('تم حذف السؤال من قاعدة البيانات.');
                 });
               });
 
@@ -4568,132 +4742,87 @@
         $('upgrade-modal').classList.remove('hidden');
       }
 
-      /* ================= 15. دوال التخزين المساعدة والترحيل ================= */
-      InternalStorage.getAllStages = async function () {
-        const saved = await this.getKV(KEYS.STAGES, null);
-        if (Array.isArray(saved) && saved.length > 0) return saved;
-        const copy = JSON.parse(JSON.stringify(DEFAULT_STAGES));
-        await this.saveAllStages(copy);
-        return copy;
-      };
-      InternalStorage.saveAllStages = async function (list) {
-        await this.setKV(KEYS.STAGES, list);
-      };
-      InternalStorage.getAllSettings = async function () {
-        const saved = await this.getKV(KEYS.SETTINGS, null);
-        if (saved && typeof saved === 'object') return mergeSettingsWithDefaults(saved);
-        const copy = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-        await this.saveAllSettings(copy);
-        return copy;
-      };
-      InternalStorage.saveAllSettings = async function (obj) {
-        await this.setKV(KEYS.SETTINGS, obj);
-      };
-
-      async function migrateLegacyDataIfNeeded() {
-        const migratedV2 = await InternalStorage.getKV(KEYS.MIGRATED_V2, false);
-        if (!migratedV2) {
-          let changedSubjects = false;
-          const subjMap = new Map(state.subjects.map((s) => [s.id, s]));
-          DEFAULT_SUBJECTS.forEach((defSubj) => {
-            if (!subjMap.has(defSubj.id)) {
-              state.subjects.push(JSON.parse(JSON.stringify(defSubj)));
-              changedSubjects = true;
-            }
-          });
-          if (changedSubjects) await InternalStorage.saveAllSubjects(state.subjects);
-
-          let changedQuestions = false;
-          const qMap = new Map(state.questions.map((q) => [q.id, q]));
-          DEFAULT_QUESTIONS.forEach((defQ) => {
-            const existing = qMap.get(defQ.id);
-            if (!existing) {
-              state.questions.push(JSON.parse(JSON.stringify(defQ)));
-              changedQuestions = true;
-            } else if (!existing.correctMessage || !existing.wrongMessage) {
-            existing.correctMessage = existing.correctMessage || defQ.correctMessage;
-              existing.wrongMessage = existing.wrongMessage || defQ.wrongMessage;
-              changedQuestions = true;
-            }
-          });
-          if (changedQuestions) await InternalStorage.saveAllQuestions(state.questions);
-          await InternalStorage.setKV(KEYS.MIGRATED_V2, true);
-        }
-
-        // ترحيل النسخة v5 (إضافة السبر الترشيحي وترتيب المواد والإعدادات الديناميكية دون حذف تخصيصاتك)
-        const migratedV5 = await InternalStorage.getKV(KEYS.MIGRATED_V5, false);
-        if (!migratedV5) {
-          let stagesChanged = false;
-          if (!state.stages.some((st) => st.id === 'sabr')) {
-            state.stages.push({
-              id: 'sabr',
-              name: 'السبر الترشيحي',
-              desc: 'امتحان الترشح للشهادة الثانوية العامة',
-              codePrefix: 'SBR',
-              order: state.stages.length + 1
-            });
-            stagesChanged = true;
-          }
-          if (stagesChanged) await InternalStorage.saveAllStages(state.stages);
-
-          let subjChanged = false;
-          const anySabrSubj = state.subjects.some((s) => Array.isArray(s.stages) && s.stages.includes('sabr'));
-          state.subjects.forEach((s, idx) => {
-            if (typeof s.order !== 'number') {
-              s.order = idx + 1;
-              subjChanged = true;
-            }
-            if (!anySabrSubj) {
-              const defMatch = DEFAULT_SUBJECTS.find((d) => d.id === s.id);
-              if (defMatch && defMatch.stages.includes('sabr') && Array.isArray(s.stages) && !s.stages.includes('sabr')) {
-                s.stages.push('sabr');
-                subjChanged = true;
-              }
-            }
-          });
-          if (subjChanged) await InternalStorage.saveAllSubjects(state.subjects);
-
-          if (!state.settings.staticCodes.some((c) => c.code === 'SABR2026')) {
-            state.settings.staticCodes.push({ code: 'SABR2026', stageId: 'sabr', enabled: true });
-            await InternalStorage.saveAllSettings(state.settings);
-          }
-
-          await InternalStorage.setKV(KEYS.MIGRATED_V5, true);
-        }
+      /* ================= 15. تحميل ومزامنة قاعدة البيانات ================= */
+      async function loadAllFromDatabase() {
+        state.settings = await FirebaseDB.getSettings();
+        state.stages = await FirebaseDB.getStages();
+        state.subjects = await FirebaseDB.getSubjects();
+        state.units = await FirebaseDB.getUnits();
+        state.questions = await FirebaseDB.getQuestions();
+        state.generatedCodes = await FirebaseDB.getGeneratedCodes();
 
         const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
         state.units = synced.units;
-        if (synced.unitsChanged || await InternalStorage.getKV('rafiq_units_v1', null) === null) {
-          await InternalStorage.saveAllUnits(state.units);
+        if (synced.unitsChanged || state.units.length === 0) {
+          if (state.units.length > 0) await FirebaseDB.saveUnits(state.units);
         }
         if (synced.questionsChanged) {
-          await InternalStorage.saveAllQuestions(state.questions);
+          await FirebaseDB.saveQuestions(state.questions);
         }
       }
 
       /* ================= 16. ربط الأحداث ونقطة البداية ================= */
       async function init() {
-        await InternalStorage.init();
+        const loadingOverlay = $('db-loading-overlay');
 
-        const savedTheme = await InternalStorage.getKV(KEYS.THEME, 'light');
-        applyTheme(savedTheme);
+        try {
+          const savedTheme = LocalPref.get(KEYS.THEME, 'light');
+          applyTheme(savedTheme);
 
-        state.user = await InternalStorage.getKV(KEYS.USER, null);
-        if (state.user && !Array.isArray(state.user.unlockedSubjects)) {
-          state.user.unlockedSubjects = [];
+          state.aiConfig = LocalPref.get(KEYS.AI_CONFIG, { provider: 'gemini', apiKey: '' }) || { provider: 'gemini', apiKey: '' };
+
+          await loadAllFromDatabase();
+
+          // استرجاع جلسة الطالب الحالية من Firebase أو الكاش
+          const savedStudentId = LocalPref.get(KEYS.STUDENT_ID, null);
+          if (savedStudentId) {
+            try {
+              const fbStudent = await FirebaseDB.getStudentById(savedStudentId);
+              if (fbStudent) {
+                state.user = {
+                  id: fbStudent.id,
+                  name: fbStudent.name,
+                  stage: fbStudent.stage,
+                  activated: !!fbStudent.activated,
+                  unlockedSubjects: Array.isArray(fbStudent.unlockedSubjects) ? fbStudent.unlockedSubjects : [],
+                  codeUsed: fbStudent.codeUsed || null
+                };
+                state.progress = fbStudent.progress || { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+                state.mistakes = Array.isArray(fbStudent.mistakes) ? fbStudent.mistakes : [];
+              }
+            } catch (_) {
+              const cached = LocalPref.get(KEYS.USER_CACHE, null);
+              if (cached) {
+                state.user = cached;
+                state.progress = cached.progress || { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+                state.mistakes = Array.isArray(cached.mistakes) ? cached.mistakes : [];
+              }
+            }
+          }
+
+          FirebaseDB.updateStatusPill(navigator.onLine !== false, navigator.onLine !== false ? 'Firebase Cloud DB' : 'وضع الكاش (أوفلاين)');
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          FirebaseDB.updateStatusPill(false, 'تعذر الاتصال بـ Firebase');
+          showToast('تنبيه: تعذر الاتصال بـ Firebase، تأكد من الإنترنت وصلاحيات Firestore Rules.');
+          // تشغيل الطوارئ بالبيانات الافتراضية لعدم تعطل الواجهة
+          if (state.stages.length === 0) state.stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+          if (state.subjects.length === 0) state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+          if (state.questions.length === 0) state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
+          state.units = synced.units;
+        } finally {
+          if (loadingOverlay) loadingOverlay.classList.add('hidden');
         }
 
-        state.settings = await InternalStorage.getAllSettings();
-        state.stages = await InternalStorage.getAllStages();
-        state.subjects = await InternalStorage.getAllSubjects();
-        state.units = (await InternalStorage.getAllUnits()) || [];
-        state.questions = await InternalStorage.getAllQuestions();
-        state.progress = await InternalStorage.getKV(KEYS.PROGRESS, { solvedIds: [], correctCount: 0, totalAttempts: 0 });
-        state.mistakes = await InternalStorage.getKV(KEYS.MISTAKES, []);
-        state.generatedCodes = await InternalStorage.getKV(KEYS.GEN_CODES, []);
-        state.aiConfig = (await InternalStorage.getKV(KEYS.AI_CONFIG, { provider: 'gemini', apiKey: '' })) || { provider: 'gemini', apiKey: '' };
-
-        await migrateLegacyDataIfNeeded();
+        window.addEventListener('online', () => {
+          FirebaseDB.updateStatusPill(true, 'Firebase Cloud DB');
+          showToast('تمت استعادة الاتصال — متزامن مع Firebase.');
+        });
+        window.addEventListener('offline', () => {
+          FirebaseDB.updateStatusPill(false, 'وضع الكاش (أوفلاين)');
+          showToast('انقطع الاتصال بالإنترنت — يتم الحفظ مؤقتاً في الكاش.');
+        });
 
         syncAllStageUI();
         applySettingsToUI();
@@ -4735,17 +4864,21 @@
           }
           errBox.classList.add('hidden');
 
+          LocalPref.remove(KEYS.STUDENT_ID);
+          state.progress = { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+          state.mistakes = [];
+
           if (check.type === 'full') {
             state.user = { name, stage, activated: true, unlockedSubjects: [], codeUsed: check.code };
-            await InternalStorage.setKV(KEYS.USER, state.user);
+            await FirebaseDB.saveCurrentStudentSession();
             showAppShell(true);
-            switchView('dashboard-view');
-            showToast('تم تفعيل حسابك بالكامل وحفظه في التخزين الداخلي!');
+            await switchView('dashboard-view');
+            showToast('تم تفعيل حسابك بالكامل وحفظه في قاعدة بيانات Firebase!');
           } else {
             state.user = { name, stage, activated: false, unlockedSubjects: [check.subjectId], codeUsed: check.code };
-            await InternalStorage.setKV(KEYS.USER, state.user);
+            await FirebaseDB.saveCurrentStudentSession();
             showAppShell(true);
-            switchView('dashboard-view');
+            await switchView('dashboard-view');
             showToast(`تم تفعيل مادة "${check.subjectName}" بالكامل! وبقية المواد على النسخة التجريبية.`);
           }
         });
@@ -4761,10 +4894,13 @@
             return;
           }
           errBox.classList.add('hidden');
+          LocalPref.remove(KEYS.STUDENT_ID);
+          state.progress = { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+          state.mistakes = [];
           state.user = { name, stage, activated: false, unlockedSubjects: [], codeUsed: null };
-          await InternalStorage.setKV(KEYS.USER, state.user);
+          await FirebaseDB.saveCurrentStudentSession();
           showAppShell(true);
-          switchView('dashboard-view');
+          await switchView('dashboard-view');
           showToast('مرحباً بك في النسخة التجريبية!');
         });
 
@@ -4806,7 +4942,7 @@
           if (check.type === 'full') {
             state.user.activated = true;
             state.user.codeUsed = check.code;
-            await InternalStorage.setKV(KEYS.USER, state.user);
+            await FirebaseDB.saveCurrentStudentSession();
             $('upgrade-modal').classList.add('hidden');
             renderDashboard();
             showToast('تمت الترقية! جميع مواد ووحدات مرحلتك مفتوحة الآن.');
@@ -4823,7 +4959,7 @@
             }
             state.user.unlockedSubjects.push(check.subjectId);
             state.user.codeUsed = check.code;
-            await InternalStorage.setKV(KEYS.USER, state.user);
+            await FirebaseDB.saveCurrentStudentSession();
             $('upgrade-modal').classList.add('hidden');
             renderDashboard();
             showToast(`تم تفعيل مادة "${check.subjectName}" بنجاح وإضافتها لحسابك!`);
@@ -4859,15 +4995,18 @@
               }
             }
           }
-          await InternalStorage.setKV(KEYS.USER, state.user);
+          await FirebaseDB.saveCurrentStudentSession();
           $('student-profile-modal').classList.add('hidden');
           renderDashboard();
-          if (!stageChanged) showToast('تم تحديث بياناتك بنجاح.');
+          if (!stageChanged) showToast('تم تحديث بياناتك وحفظها في Firebase بنجاح.');
         });
 
-        $('logout-reset-btn').addEventListener('click', async () => {
-          await InternalStorage.removeKV(KEYS.USER);
+        $('logout-reset-btn').addEventListener('click', () => {
+          LocalPref.remove(KEYS.STUDENT_ID);
+          LocalPref.remove(KEYS.USER_CACHE);
           state.user = null;
+          state.progress = { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+          state.mistakes = [];
           syncAllStageUI();
           applySettingsToUI();
           showAppShell(false);
@@ -4879,17 +5018,17 @@
         });
         $('close-admin-login-btn').addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
 
-        const tryAdminLogin = () => {
+        const tryAdminLogin = async () => {
           const expectedPass = state.settings.adminPassword || 'admin123';
           if ($('admin-password-input').value === expectedPass) {
             $('admin-login-modal').classList.add('hidden');
             if (!state.user) {
               const firstStage = getSortedStages()[0]?.id || 'ninth';
               state.user = { name: 'مدير النظام', stage: firstStage, activated: true, unlockedSubjects: [], codeUsed: 'ADMIN' };
-              InternalStorage.setKV(KEYS.USER, state.user);
+              await FirebaseDB.saveCurrentStudentSession();
               showAppShell(true);
             }
-            switchView('admin-view');
+            await switchView('admin-view');
           } else {
             $('admin-login-error').textContent = 'كلمة مرور الإدارة غير صحيحة.';
             $('admin-login-error').classList.remove('hidden');
@@ -4902,32 +5041,49 @@
 
         $('admin-close-btn').addEventListener('click', () => switchView('dashboard-view'));
 
+        $('admin-sync-btn').addEventListener('click', async () => {
+          const btn = $('admin-sync-btn');
+          btn.disabled = true;
+          btn.textContent = '⏳ جاري التحديث...';
+          try {
+            await loadAllFromDatabase();
+            applySettingsToUI();
+            await renderAdminPanel();
+            showToast('تمت مزامنة البيانات بنجاح من Firebase!');
+          } catch (err) {
+            showToast(`تعذر التحديث: ${err.message || 'خطأ شبكة'}`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🔄 تحديث من السحابة';
+          }
+        });
+
         document.querySelectorAll('.admin-tab').forEach((tab) => {
           tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab));
         });
 
-        // إعدادات الذكاء الاصطناعي (حفظ / اختبار سريع / مسح)
+        // إعدادات الذكاء الاصطناعي
         $('ai-api-key-input').addEventListener('input', () => {
           const val = $('ai-api-key-input').value.trim();
           if (val.startsWith('AIza')) $('ai-provider-select').value = 'gemini';
           else if (val.startsWith('sk-')) $('ai-provider-select').value = 'openai';
         });
 
-        $('save-ai-config-btn').addEventListener('click', async () => {
+        $('save-ai-config-btn').addEventListener('click', () => {
           const provider = $('ai-provider-select').value;
           const apiKey = $('ai-api-key-input').value.trim();
           state.aiConfig = { provider, apiKey };
-          await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+          LocalPref.set(KEYS.AI_CONFIG, state.aiConfig);
           renderAiConfigUI();
-          showToast(apiKey ? 'تم حفظ مفتاح API في التخزين الداخلي بنجاح.' : 'تم التبديل إلى الوضع المحلي الأوفلاين.');
+          showToast(apiKey ? 'تم حفظ مفتاح API على جهازك بنجاح.' : 'تم التبديل إلى الوضع المحلي.');
         });
 
-        $('clear-ai-config-btn').addEventListener('click', async () => {
+        $('clear-ai-config-btn').addEventListener('click', () => {
           $('ai-api-key-input').value = '';
           state.aiConfig = { provider: $('ai-provider-select').value, apiKey: '' };
-          await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+          LocalPref.set(KEYS.AI_CONFIG, state.aiConfig);
           renderAiConfigUI();
-          showToast('تم مسح مفتاح API وتفعيل الوضع المحلي الأوفلاين.');
+          showToast('تم مسح مفتاح API وتفعيل الوضع المحلي.');
         });
 
         $('test-ai-config-btn').addEventListener('click', async () => {
@@ -4936,11 +5092,11 @@
           const testBtn = $('test-ai-config-btn');
 
           if (!apiKey) {
-            showToast('أدخل مفتاح API أولاً لاختبار الاتصال، أو اتركه فارغاً لاستخدام التوليد المحلي الأوفلاين.');
+            showToast('أدخل مفتاح API أولاً لاختبار الاتصال، أو اتركه فارغاً لاستخدام التوليد المحلي.');
             return;
           }
           if (navigator.onLine === false) {
-            showToast('لا يوجد اتصال بالإنترنت حالياً. سيعمل النظام بالمولّد المحلي الأوفلاين.');
+            showToast('لا يوجد اتصال بالإنترنت حالياً.');
             return;
           }
 
@@ -4956,7 +5112,7 @@
               await requestFeedbackFromGemini(apiKey, pingPrompt);
             }
             state.aiConfig = { provider, apiKey };
-            await InternalStorage.setKV(KEYS.AI_CONFIG, state.aiConfig);
+            LocalPref.set(KEYS.AI_CONFIG, state.aiConfig);
             renderAiConfigUI();
             showToast('✓ تم الاتصال بنجاح! المفتاح يعمل وجاهز للتوليد التلقائي.');
           } catch (err) {
@@ -4983,9 +5139,9 @@
             const label = `مادة: ${subjObj ? subjObj.name : subjId} (${getStageName(stageVal)})`;
             state.generatedCodes.unshift({ code, label });
             state.generatedCodes = state.generatedCodes.slice(0, 40);
-            await InternalStorage.setKV(KEYS.GEN_CODES, state.generatedCodes);
+            await FirebaseDB.saveGeneratedCodes(state.generatedCodes);
             renderGeneratedCodes();
-            showToast(`تم توليد كود المادة: ${code}`);
+            showToast(`تم توليد وحفظ كود المادة في Firebase: ${code}`);
             return;
           }
 
@@ -4998,9 +5154,9 @@
           const code = generateInstituteCode(mode);
           state.generatedCodes.unshift({ code, label });
           state.generatedCodes = state.generatedCodes.slice(0, 40);
-          await InternalStorage.setKV(KEYS.GEN_CODES, state.generatedCodes);
+          await FirebaseDB.saveGeneratedCodes(state.generatedCodes);
           renderGeneratedCodes();
-          showToast(`تم توليد الكود: ${code}`);
+          showToast(`تم توليد وحفظ الكود في Firebase: ${code}`);
         });
 
         // إدارة المراحل والصفوف
@@ -5037,17 +5193,17 @@
               target.codePrefix = prefix;
               target.order = order;
             }
-            showToast(`تم تحديث مرحلة "${name}" بنجاح!`);
+            showToast(`تم تحديث مرحلة "${name}" في Firebase بنجاح!`);
           } else {
             const newId = `stg_${Date.now()}`;
             state.stages.push({ id: newId, name, desc, codePrefix: prefix, order });
-            showToast(`تمت إضافة مرحلة "${name}"! يمكنك الآن ربط المواد والأسئلة وتوليد الأكواد لها.`);
+            showToast(`تمت إضافة مرحلة "${name}" إلى قاعدة البيانات!`);
           }
 
-          await InternalStorage.saveAllStages(state.stages);
+          await FirebaseDB.saveStages(state.stages);
           resetStageForm();
           applySettingsToUI();
-          renderAdminPanel();
+          await renderAdminPanel();
         });
         $('stage-cancel-edit-btn').addEventListener('click', resetStageForm);
 
@@ -5086,21 +5242,21 @@
           if (editId) {
             const target = state.subjects.find((s) => s.id === editId);
             if (target) { target.name = name; target.icon = icon; target.desc = desc; target.stages = stages; }
-            showToast(`تم تحديث مادة "${name}" بنجاح!`);
+            showToast(`تم تحديث مادة "${name}" في Firebase بنجاح!`);
           } else {
             const newId = `subj_${Date.now()}`;
             const maxOrder = state.subjects.reduce((m, s) => Math.max(m, s.order || 0), 0);
             state.subjects.push({ id: newId, name, icon, desc, stages, order: maxOrder + 1 });
-            showToast(`تمت إضافة مادة "${name}" بنجاح!`);
+            showToast(`تمت إضافة مادة "${name}" إلى Firebase بنجاح!`);
           }
 
-          await InternalStorage.saveAllSubjects(state.subjects);
+          await FirebaseDB.saveSubjects(state.subjects);
           resetSubjectForm();
-          renderAdminPanel();
+          await renderAdminPanel();
         });
         $('subj-cancel-edit-btn').addEventListener('click', resetSubjectForm);
 
-        // أحداث قسم إدارة الوحدات المستقل (1️⃣)
+        // أحداث قسم إدارة الوحدات المستقل
         $('unit-stage').addEventListener('change', () => syncUnitSubjectsByStage());
         $('unit-subject').addEventListener('change', renderUnitExistingPreview);
 
@@ -5132,9 +5288,9 @@
                   q.unitName = name;
                 }
               });
-              await InternalStorage.saveAllQuestions(state.questions);
+              await FirebaseDB.saveQuestions(state.questions);
             }
-            showToast(`تم تحديث "الوحدة ${number}: ${name}" بنجاح!`);
+            showToast(`تم تحديث "الوحدة ${number}: ${name}" في Firebase بنجاح!`);
           } else {
             const dup = state.units.find((u) => u.stage === stage && u.subject === subject && u.number === number);
             if (dup) {
@@ -5142,10 +5298,10 @@
             }
             savedUnitId = `unit_${Date.now()}`;
             state.units.push({ id: savedUnitId, stage, subject, number, name });
-            showToast(`تمت إضافة "الوحدة ${number}: ${name}"! يمكنك الآن إضافة الأسئلة إليها بالأسفل.`);
+            showToast(`تمت إضافة "الوحدة ${number}: ${name}" إلى Firebase!`);
           }
 
-          await InternalStorage.saveAllUnits(state.units);
+          await FirebaseDB.saveUnits(state.units);
           resetUnitForm();
 
           $('aq-stage').value = stage;
@@ -5156,7 +5312,7 @@
         });
         $('unit-cancel-edit-btn').addEventListener('click', resetUnitForm);
 
-        // أحداث قسم إضافة الأسئلة واختيار الوحدة (2️⃣)
+        // أحداث قسم إضافة الأسئلة واختيار الوحدة
         $('aq-stage').addEventListener('change', () => syncAqSubjectsByStage());
         $('aq-subject').addEventListener('change', () => syncAqUnitSelect());
 
@@ -5192,7 +5348,6 @@
         $('aq-auto-feedback-btn').addEventListener('click', handleAutoGenerateFeedback);
         $('aq-reset-all-btn').addEventListener('click', resetQuestionForm);
 
-        // حفظ أو تعديل سؤال مرتبط بالوحدة المختارة
         $('add-question-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const unitId = $('aq-unit-select').value;
@@ -5240,13 +5395,13 @@
           if (editId) {
             const idx = state.questions.findIndex((q) => q.id === editId);
             if (idx !== -1) state.questions[idx] = qData;
-            await InternalStorage.saveAllQuestions(state.questions);
+            await FirebaseDB.saveQuestions(state.questions);
             resetQuestionForm();
-            renderAdminPanel();
-            showToast('تم تحديث السؤال بنجاح!');
+            await renderAdminPanel();
+            showToast('تم تحديث السؤال في Firebase بنجاح!');
           } else {
             state.questions.push(qData);
-            await InternalStorage.saveAllQuestions(state.questions);
+            await FirebaseDB.saveQuestions(state.questions);
 
             if ($('aq-keep-unit').checked) {
               clearQuestionBodyOnly();
@@ -5254,11 +5409,11 @@
               renderUnitExistingPreview();
               renderAdminQuestionsList();
               $('aq-question').focus();
-              showToast(`تم حفظ السؤال رقم ${qOrder} في "${targetUnit.name}"! أضف السؤال التالي الآن.`);
+              showToast(`تم حفظ السؤال رقم ${qOrder} في Firebase ضمن "${targetUnit.name}"!`);
             } else {
               resetQuestionForm();
-              renderAdminPanel();
-              showToast('تم حفظ السؤال في الوحدة بنجاح!');
+              await renderAdminPanel();
+              showToast('تم حفظ السؤال في Firebase بنجاح!');
             }
           }
         });
@@ -5276,7 +5431,7 @@
         });
         $('q-filter-unit').addEventListener('change', renderAdminQuestionsList);
 
-        // أحداث تبويب إعدادات المنصة العامة والأمان وحساب الطالب والأكواد الثابتة
+        // إعدادات المنصة العامة
         $('platform-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const newPass = $('set-admin-password').value.trim();
@@ -5295,10 +5450,10 @@
           state.settings.showCodeHints = $('set-show-code-hints').checked;
           state.settings.allowStudentProfileEdit = $('set-allow-student-edit').checked;
 
-          await InternalStorage.saveAllSettings(state.settings);
+          await FirebaseDB.saveSettings(state.settings);
           applySettingsToUI();
           if (state.user) renderDashboard();
-          showToast('تم حفظ جميع إعدادات المنصة وتطبيقها فوراً!');
+          showToast('تم حفظ جميع إعدادات المنصة في Firebase وتطبيقها فوراً!');
         });
 
         $('admin-stu-status').addEventListener('change', renderAdminStudentUnlockedSubjectsBoxes);
@@ -5327,9 +5482,10 @@
             unlockedSubjects,
             codeUsed: activated ? ((state.user && state.user.codeUsed) || 'ADMIN') : null
           };
-          await InternalStorage.setKV(KEYS.USER, state.user);
+          await FirebaseDB.saveCurrentStudentSession();
           renderDashboard();
-          showToast('تم تحديث بيانات الحساب الحالي بنجاح.');
+          await renderAdminStudentsList();
+          showToast('تم تحديث بيانات الحساب الحالي وحفظها في Firebase.');
         });
 
         $('static-code-form').addEventListener('submit', async (e) => {
@@ -5342,19 +5498,20 @@
           if (exists) return showToast('هذا الكود الثابت موجود مسبقاً.');
 
           state.settings.staticCodes.push({ code, stageId, enabled: true });
-          await InternalStorage.saveAllSettings(state.settings);
+          await FirebaseDB.saveSettings(state.settings);
           $('sc-code-input').value = '';
           applySettingsToUI();
           renderAdminStaticCodesRef();
           renderStaticCodesAdminList();
-          showToast(`تمت إضافة الكود الثابت: ${code}`);
+          showToast(`تمت إضافة الكود الثابت إلى Firebase: ${code}`);
         });
 
-        // تصدير JSON (الإعدادات + المراحل + المواد + الوحدات + الأسئلة)
+        // تصدير JSON
         $('export-json-btn').addEventListener('click', () => {
           const payload = {
             app: 'RafiqStudy',
-            version: 5,
+            version: 6,
+            source: 'FirebaseFirestore',
             exportedAt: new Date().toISOString(),
             settings: state.settings,
             stages: state.stages,
@@ -5366,13 +5523,13 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `rafiq-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `rafiq-firebase-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           URL.revokeObjectURL(url);
           showToast('تم تصدير النسخة الشاملة (JSON) بنجاح.');
         });
 
-        // استيراد JSON
+        // استيراد JSON إلى Firebase
         $('import-json-input').addEventListener('change', async (e) => {
           const file = e.target.files[0];
           if (!file) return;
@@ -5405,21 +5562,21 @@
 
             if (importedSettings) {
               state.settings = mergeSettingsWithDefaults(importedSettings);
-              await InternalStorage.saveAllSettings(state.settings);
+              await FirebaseDB.saveSettings(state.settings);
             }
 
             if (validStages.length > 0) {
               const stMap = new Map(state.stages.map((st) => [st.id, st]));
               validStages.forEach((st) => stMap.set(st.id, st));
               state.stages = Array.from(stMap.values());
-              await InternalStorage.saveAllStages(state.stages);
+              await FirebaseDB.saveStages(state.stages);
             }
 
             if (validSubj.length > 0) {
               const sMap = new Map(state.subjects.map((s) => [s.id, s]));
               validSubj.forEach((s) => sMap.set(s.id, s));
               state.subjects = Array.from(sMap.values());
-              await InternalStorage.saveAllSubjects(state.subjects);
+              await FirebaseDB.saveSubjects(state.subjects);
             }
 
             if (validUnits.length > 0) {
@@ -5436,23 +5593,23 @@
 
             const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
             state.units = synced.units;
-            await InternalStorage.saveAllUnits(state.units);
-            await InternalStorage.saveAllQuestions(state.questions);
+            await FirebaseDB.saveUnits(state.units);
+            await FirebaseDB.saveQuestions(state.questions);
 
             applySettingsToUI();
-            renderAdminPanel();
-            showToast(`تم الاستيراد بنجاح (${validStages.length} مرحلة، ${validSubj.length} مادة، ${validUnits.length} وحدة، ${validQ.length} سؤال).`);
+            await renderAdminPanel();
+            showToast(`تم الاستيراد إلى Firebase بنجاح (${validStages.length} مرحلة، ${validSubj.length} مادة، ${validUnits.length} وحدة، ${validQ.length} سؤال).`);
           } catch (_) {
-            showToast('تعذر الاستيراد؛ تأكد من صحة ملف JSON.');
+            showToast('تعذر الاستيراد؛ تأكد من صحة ملف JSON وصلاحيات Firebase.');
           }
           e.target.value = '';
         });
 
-        // استعادة البيانات الافتراضية
+        // استعادة البيانات الافتراضية في Firebase
         $('reset-data-btn').addEventListener('click', () => {
           openConfirmModal(
-            'استعادة البيانات الافتراضية',
-            'سيتم استعادة الإعدادات والمراحل والمواد والوحدات والأسئلة الافتراضية وحذف أي إضافات يدوية. هل تريد المتابعة؟',
+            'استعادة البيانات الافتراضية في Firebase',
+            'سيتم استعادة الإعدادات والمراحل والمواد والوحدات والأسئلة الافتراضية في قاعدة بيانات Firebase وحذف أي إضافات يدوية. هل تريد المتابعة؟',
             async () => {
               state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
               state.stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
@@ -5461,19 +5618,19 @@
               const synced = buildUnitsAndSyncQuestions([], state.questions);
               state.units = synced.units;
 
-              await InternalStorage.saveAllSettings(state.settings);
-              await InternalStorage.saveAllStages(state.stages);
-              await InternalStorage.saveAllSubjects(state.subjects);
-              await InternalStorage.saveAllUnits(state.units);
-              await InternalStorage.saveAllQuestions(state.questions);
+              await FirebaseDB.saveSettings(state.settings);
+              await FirebaseDB.saveStages(state.stages);
+              await FirebaseDB.saveSubjects(state.subjects);
+              await FirebaseDB.saveUnits(state.units);
+              await FirebaseDB.saveQuestions(state.questions);
 
               resetStageForm();
               resetSubjectForm();
               resetUnitForm();
               resetQuestionForm();
               applySettingsToUI();
-              renderAdminPanel();
-              showToast('تمت استعادة الإعدادات والمراحل والمواد والوحدات والأسئلة الافتراضية.');
+              await renderAdminPanel();
+              showToast('تمت استعادة البيانات الافتراضية في Firebase بنجاح.');
             }
           );
         });
@@ -5482,7 +5639,7 @@
 
         if (state.user) {
           showAppShell(true);
-          switchView('dashboard-view');
+          await switchView('dashboard-view');
         } else {
           showAppShell(false);
         }
@@ -5494,16 +5651,12 @@
         window.addEventListener('hashchange', checkAdminRoute);
       }
 
-      document.addEventListener('DOMContentLoaded', init);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
