@@ -173,7 +173,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transition: border-color var(--transition), background-color var(--transition);
     }
+    .icon-btn:hover { border-color: var(--sky-blue); }
 
     .link-subtle {
       background: none;
@@ -230,7 +232,7 @@
       margin-top: 10px;
     }
 
-    /* ================= شاشة التفعيل ================= */
+    /* ================= شاشة التفعيل واختيار الدور ================= */
     .auth-wrapper {
       min-height: 100vh;
       display: flex;
@@ -239,7 +241,18 @@
       padding: 20px;
       background: radial-gradient(circle at top right, var(--sky-light), transparent 55%);
     }
-    .auth-card { width: 100%; max-width: 500px; box-shadow: var(--shadow-md); }
+    .auth-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-md);
+    }
+    .auth-theme-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+    }
     .brand-header { text-align: center; margin-bottom: 22px; }
     .brand-logo {
       width: 68px;
@@ -251,17 +264,121 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.22);
     }
     .brand-header h1 { color: var(--blue-dark); font-size: 1.7rem; }
+
+    .auth-step { animation: fadeIn 0.24s ease; }
+
+    .auth-role-prompt {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--blue-dark);
+      margin-bottom: 14px;
+    }
+
+    .role-cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .role-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: right;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
+    }
+    .role-card:hover,
+    .role-card:focus-visible {
+      outline: none;
+      border-color: var(--sky-blue);
+      background: var(--sky-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .role-card:active { transform: scale(0.99); }
+
+    .role-card-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      transition: border-color var(--transition);
+    }
+    .role-card:hover .role-card-icon { border-color: var(--sky-blue); }
+
+    .role-card-body { flex: 1; min-width: 0; }
+    .role-card-title {
+      display: block;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--blue-dark);
+      margin-bottom: 2px;
+    }
+    .role-card-desc {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .role-card-arrow {
+      color: var(--sky-blue);
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+    .role-card:hover .role-card-arrow { transform: translateX(-3px); }
+
+    .student-step-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .student-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--blue-dark);
+    }
+
     .auth-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
     .auth-footer {
       text-align: center;
       margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     /* ================= الشريط العلوي ================= */
@@ -1274,10 +1391,23 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- ================= 1. شاشة التفعيل والدخول ================= -->
+  <!-- ================= 1. شاشة التفعيل والدخول (اختيار نوع المستخدم ثم الدخول) ================= -->
   <section id="activation-screen" class="screen active">
     <div class="auth-wrapper">
       <div class="auth-card card">
+        <button type="button" id="auth-theme-toggle-btn" class="icon-btn auth-theme-btn" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي">
+          <svg id="auth-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="auth-icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
         <div class="brand-header">
           <div class="brand-logo" aria-hidden="true">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1289,35 +1419,74 @@
           <p id="auth-brand-subtitle" class="subtitle">منصتك الذكية للتدريب على الأسئلة المؤتمتة (متصل بقاعدة بيانات Firebase)</p>
         </div>
 
-        <form id="activation-form" class="auth-form">
-          <div class="form-group">
-            <label for="student-name-input">الاسم الثلاثي</label>
-            <input type="text" id="student-name-input" placeholder="مثال: أحمد محمد العلي" required />
+        <!-- الخطوة 1: اختيار نوع المستخدم -->
+        <div id="auth-role-step" class="auth-step">
+          <p class="auth-role-prompt">اختر طريقة الدخول للمتابعة</p>
+          <div class="role-cards-grid">
+            <button type="button" id="role-student-btn" class="role-card">
+              <span class="role-card-icon" aria-hidden="true">🎓</span>
+              <span class="role-card-body">
+                <span class="role-card-title">دخول كطالب</span>
+                <span class="role-card-desc">التدريب على الاختبارات المؤتمتة ومتابعة التقدم</span>
+              </span>
+              <span class="role-card-arrow" aria-hidden="true">←</span>
+            </button>
+
+            <button type="button" id="role-teacher-btn" class="role-card teacher-entry-trigger">
+              <span class="role-card-icon" aria-hidden="true">👨‍🏫</span>
+              <span class="role-card-body">
+                <span class="role-card-title">دخول كمعلم</span>
+                <span class="role-card-desc">إدارة الوحدات والأسئلة ومتابعة إجابات الطلاب</span>
+              </span>
+              <span class="role-card-arrow" aria-hidden="true">←</span>
+            </button>
+
+            <button type="button" id="role-admin-btn" class="role-card admin-entry-trigger">
+              <span class="role-card-icon" aria-hidden="true">🛡️</span>
+              <span class="role-card-body">
+                <span class="role-card-title">دخول كإداري</span>
+                <span class="role-card-desc">إدارة المراحل والمواد والأكواد وإعدادات المنصة</span>
+              </span>
+              <span class="role-card-arrow" aria-hidden="true">←</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- الخطوة 2: نموذج دخول وتفعيل الطالب -->
+        <div id="auth-student-step" class="auth-step hidden">
+          <div class="student-step-topbar">
+            <span class="student-step-badge">🎓 بوابة الطالب</span>
+            <button type="button" id="auth-back-to-roles-btn" class="btn btn-xs btn-outline">→ تغيير نوع الحساب</button>
           </div>
 
-          <div class="form-group">
-            <label for="stage-select">المرحلة / الصف الدراسي</label>
-            <select id="stage-select" required></select>
-          </div>
+          <form id="activation-form" class="auth-form">
+            <div class="form-group">
+              <label for="student-name-input">الاسم الثلاثي</label>
+              <input type="text" id="student-name-input" placeholder="مثال: أحمد محمد العلي" required />
+            </div>
 
-          <div class="form-group">
-            <label for="activation-code-input">كود التفعيل (للمرحلة أو لمادة محددة) <span id="code-optional-label" class="optional-tag">(اختياري للتجربة)</span></label>
-            <input type="text" id="activation-code-input" dir="ltr" placeholder="أدخل كود التفعيل..." autocomplete="off" />
-            <small id="activation-hint-codes" class="hint-text"></small>
-          </div>
+            <div class="form-group">
+              <label for="stage-select">المرحلة / الصف الدراسي</label>
+              <select id="stage-select" required></select>
+            </div>
 
-          <div id="activation-error" class="alert-error hidden"></div>
+            <div class="form-group">
+              <label for="activation-code-input">كود التفعيل (للمرحلة أو لمادة محددة) <span id="code-optional-label" class="optional-tag">(اختياري للتجربة)</span></label>
+              <input type="text" id="activation-code-input" dir="ltr" placeholder="أدخل كود التفعيل..." autocomplete="off" />
+              <small id="activation-hint-codes" class="hint-text"></small>
+            </div>
 
-          <div class="auth-actions">
-            <button type="submit" id="activate-btn" class="btn btn-primary btn-block">تفعيل الحساب والدخول</button>
-            <button type="button" id="trial-btn" class="btn btn-outline btn-block">المتابعة بالنسخة التجريبية المجانية</button>
-          </div>
-        </form>
+            <div id="activation-error" class="alert-error hidden"></div>
+
+            <div class="auth-actions">
+              <button type="submit" id="activate-btn" class="btn btn-primary btn-block">تفعيل الحساب والدخول</button>
+              <button type="button" id="trial-btn" class="btn btn-outline btn-block">المتابعة بالنسخة التجريبية المجانية</button>
+            </div>
+          </form>
+        </div>
 
         <div class="auth-footer">
-          <button type="button" class="link-subtle teacher-entry-trigger">👨‍🏫 دخول المعلم</button>
-          <span>•</span>
-          <button type="button" class="link-subtle admin-entry-trigger">دخول إدارة المعهد</button>
+          <span>متصل ومؤمّن عبر Firebase Cloud Firestore</span>
         </div>
       </div>
     </div>
@@ -3587,16 +3756,34 @@
         );
       }
 
-      /* ================= 8. الوضع الليلي والتنقل ================= */
+      /* ================= 8. الوضع الليلي، خطوات شاشة الدخول، والتنقل ================= */
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         LocalPref.set(KEYS.THEME, theme);
         const isDark = theme === 'dark';
         $('icon-moon').classList.toggle('hidden', isDark);
         $('icon-sun').classList.toggle('hidden', !isDark);
+        if ($('auth-icon-moon')) $('auth-icon-moon').classList.toggle('hidden', isDark);
+        if ($('auth-icon-sun')) $('auth-icon-sun').classList.toggle('hidden', !isDark);
+      }
+
+      function resetAuthRoleStep() {
+        if ($('auth-role-step')) $('auth-role-step').classList.remove('hidden');
+        if ($('auth-student-step')) $('auth-student-step').classList.add('hidden');
+        if ($('activation-error')) $('activation-error').classList.add('hidden');
+      }
+
+      function showStudentAuthStep() {
+        if ($('auth-role-step')) $('auth-role-step').classList.add('hidden');
+        if ($('auth-student-step')) $('auth-student-step').classList.remove('hidden');
+        if ($('activation-error')) $('activation-error').classList.add('hidden');
+        setTimeout(() => {
+          if ($('student-name-input')) $('student-name-input').focus();
+        }, 60);
       }
 
       function showAppShell(show) {
+        if (!show) resetAuthRoleStep();
         $('activation-screen').classList.toggle('hidden', show);
         $('activation-screen').classList.toggle('active', !show);
         $('app-shell').classList.toggle('hidden', !show);
@@ -3948,7 +4135,6 @@
         state.progress.totalAttempts++;
         if (!state.progress.solvedIds.includes(q.id)) state.progress.solvedIds.push(q.id);
 
-        // تسجيل تفاصيل الإجابة في سجل الطالب (answerLogs)
         if (!Array.isArray(state.answerLogs)) state.answerLogs = [];
         state.answerLogs.push({
           questionId: q.id,
@@ -4963,7 +5149,6 @@
           </div>
         `;
 
-        // بناء ملخص الأداء حسب المادة والوحدة
         const summaryGrid = $('sa-summary-grid');
         summaryGrid.innerHTML = '';
 
@@ -5012,7 +5197,6 @@
             });
         }
 
-        // تعبئة فلتر المواد داخل النافذة
         const subjSelect = $('sa-filter-subject');
         subjSelect.innerHTML = '<option value="all">كل المواد</option>';
         Array.from(subjectSet).forEach((subjId) => {
@@ -5033,7 +5217,6 @@
         if (!stu) return;
 
         const logs = Array.isArray(stu.answerLogs) ? [...stu.answerLogs] : [];
-        // ترتيب من الأحدث إلى الأقدم
         logs.sort((a, b) => String(b.answeredAt || '').localeCompare(String(a.answeredAt || '')));
 
         const subjFilter = $('sa-filter-subject').value;
@@ -6199,6 +6382,14 @@
         syncAllStageUI();
         applySettingsToUI();
 
+        // أحداث اختيار نوع المستخدم في شاشة الدخول وزر الوضع الليلي فيها
+        $('role-student-btn').addEventListener('click', showStudentAuthStep);
+        $('auth-back-to-roles-btn').addEventListener('click', resetAuthRoleStep);
+        $('auth-theme-toggle-btn').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+
         // نافذة التأكيد
         $('confirm-ok-btn').addEventListener('click', async () => {
           const cb = confirmCallback;
@@ -6208,7 +6399,7 @@
         $('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
         $('confirm-cancel-x').addEventListener('click', closeConfirmModal);
 
-        // شاشة التفعيل
+        // شاشة التفعيل (دخول الطالب)
         $('activation-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const name = $('student-name-input').value.trim();
