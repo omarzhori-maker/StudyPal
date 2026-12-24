@@ -5,6 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="رفيق الدراسة" />
+  <meta name="application-name" content="رفيق الدراسة" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>رفيق الدراسة | منصة التدريب المؤتمت (Firebase)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1326,6 +1334,8 @@
     .unit-row.locked { opacity: 0.72; }
     .unit-title { font-weight: 700; font-size: 0.95rem; }
     .unit-count { font-size: 0.8rem; color: var(--text-muted); }
+    .unit-row-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; flex-shrink: 0; }
+    .unit-row-actions .btn { white-space: nowrap; }
 
     /* ================= التذييل والإشعارات ================= */
     .app-footer {
@@ -1875,6 +1885,40 @@
             </form>
           </div>
 
+          <!-- 2.5 استيراد الأسئلة من ملف Excel -->
+          <div class="card mt-20" id="t-import-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3>📥 استيراد أسئلة من ملف Excel</h3>
+                <p class="hint-text" style="margin-top:2px;">ارفع ملف Excel (.xlsx) أو (.xls) أو (.csv) لإضافة الأسئلة دفعة واحدة إلى الوحدة المختارة في القسم (2️⃣).</p>
+              </div>
+              <button type="button" id="t-import-template-btn" class="btn btn-outline btn-sm">⬇️ تنزيل قالب Excel</button>
+            </div>
+
+            <div class="alert-warn" id="t-import-target-alert">
+              <span>🎯 الوحدة الهدف: <strong id="t-import-target-label">— اختر المرحلة والمادة والوحدة من القسم (2️⃣) —</strong></span>
+            </div>
+
+            <div class="form-group mt-12">
+              <label for="t-import-file">ملف الأسئلة</label>
+              <input type="file" id="t-import-file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" />
+            </div>
+
+            <label class="checkbox-item" style="font-size:0.84rem;">
+              <input type="checkbox" id="t-import-skip-duplicates" checked />
+              <span>تجاهل الأسئلة المكررة (نفس نص السؤال موجود مسبقاً في هذه الوحدة)</span>
+            </label>
+
+            <div class="form-actions-row mt-12">
+              <span class="hint-text" style="margin:0;">الأعمدة المطلوبة: السؤال • الخيار أ • الخيار ب • الخيار ج • الخيار د • الإجابة الصحيحة (أ/ب/ج/د أو 1-4). والأعمدة الاختيارية: التغذية الراجعة الصحيحة • التغذية الراجعة الخاطئة • الشرح.</span>
+              <div class="form-buttons-group">
+                <button type="button" id="t-import-start-btn" class="btn btn-primary btn-sm">📤 استيراد الأسئلة</button>
+              </div>
+            </div>
+
+            <div id="t-import-result" class="mt-12"></div>
+          </div>
+
           <!-- 3. العرض الهرمي المرتب للوحدات والأسئلة -->
           <div class="card mt-20">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -2360,6 +2404,59 @@
             </form>
           </div>
 
+          <!-- 2.5 استيراد وحدة كاملة مع أسئلتها من ملف Excel -->
+          <div class="card mt-20" id="a-import-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3>📥 استيراد وحدة كاملة مع أسئلتها من ملف Excel</h3>
+                <p class="hint-text" style="margin-top:2px;">ارفع ملف Excel (.xlsx) أو (.xls) أو (.csv). إذا كانت الوحدة موجودة (نفس المرحلة والمادة والرقم) ستضاف الأسئلة إليها، وإن لم تكن موجودة ستُنشأ الوحدة وتُضاف إليها الأسئلة دفعة واحدة.</p>
+              </div>
+              <button type="button" id="a-import-template-btn" class="btn btn-outline btn-sm">⬇️ تنزيل قالب Excel</button>
+            </div>
+
+            <div class="form-grid-4">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-stage">المرحلة الدراسية</label>
+                <select id="a-import-stage"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-subject">المادة الدراسية</label>
+                <select id="a-import-subject"></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-unit-number">رقم الوحدة</label>
+                <input type="number" id="a-import-unit-number" min="1" max="50" value="" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-unit-name">اسم الوحدة / الدرس</label>
+                <input type="text" id="a-import-unit-name" placeholder="مثال: النهايات والاستمرار" />
+              </div>
+            </div>
+
+            <div class="alert-warn mt-12" id="a-import-target-alert">
+              <span>🎯 الهدف: <strong id="a-import-target-label">— اختر المرحلة والمادة أولاً —</strong></span>
+            </div>
+
+            <div class="form-group mt-12">
+              <label for="a-import-file">ملف الأسئلة</label>
+              <input type="file" id="a-import-file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" />
+            </div>
+
+            <label class="checkbox-item" style="font-size:0.84rem;">
+              <input type="checkbox" id="a-import-skip-duplicates" checked />
+              <span>تجاهل الأسئلة المكررة (نفس نص السؤال موجود مسبقاً في هذه الوحدة)</span>
+            </label>
+
+            <div class="form-actions-row mt-12">
+              <span class="hint-text" style="margin:0;">الأعمدة المطلوبة: السؤال • الخيار أ • الخيار ب • الخيار ج • الخيار د • الإجابة الصحيحة (أ/ب/ج/د أو 1-4). والأعمدة الاختيارية: التغذية الراجعة الصحيحة • التغذية الراجعة الخاطئة • الشرح.</span>
+              <div class="form-buttons-group">
+                <button type="button" id="a-import-start-btn" class="btn btn-primary btn-sm">📤 استيراد الوحدة والأسئلة</button>
+              </div>
+            </div>
+
+            <div id="a-import-result" class="mt-12"></div>
+          </div>
+
           <!-- القسم الثالث: العرض المرتب في الأسفل -->
           <div class="card mt-20">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -2682,6 +2779,8 @@
       </div>
     </div>
   </div>
+
+  <input type="file" id="unit-lesson-pdf-input" accept="application/pdf,.pdf" class="hidden" />
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -3938,7 +4037,19 @@
           .filter((u) => u.subject === subject.id && (u.stage === 'all' || u.stage === state.user.stage))
           .forEach((u) => {
             if (!unitsMap.has(u.number)) {
-              unitsMap.set(u.number, { unit: u.number, name: u.name, questions: [] });
+              unitsMap.set(u.number, {
+                unit: u.number,
+                name: u.name,
+                questions: [],
+                lessonPdfBase64: u.lessonPdfBase64 || '',
+                lessonPdfName: u.lessonPdfName || '',
+                lessonPdfSize: u.lessonPdfSize || 0
+              });
+            } else if (!unitsMap.get(u.number).lessonPdfBase64 && u.lessonPdfBase64) {
+              const ex = unitsMap.get(u.number);
+              ex.lessonPdfBase64 = u.lessonPdfBase64;
+              ex.lessonPdfName = u.lessonPdfName || '';
+              ex.lessonPdfSize = u.lessonPdfSize || 0;
             }
           });
 
@@ -3953,7 +4064,7 @@
         unitsList.innerHTML = '';
 
         const nonEmptyUnits = Array.from(unitsMap.values())
-          .filter((u) => u.questions.length > 0)
+          .filter((u) => u.questions.length > 0 || u.lessonPdfBase64)
           .sort((a, b) => a.unit - b.unit);
 
         if (nonEmptyUnits.length === 0) {
@@ -3962,21 +4073,35 @@
           nonEmptyUnits.forEach((u) => {
             const isLocked = !unlocked && u.unit > freeN;
             const orderedQs = sortQuestionsInsideUnit(u.questions);
+            const hasLesson = !!(u.lessonPdfBase64 && u.lessonPdfBase64.length > 50);
             const row = document.createElement('div');
             row.className = `unit-row ${isLocked ? 'locked' : ''}`;
             row.innerHTML = `
               <div>
                 <div class="unit-title">${isLocked ? '🔒 ' : ''}الوحدة ${u.unit}: ${escapeHTML(u.name)}</div>
-                <div class="unit-count">${orderedQs.length} أسئلة مؤتمتة</div>
+                <div class="unit-count">${orderedQs.length} أسئلة مؤتمتة${hasLesson ? ' • ورقة الدرس متاحة 📄' : ''}</div>
               </div>
-              <button type="button" class="btn btn-sm ${isLocked ? 'btn-outline' : 'btn-primary'}">
-                ${isLocked ? 'مقفلة (فعّل الكود)' : 'بدء الاختبار'}
-              </button>
+              <div class="unit-row-actions">
+                ${hasLesson ? `<button type="button" class="btn btn-sm btn-outline unit-lesson-pdf-btn">📄 تحميل الدرس PDF</button>` : ''}
+                <button type="button" class="btn btn-sm unit-quiz-btn ${isLocked ? 'btn-outline' : 'btn-primary'}" ${orderedQs.length === 0 ? 'disabled' : ''}>
+                  ${isLocked ? 'مقفلة (فعّل الكود)' : (orderedQs.length === 0 ? 'لا توجد أسئلة بعد' : 'بدء الاختبار')}
+                </button>
+              </div>
             `;
-            row.querySelector('button').addEventListener('click', () => {
+            const lessonBtn = row.querySelector('.unit-lesson-pdf-btn');
+            if (lessonBtn) {
+              lessonBtn.addEventListener('click', () => {
+                downloadUnitLessonPdf(u.lessonPdfBase64, u.lessonPdfName || `الوحدة-${u.unit}-الدرس.pdf`);
+              });
+            }
+            row.querySelector('.unit-quiz-btn').addEventListener('click', () => {
               if (isLocked) {
                 closeSubjectModal();
                 openUpgradeModal();
+                return;
+              }
+              if (orderedQs.length === 0) {
+                showToast('لا توجد أسئلة في هذه الوحدة بعد.');
                 return;
               }
               closeSubjectModal();
@@ -4674,6 +4799,8 @@
             unitSelect.value = prevUnitId;
           }
         }
+
+        updateImportTargetLabel();
       }
 
       function syncTeacherFilterSubjectsDropdown() {
@@ -4829,6 +4956,10 @@
             </div>
             <div class="admin-item-actions">
               <button type="button" class="btn btn-xs btn-accent t-add-q-to-unit-btn">➕ إضافة سؤال لهذه الوحدة</button>
+              ${unit.lessonPdfBase64
+                ? `<button type="button" class="btn btn-xs btn-outline t-lesson-pdf-btn">📄 استبدال ورقة الدرس PDF</button>
+                   <button type="button" class="btn btn-xs btn-danger-outline t-del-lesson-btn">🗑️ حذف ورقة الدرس</button>`
+                : `<button type="button" class="btn btn-xs btn-outline t-lesson-pdf-btn">📄 رفع ورقة الدرس PDF</button>`}
               <button type="button" class="btn btn-xs btn-outline t-edit-unit-btn">✏️ تعديل الوحدة</button>
               <button type="button" class="btn btn-xs btn-danger-outline t-del-unit-btn">🗑️ حذف الوحدة</button>
             </div>
@@ -4845,6 +4976,10 @@
             $('t-question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
             setTimeout(() => $('t-aq-question').focus(), 250);
           });
+
+          header.querySelector('.t-lesson-pdf-btn').addEventListener('click', () => attachLessonPdfToUnit(unit.id, 't'));
+          const tDelLessonBtn = header.querySelector('.t-del-lesson-btn');
+          if (tDelLessonBtn) tDelLessonBtn.addEventListener('click', () => removeUnitLessonPdf(unit.id, 't'));
 
           header.querySelector('.t-edit-unit-btn').addEventListener('click', () => {
             $('t-unit-edit-id').value = unit.id;
@@ -4985,6 +5120,519 @@
         if (displayedUnitsCount === 0) {
           container.innerHTML = '<p class="hint-text">لا توجد وحدات أو أسئلة مطابقة للبحث أو التصفية الحالية.</p>';
         }
+      }
+
+      /* ---- ملف الدرس PDF لكل وحدة (رفع من الإدارة/المعلم وتحميل من الطالب) ---- */
+      const UNIT_LESSON_MAX_BYTES = 600 * 1024;
+      let pendingUnitLessonTarget = null;
+
+      function downloadUnitLessonPdf(base64, fileName) {
+        try {
+          const clean = String(base64 || '').replace(/^data:application\/pdf;base64,/, '').replace(/\s+/g, '');
+          if (!clean) throw new Error('empty');
+          const bin = atob(clean);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName || 'lesson.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          showToast('تم تنزيل ملف الدرس (PDF). افتحه بأي قارئ PDF.');
+        } catch (_) {
+          showToast('تعذر تنزيل ملف الدرس.');
+        }
+      }
+
+      function attachLessonPdfToUnit(unitId, prefix) {
+        pendingUnitLessonTarget = { unitId, prefix: prefix || 't' };
+        const input = $('unit-lesson-pdf-input');
+        if (!input) return;
+        input.value = '';
+        input.click();
+      }
+
+      async function handleUnitLessonFileChosen(file) {
+        const target = pendingUnitLessonTarget;
+        pendingUnitLessonTarget = null;
+        if (!target || !file) return;
+        const unit = state.units.find((u) => u.id === target.unitId);
+        if (!unit) return;
+
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+        if (!isPdf) {
+          showToast('اختر ملف PDF فقط.');
+          return;
+        }
+        if (file.size > UNIT_LESSON_MAX_BYTES) {
+          showToast('حجم الملف أكبر من الحد المسموح (600 كيلوبايت). اضغط ملف PDF ثم أعد المحاولة.');
+          return;
+        }
+
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const s = String(reader.result || '');
+              const comma = s.indexOf(',');
+              resolve(comma >= 0 ? s.slice(comma + 1) : s);
+            };
+            reader.onerror = () => reject(new Error('read failed'));
+            reader.readAsDataURL(file);
+          });
+
+          unit.lessonPdfBase64 = base64;
+          unit.lessonPdfName = file.name || `lesson-${unit.number}.pdf`;
+          unit.lessonPdfSize = file.size;
+          unit.lessonPdfUploadedAt = new Date().toISOString();
+
+          await FirebaseDB.saveUnits(state.units);
+          showToast(`تم رفع ورقة الدرس للوحدة ${unit.number} إلى Firebase.`);
+          if (target.prefix === 't') renderTeacherQuestionsList();
+          else renderAdminQuestionsList();
+        } catch (_) {
+          showToast('تعذر حفظ ملف الدرس. تحقق من الاتصال وحجم الملف.');
+        }
+      }
+
+      function removeUnitLessonPdf(unitId, prefix) {
+        const unit = state.units.find((u) => u.id === unitId);
+        if (!unit) return;
+        openConfirmModal('حذف ملف الدرس', `هل تريد حذف ورقة الدرس المرفقة بالوحدة ${unit.number}؟`, async () => {
+          delete unit.lessonPdfBase64;
+          delete unit.lessonPdfName;
+          delete unit.lessonPdfSize;
+          delete unit.lessonPdfUploadedAt;
+          await FirebaseDB.saveUnits(state.units);
+          showToast('تم حذف ورقة الدرس.');
+          if (prefix === 't') renderTeacherQuestionsList();
+          else renderAdminQuestionsList();
+        });
+      }
+
+      /* ---- استيراد الأسئلة من ملفات Excel / CSV ---- */
+      const EXCEL_HEADER_ALIASES = {
+        question: ['السؤال', 'نص السؤال', 'question'],
+        opt0: ['الخيار أ', 'الخيار الأول', 'الخيار 1', 'خيار أ', 'option a', 'opt1', 'a', 'ا'],
+        opt1: ['الخيار ب', 'الخيار الثاني', 'الخيار 2', 'خيار ب', 'option b', 'opt2', 'b'],
+        opt2: ['الخيار ج', 'الخيار الثالث', 'الخيار 3', 'خيار ج', 'option c', 'opt3', 'c'],
+        opt3: ['الخيار د', 'الخيار الرابع', 'الخيار 4', 'خيار د', 'option d', 'opt4', 'd'],
+        correct: ['الإجابة الصحيحة', 'الإجابة', 'الجواب الصحيح', 'correct answer', 'correct', 'answer'],
+        correctMsg: ['التغذية الراجعة الصحيحة', 'عند الإجابة الصحيحة', 'رسالة الصحيح', 'correct message'],
+        wrongMsg: ['التغذية الراجعة الخاطئة', 'عند الإجابة الخاطئة', 'رسالة الخطأ', 'wrong message'],
+        explanation: ['الشرح', 'الشرح التفصيلي', 'شرح الحل', 'ملاحظة علمية', 'explanation']
+      };
+
+      function normalizeExcelText(v) {
+        return String(v ?? '')
+          .replace(/[\u064B-\u0652\u0640]/g, '')
+          .replace(/[أإآٱ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ة/g, 'ه')
+          .replace(/\u00A0/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      const EXCEL_HEADER_LOOKUP = (() => {
+        const map = {};
+        Object.keys(EXCEL_HEADER_ALIASES).forEach((field) => {
+          EXCEL_HEADER_ALIASES[field].forEach((alias) => {
+            map[normalizeExcelText(alias)] = field;
+          });
+        });
+        return map;
+      })();
+
+      const EXCEL_CORRECT_LABELS = (() => {
+        const raw = {
+          'أ': 0, 'ا': 0, 'a': 0, '1': 0, 'الأول': 0, 'الأولى': 0, 'الخيار الأول': 0, 'الخيار أ': 0, 'خيار أ': 0,
+          'ب': 1, 'b': 1, '2': 1, 'الثاني': 1, 'الثانية': 1, 'الخيار الثاني': 1, 'الخيار ب': 1, 'خيار ب': 1,
+          'ج': 2, 'c': 2, '3': 2, 'الثالث': 2, 'الثالثة': 2, 'الخيار الثالث': 2, 'الخيار ج': 2, 'خيار ج': 2,
+          'د': 3, 'd': 3, '4': 3, 'الرابع': 3, 'الرابعة': 3, 'الخيار الرابع': 3, 'الخيار د': 3, 'خيار د': 3
+        };
+        const map = {};
+        Object.keys(raw).forEach((k) => { map[normalizeExcelText(k)] = raw[k]; });
+        return map;
+      })();
+
+      function parseExcelCorrectIndex(rawValue, options) {
+        const v = normalizeExcelText(rawValue);
+        if (!v) return -1;
+        if (Object.prototype.hasOwnProperty.call(EXCEL_CORRECT_LABELS, v)) return EXCEL_CORRECT_LABELS[v];
+
+        const exactIdx = options.findIndex((o) => normalizeExcelText(o) === v);
+        if (exactIdx !== -1) return exactIdx;
+
+        const contained = [];
+        options.forEach((o, i) => {
+          const no = normalizeExcelText(o);
+          if (no && v.includes(no)) contained.push(i);
+        });
+        if (contained.length === 1) return contained[0];
+        return -1;
+      }
+
+      function loadSheetJS() {
+        if (typeof window.XLSX !== 'undefined') return Promise.resolve();
+        if (window.__sheetJsLoading) return window.__sheetJsLoading;
+        window.__sheetJsLoading = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+          s.onload = () => resolve();
+          s.onerror = () => {
+            window.__sheetJsLoading = null;
+            reject(new Error('تعذر تحميل مكتبة قراءة Excel. تحقق من اتصال الإنترنت ثم أعد المحاولة.'));
+          };
+          document.head.appendChild(s);
+        });
+        return window.__sheetJsLoading;
+      }
+
+      function parseCsvText(text) {
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+        const firstLine = clean.split(/\r?\n/)[0] || '';
+        const commaCount = (firstLine.match(/,/g) || []).length;
+        const semiCount = (firstLine.match(/;/g) || []).length;
+        const delim = semiCount > commaCount ? ';' : (firstLine.includes('\t') ? '\t' : ',');
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (clean[i + 1] === '"') { cell += '"'; i++; }
+              else inQuotes = false;
+            } else cell += ch;
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delim) {
+            row.push(cell); cell = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && clean[i + 1] === '\n') i++;
+            row.push(cell); cell = '';
+            rows.push(row); row = [];
+          } else cell += ch;
+        }
+        if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+        return rows;
+      }
+
+      function getExcelTemplateRows() {
+        return [
+          ['السؤال', 'الخيار أ', 'الخيار ب', 'الخيار ج', 'الخيار د', 'الإجابة الصحيحة', 'التغذية الراجعة الصحيحة', 'التغذية الراجعة الخاطئة', 'الشرح'],
+          [
+            'ما هو القانون الذي ينص على أن الشيء هو ذاته ولا يمكن أن يكون شيئاً غير ذاته؟',
+            'قانون الهوية',
+            'قانون عدم التناقض',
+            'قانون الثالث المرفوع',
+            'قانون السببية',
+            'أ',
+            'أحسنت! الشيء هو هو دائماً.',
+            'الإجابة الصحيحة هي: (أ) قانون الهوية.',
+            'قانون الهوية: (أ) هي (أ)، ويفترض ثبات جوهر الشيء.'
+          ]
+        ];
+      }
+
+      function downloadCsvTemplate() {
+        const rows = getExcelTemplateRows();
+        const csv = '\uFEFF' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'قالب-استيراد-الأسئلة.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      async function downloadQuestionsTemplate() {
+        try {
+          await loadSheetJS();
+        } catch (_) {
+          downloadCsvTemplate();
+          showToast('تم تنزيل القالب بصيغة CSV لعدم توفر الإنترنت.');
+          return;
+        }
+        const XLSX = window.XLSX;
+        const ws = XLSX.utils.aoa_to_sheet(getExcelTemplateRows());
+        ws['!views'] = [{ RTL: true }];
+        ws['!cols'] = [{ wch: 45 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 16 }, { wch: 32 }, { wch: 32 }, { wch: 36 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة');
+        XLSX.writeFile(wb, 'قالب-استيراد-الأسئلة.xlsx');
+      }
+
+      function updateImportTargetLabel() {
+        const label = $('t-import-target-label');
+        if (!label) return;
+        const unitId = $('t-aq-unit-select').value;
+        const unit = state.units.find((u) => u.id === unitId);
+        if (!unit) {
+          label.textContent = '— لا توجد وحدة مختارة — اختر الوحدة من القسم (2️⃣) —';
+          return;
+        }
+        const subj = getSubjectInfo(unit.subject);
+        label.textContent = `${getStageName(unit.stage)} • ${subj.icon} ${subj.name} • الوحدة ${unit.number}: ${unit.name}`;
+      }
+
+      function getImportFormValues(prefix) {
+        if (prefix === 't') {
+          const unit = state.units.find((u) => u.id === $('t-aq-unit-select').value);
+          return unit ? { stage: unit.stage, subject: unit.subject, number: unit.number, name: unit.name, existing: unit } : null;
+        }
+        const stage = $('a-import-stage').value;
+        const subject = $('a-import-subject').value;
+        const number = Math.max(1, Number($('a-import-unit-number').value) || 1);
+        const name = $('a-import-unit-name').value.trim();
+        const existing = state.units.find((u) => u.stage === stage && u.subject === subject && u.number === number) || null;
+        return { stage, subject, number, name, existing };
+      }
+
+      function updateAdminImportTargetLabel() {
+        const label = $('a-import-target-label');
+        if (!label) return;
+        const stage = $('a-import-stage').value;
+        const subjId = $('a-import-subject').value;
+        if (!stage || !subjId) {
+          label.textContent = '— لا توجد مرحلة أو مادة — أضف المرحلة والمادة أولاً.';
+          return;
+        }
+        const vals = getImportFormValues('a');
+        const subj = getSubjectInfo(subjId);
+        const base = `${getStageName(stage)} • ${subj.icon} ${subj.name}`;
+        if (vals.existing) {
+          label.textContent = `${base} • الوحدة ${vals.existing.number} موجودة (${vals.existing.name}) وستضاف الأسئلة إليها.`;
+        } else {
+          label.textContent = `${base} • الوحدة ${vals.number} غير موجودة وستُنشأ باسم: ${vals.name || '— اكتب اسم الوحدة —'}`;
+        }
+      }
+
+      function syncAdminImportUnitDefaults(resetFields) {
+        if (resetFields) {
+          const stage = $('a-import-stage').value;
+          const subjId = $('a-import-subject').value;
+          let maxNum = 0;
+          state.units.forEach((u) => {
+            if (u.stage === stage && u.subject === subjId && u.number > maxNum) maxNum = u.number;
+          });
+          $('a-import-unit-number').value = maxNum + 1;
+          $('a-import-unit-name').value = '';
+          $('a-import-unit-name').placeholder = maxNum > 0
+            ? `مثال: الوحدة التالية بعد الوحدة ${maxNum}`
+            : 'مثال: النهايات والاستمرار';
+        }
+        updateAdminImportTargetLabel();
+      }
+
+      function syncAdminImportSubjects(resetDefaults = false) {
+        const stage = $('a-import-stage').value;
+        const select = $('a-import-subject');
+        const prev = select.value;
+        const subjects = getSortedSubjects().filter((s) => stage === 'all' || !s.stages || s.stages.includes(stage));
+        select.innerHTML = '';
+        if (subjects.length === 0) {
+          select.innerHTML = '<option value="">لا توجد مواد لهذه المرحلة</option>';
+        } else {
+          subjects.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.icon} ${s.name}`;
+            select.appendChild(opt);
+          });
+          if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
+        }
+        if (resetDefaults) syncAdminImportUnitDefaults(true);
+        else updateAdminImportTargetLabel();
+      }
+
+      function renderImportResult(info, prefix = 't') {
+        const box = $(`${prefix}-import-result`);
+        if (!box) return;
+        if (info.type === 'error') {
+          box.innerHTML = `<div style="background:var(--danger-bg); color:var(--danger-text); border:1px solid var(--danger-border); border-radius:var(--radius-md); padding:10px 14px; font-weight:600;">❌ ${escapeHTML(info.message)}</div>`;
+          return;
+        }
+        const errList = (info.errors || []).slice(0, 12).map((e) => `<li>${escapeHTML(e)}</li>`).join('');
+        const more = (info.errors || []).length > 12 ? `<li>و${info.errors.length - 12} خطأ آخر...</li>` : '';
+        const isEmpty = !info.added;
+        const boxStyle = isEmpty
+          ? 'background:var(--danger-bg); color:var(--danger-text); border:1px solid var(--danger-border);'
+          : 'background:var(--success-bg); color:var(--success-text); border:1px solid var(--success-border);';
+        const headText = isEmpty
+          ? `⚠️ لم يُستورد أي سؤال${info.skipped ? ` • تم تخطي ${info.skipped} سؤال مكرر` : ''}${info.errorCount ? ` • ${info.errorCount} صف فيه خطأ` : ''}`
+          : `✅ تم استيراد ${info.added} سؤال إلى "${escapeHTML(info.unitName)}"${info.skipped ? ` • تم تخطي ${info.skipped} سؤال مكرر` : ''}${info.errorCount ? ` • ${info.errorCount} صف لم يُستورد` : ''}`;
+        box.innerHTML = `
+          <div style="${boxStyle} border-radius:var(--radius-md); padding:10px 14px; font-weight:700;">
+            ${headText}
+          </div>
+          ${errList ? `<ul style="margin:8px 0 0; padding-inline-start:20px; color:var(--danger-text); font-size:0.86rem; line-height:1.9;">${errList}${more}</ul>` : ''}
+        `;
+      }
+
+      async function importQuestionsFromExcelFile(file, prefix = 't') {
+        const vals = getImportFormValues(prefix);
+        if (!vals) throw new Error('اختر المرحلة والمادة والوحدة الهدف من القسم (2️⃣) أولاً.');
+        if (!vals.stage || !vals.subject) throw new Error('اختر المرحلة والمادة أولاً.');
+        if (!vals.existing && !vals.name) {
+          throw new Error(`الوحدة رقم ${vals.number} غير موجودة. اكتب اسم الوحدة لإنشائها مع الأسئلة.`);
+        }
+
+        const fileName = String(file.name || '').toLowerCase();
+        const isCsv = fileName.endsWith('.csv') || file.type === 'text/csv';
+        let rows;
+
+        try {
+          if (isCsv && typeof window.XLSX === 'undefined') {
+            rows = parseCsvText(await file.text());
+          } else {
+            await loadSheetJS();
+            const XLSX = window.XLSX;
+            const buffer = await file.arrayBuffer();
+            const wb = XLSX.read(buffer, { type: 'array' });
+            if (!wb.SheetNames || wb.SheetNames.length === 0) throw new Error('الملف لا يحتوي على أي ورقة عمل.');
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+          }
+        } catch (err) {
+          throw new Error(err && err.message ? err.message : 'تعذر قراءة الملف. تأكد أنه ملف Excel صحيح.');
+        }
+
+        if (!Array.isArray(rows) || rows.length < 2) throw new Error('الملف فارغ أو لا يحتوي على أسئلة.');
+
+        let headerRowIdx = -1;
+        let colMap = null;
+        for (let i = 0; i < Math.min(rows.length, 10); i++) {
+          const candidate = {};
+          (rows[i] || []).forEach((cell, c) => {
+            const field = EXCEL_HEADER_LOOKUP[normalizeExcelText(cell)];
+            if (field && candidate[field] === undefined) candidate[field] = c;
+          });
+          if (candidate.question !== undefined && candidate.opt0 !== undefined && candidate.opt1 !== undefined && candidate.opt2 !== undefined && candidate.opt3 !== undefined && candidate.correct !== undefined) {
+            headerRowIdx = i;
+            colMap = candidate;
+            break;
+          }
+        }
+        if (headerRowIdx === -1) {
+          throw new Error('لم أجد صف العناوين. يجب أن يحتوي الملف على الأعمدة: السؤال، الخيار أ، الخيار ب، الخيار ج، الخيار د، الإجابة الصحيحة.');
+        }
+
+        const skipDuplicates = $(`${prefix}-import-skip-duplicates`).checked;
+        const existingUnit = vals.existing;
+        const existingInUnit = existingUnit ? state.questions.filter((q) => q.unitId === existingUnit.id) : [];
+        let nextOrder = existingInUnit.reduce((max, q) => Math.max(max, Number(q.order) || 0), 0);
+        const seenQuestions = new Set(existingInUnit.map((q) => normalizeExcelText(stripHtmlTags(q.question))));
+
+        const pending = [];
+        const errors = [];
+        let skipped = 0;
+
+        const cellText = (row, col) => (col === undefined ? '' : String(row[col] ?? '').trim());
+
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          if (row.every((c) => String(c ?? '').trim() === '')) continue;
+          const excelRowNo = r + 1;
+
+          const question = cellText(row, colMap.question);
+          const options = [cellText(row, colMap.opt0), cellText(row, colMap.opt1), cellText(row, colMap.opt2), cellText(row, colMap.opt3)];
+          const correctRaw = cellText(row, colMap.correct);
+
+          if (!question) { errors.push(`الصف ${excelRowNo}: نص السؤال فارغ.`); continue; }
+          if (options.some((o) => !o)) { errors.push(`الصف ${excelRowNo}: يجب تعبئة الخيارات الأربعة (أ، ب، ج، د).`); continue; }
+
+          const correctIndex = parseExcelCorrectIndex(correctRaw, options);
+          if (correctIndex < 0) { errors.push(`الصف ${excelRowNo}: الإجابة الصحيحة غير مفهومة ("${correctRaw}"). اكتب أ أو ب أو ج أو د.`); continue; }
+
+          const qKey = normalizeExcelText(stripHtmlTags(question));
+          if (skipDuplicates && seenQuestions.has(qKey)) { skipped++; continue; }
+
+          const correctLetter = LETTERS[correctIndex] || 'أ';
+          const correctMessage = cellText(row, colMap.correctMsg) || 'أحسنت! إجابة صحيحة.';
+          const wrongMessage = cellText(row, colMap.wrongMsg) || `إجابة غير صحيحة. الإجابة الصحيحة هي: (${correctLetter}) ${options[correctIndex]}`;
+          const customExplanation = cellText(row, colMap.explanation);
+
+          pending.push({
+            question,
+            options,
+            correctIndex,
+            correctMessage,
+            wrongMessage,
+            explanation: customExplanation || wrongMessage || correctMessage
+          });
+          seenQuestions.add(qKey);
+        }
+
+        let targetUnit = existingUnit;
+        const added = pending.length;
+        let createdUnit = false;
+
+        if (added > 0) {
+          if (!targetUnit) {
+            targetUnit = { id: `unit_${Date.now()}`, stage: vals.stage, subject: vals.subject, number: vals.number, name: vals.name };
+            state.units.push(targetUnit);
+            await FirebaseDB.saveUnits(state.units);
+            createdUnit = true;
+          }
+
+          const stamp = Date.now();
+          const newQuestions = pending.map((p, i) => ({
+            id: `custom_${stamp}_${i}`,
+            stage: targetUnit.stage,
+            subject: targetUnit.subject,
+            unitId: targetUnit.id,
+            unit: targetUnit.number,
+            unitName: targetUnit.name,
+            order: nextOrder + i + 1,
+            question: p.question,
+            options: p.options,
+            correctIndex: p.correctIndex,
+            correctMessage: p.correctMessage,
+            wrongMessage: p.wrongMessage,
+            explanation: p.explanation
+          }));
+
+          state.questions.push(...newQuestions);
+          await FirebaseDB.saveQuestions(state.questions);
+
+          if (prefix === 't') {
+            updateTeacherCounters();
+            renderTeacherUnitExistingPreview();
+            renderTeacherQuestionsList();
+            syncTeacherFilterUnitsDropdown();
+          } else {
+            updateAdminCounters();
+            renderUnitExistingPreview();
+            syncFilterUnitsDropdown();
+            renderAdminQuestionsList();
+            $('aq-stage').value = targetUnit.stage;
+            syncAqSubjectsByStage(targetUnit.subject, targetUnit.id);
+            syncAdminImportUnitDefaults(false);
+          }
+        }
+
+        const resultUnitName = targetUnit
+          ? `الوحدة ${targetUnit.number}: ${targetUnit.name}${createdUnit ? ' (وحدة جديدة)' : ''}`
+          : `الوحدة ${vals.number}${vals.name ? ': ' + vals.name : ''}`;
+        renderImportResult({
+          type: 'done',
+          added,
+          skipped,
+          errorCount: errors.length,
+          errors,
+          unitName: resultUnitName
+        }, prefix);
+        showToast(added > 0 ? `تم استيراد ${added} سؤال بنجاح.` : 'لم تتم إضافة أي سؤال.');
       }
 
       /* ---- قسم عرض الطلاب المشتركين في لوحة المعلم ---- */
@@ -5550,6 +6198,7 @@
         if (!$('unit-edit-id').value) {
           $('unit-number').value = maxNum + 1;
         }
+        updateAdminImportTargetLabel();
       }
 
       function resetUnitForm() {
@@ -5864,6 +6513,9 @@
         renderAdminStagesList();
         syncUnitSubjectsByStage();
         syncAqSubjectsByStage();
+        populateSelectWithStages($('a-import-stage'), { preferredValue: $('a-import-stage').value || null });
+        syncAdminImportSubjects(false);
+        if (!$('a-import-unit-number').value) syncAdminImportUnitDefaults(true);
         syncFilterSubjectsDropdown();
         renderGeneratedCodes();
         renderAdminSubjectsList();
@@ -6131,6 +6783,10 @@
             </div>
             <div class="admin-item-actions">
               <button type="button" class="btn btn-xs btn-accent add-q-to-unit-btn">➕ إضافة سؤال لهذه الوحدة</button>
+              ${unit.lessonPdfBase64
+                ? `<button type="button" class="btn btn-xs btn-outline lesson-pdf-btn">📄 استبدال ورقة الدرس PDF</button>
+                   <button type="button" class="btn btn-xs btn-danger-outline del-lesson-btn">🗑️ حذف ورقة الدرس</button>`
+                : `<button type="button" class="btn btn-xs btn-outline lesson-pdf-btn">📄 رفع ورقة الدرس PDF</button>`}
               <button type="button" class="btn btn-xs btn-outline edit-unit-btn">✏️ تعديل الوحدة</button>
               <button type="button" class="btn btn-xs btn-danger-outline del-unit-btn">🗑️ حذف الوحدة</button>
             </div>
@@ -6147,6 +6803,10 @@
             $('question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
             setTimeout(() => $('aq-question').focus(), 250);
           });
+
+          header.querySelector('.lesson-pdf-btn').addEventListener('click', () => attachLessonPdfToUnit(unit.id, 'a'));
+          const delLessonBtn = header.querySelector('.del-lesson-btn');
+          if (delLessonBtn) delLessonBtn.addEventListener('click', () => removeUnitLessonPdf(unit.id, 'a'));
 
           header.querySelector('.edit-unit-btn').addEventListener('click', () => {
             $('unit-edit-id').value = unit.id;
@@ -6389,6 +7049,16 @@
           const cur = document.documentElement.getAttribute('data-theme');
           applyTheme(cur === 'dark' ? 'light' : 'dark');
         });
+
+        // رفع ورقة الدرس PDF
+        const lessonPdfInput = $('unit-lesson-pdf-input');
+        if (lessonPdfInput) {
+          lessonPdfInput.addEventListener('change', async () => {
+            const file = lessonPdfInput.files && lessonPdfInput.files[0];
+            lessonPdfInput.value = '';
+            if (file) await handleUnitLessonFileChosen(file);
+          });
+        }
 
         // نافذة التأكيد
         $('confirm-ok-btn').addEventListener('click', async () => {
@@ -6816,6 +7486,37 @@
           }
         });
         $('t-aq-cancel-edit-btn').addEventListener('click', resetTeacherQuestionForm);
+
+        // أحداث استيراد الأسئلة من Excel
+        $('t-aq-unit-select').addEventListener('change', updateImportTargetLabel);
+        $('t-import-template-btn').addEventListener('click', async () => {
+          const btn = $('t-import-template-btn');
+          btn.disabled = true;
+          try {
+            await downloadQuestionsTemplate();
+          } catch (err) {
+            showToast(err.message || 'تعذر تنزيل القالب.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        $('t-import-start-btn').addEventListener('click', async () => {
+          const fileInput = $('t-import-file');
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return showToast('اختر ملف Excel أولاً.');
+          const btn = $('t-import-start-btn');
+          btn.disabled = true;
+          btn.textContent = '⏳ جاري الاستيراد...';
+          try {
+            await importQuestionsFromExcelFile(file);
+            fileInput.value = '';
+          } catch (err) {
+            renderImportResult({ type: 'error', message: err.message || 'تعذر قراءة الملف.' });
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '📤 استيراد الأسئلة';
+          }
+        });
 
         // فلاتر الأسئلة في لوحة المعلم
         $('t-q-filter-search').addEventListener('input', renderTeacherQuestionsList);
@@ -7256,6 +7957,40 @@
         });
         $('aq-cancel-edit-btn').addEventListener('click', resetQuestionForm);
 
+        // أحداث استيراد الوحدة والأسئلة من Excel في لوحة الإدارة
+        $('a-import-stage').addEventListener('change', () => syncAdminImportSubjects(true));
+        $('a-import-subject').addEventListener('change', () => syncAdminImportUnitDefaults(true));
+        $('a-import-unit-number').addEventListener('input', updateAdminImportTargetLabel);
+        $('a-import-unit-name').addEventListener('input', updateAdminImportTargetLabel);
+        $('a-import-template-btn').addEventListener('click', async () => {
+          const btn = $('a-import-template-btn');
+          btn.disabled = true;
+          try {
+            await downloadQuestionsTemplate();
+          } catch (err) {
+            showToast(err.message || 'تعذر تنزيل القالب.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        $('a-import-start-btn').addEventListener('click', async () => {
+          const fileInput = $('a-import-file');
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return showToast('اختر ملف Excel أولاً.');
+          const btn = $('a-import-start-btn');
+          btn.disabled = true;
+          btn.textContent = '⏳ جاري الاستيراد...';
+          try {
+            await importQuestionsFromExcelFile(file, 'a');
+            fileInput.value = '';
+          } catch (err) {
+            renderImportResult({ type: 'error', message: err.message || 'تعذر قراءة الملف.' }, 'a');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '📤 استيراد الوحدة والأسئلة';
+          }
+        });
+
         // فلاتر القائمة السفلية المرتبة في الإدارة
         $('q-filter-search').addEventListener('input', renderAdminQuestionsList);
         $('q-filter-stage').addEventListener('change', () => {
@@ -7497,6 +8232,13 @@
         document.addEventListener('DOMContentLoaded', init);
       } else {
         init();
+      }
+
+      // PWA: تسجيل عامل الخدمة حتى يعمل التطبيق كتطبيق مثبت ويفتح دون إنترنت.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
       }
     })();
   </script>
