@@ -1336,6 +1336,9 @@
     .unit-count { font-size: 0.8rem; color: var(--text-muted); }
     .unit-row-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; flex-shrink: 0; }
     .unit-row-actions .btn { white-space: nowrap; }
+    .unit-block { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed rgba(125,125,125,.25); }
+    .unit-block:last-child { border-bottom: 0; }
+    .lesson-row { background: rgba(37, 99, 235, 0.05); }
 
     /* ================= التذييل والإشعارات ================= */
     .app-footer {
@@ -1715,7 +1718,7 @@
                   <input type="number" id="t-unit-number" min="1" max="50" value="1" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                  <label for="t-unit-name">اسم الوحدة / الدرس</label>
+                  <label for="t-unit-name">اسم الوحدة</label>
                   <input type="text" id="t-unit-name" placeholder="مثال: النهايات والاستمرار" required />
                 </div>
               </div>
@@ -1770,6 +1773,14 @@
                   <div class="form-group" style="margin-bottom:0;">
                     <label for="t-aq-unit-select">الوحدة المراد إضافة السؤال إليها</label>
                     <select id="t-aq-unit-select" required></select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2 mt-12">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="t-aq-lesson-select">الدرس داخل الوحدة (لاختبار الدرس)</label>
+                    <select id="t-aq-lesson-select"></select>
+                    <small class="hint-text">اختر الدرس ليظهر السؤال في اختبار الدرس، أو اتركه «بدون درس» ليكون ضمن اختبار الوحدة فقط.</small>
                   </div>
                 </div>
 
@@ -2234,7 +2245,7 @@
                   <input type="number" id="unit-number" min="1" max="50" value="1" required />
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
-                  <label for="unit-name">اسم الوحدة / الدرس</label>
+                  <label for="unit-name">اسم الوحدة</label>
                   <input type="text" id="unit-name" placeholder="مثال: النهايات والاستمرار" required />
                 </div>
               </div>
@@ -2289,6 +2300,14 @@
                   <div class="form-group" style="margin-bottom:0;">
                     <label for="aq-unit-select">الوحدة المراد إضافة السؤال إليها</label>
                     <select id="aq-unit-select" required></select>
+                  </div>
+                </div>
+
+                <div class="form-grid-2 mt-12">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="aq-lesson-select">الدرس داخل الوحدة (لاختبار الدرس)</label>
+                    <select id="aq-lesson-select"></select>
+                    <small class="hint-text">اختر الدرس ليظهر السؤال في اختبار الدرس، أو اتركه «بدون درس» ليكون ضمن اختبار الوحدة فقط.</small>
                   </div>
                 </div>
 
@@ -2428,10 +2447,22 @@
                 <input type="number" id="a-import-unit-number" min="1" max="50" value="" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label for="a-import-unit-name">اسم الوحدة / الدرس</label>
+                <label for="a-import-unit-name">اسم الوحدة</label>
                 <input type="text" id="a-import-unit-name" placeholder="مثال: النهايات والاستمرار" />
               </div>
             </div>
+
+            <div class="form-grid-4 mt-12">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-lesson-number">رقم الدرس داخل الوحدة <span class="optional-tag">(اختياري)</span></label>
+                <input type="number" id="a-import-lesson-number" min="1" max="50" placeholder="اتركه فارغاً للتلقائي" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="a-import-lesson-name">اسم الدرس <span class="optional-tag">(اختياري)</span></label>
+                <input type="text" id="a-import-lesson-name" placeholder="مثال: الدرس الأول - قوانين الفكر" />
+              </div>
+            </div>
+            <small class="hint-text">إن كتبت اسم الدرس ستُضاف الأسئلة المستوردة إلى ذلك الدرس (ويُنشأ الدرس إن لم يكن موجوداً). وإن تركته فارغاً ستُضاف الأسئلة إلى الوحدة بدون درس.</small>
 
             <div class="alert-warn mt-12" id="a-import-target-alert">
               <span>🎯 الهدف: <strong id="a-import-target-label">— اختر المرحلة والمادة أولاً —</strong></span>
@@ -3210,6 +3241,14 @@
           await this.syncCollection('questions', list);
         },
 
+        async getLessons() {
+          return await this.fetchCollection('lessons');
+        },
+
+        async saveLessons(list) {
+          await this.syncCollection('lessons', list);
+        },
+
         async getGeneratedCodes() {
           const snap = await getDoc(doc(db, 'app_data', 'generated_codes'));
           if (snap.exists() && Array.isArray(snap.data().items)) {
@@ -3273,6 +3312,7 @@
       const KEYS = {
         STUDENT_ID: 'rafiq_fb_student_id_v1',
         USER_CACHE: 'rafiq_fb_user_cache_v1',
+        OFFLINE_DATA: 'rafiq_offline_content_v1',
         THEME: 'rafiq_theme_v1',
         AI_CONFIG: 'rafiq_ai_config_v1',
         TEACHER_NAME: 'rafiq_teacher_name_v1'
@@ -3287,6 +3327,7 @@
         stages: [],
         subjects: [],
         units: [],
+        lessons: [],
         questions: [],
         studentsList: [],
         selectedStudentForAnswers: null,
@@ -3677,6 +3718,98 @@
         });
       }
 
+      /* ================= 6.1 الدروس داخل الوحدات ================= */
+      function getUnitLessons(unitId) {
+        return (state.lessons || [])
+          .filter((l) => l.unitId === unitId)
+          .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+      }
+
+      function getUnitNextLessonNumber(unitId) {
+        return getUnitLessons(unitId).reduce((m, l) => Math.max(m, Number(l.number) || 0), 0) + 1;
+      }
+
+      // تنظيم الدروس: نقل ملفات PDF القديمة (التي كانت على الوحدة) إلى درس أول داخل الوحدة،
+      // وربط أسئلة تلك الوحدة بالدرس. كما يُراجع روابط الأسئلة بالدروس في كل مرة.
+      async function migrateUnitLessons() {
+        if (!Array.isArray(state.lessons)) state.lessons = [];
+        let unitsChanged = false;
+        let lessonsChanged = false;
+        let questionsChanged = false;
+
+        const beforeCount = state.lessons.length;
+        state.lessons = state.lessons.filter((l) => state.units.some((u) => u.id === l.unitId));
+        if (state.lessons.length !== beforeCount) lessonsChanged = true;
+
+        state.lessons.forEach((l) => {
+          const u = state.units.find((x) => x.id === l.unitId);
+          if (!u) return;
+          if (l.stage !== u.stage || l.subject !== u.subject || l.unit !== u.number || l.unitName !== u.name) {
+            l.stage = u.stage;
+            l.subject = u.subject;
+            l.unit = u.number;
+            l.unitName = u.name;
+            lessonsChanged = true;
+          }
+        });
+
+        for (const u of state.units) {
+          if (u.lessonPdfBase64 && u.lessonPdfBase64.length > 50 && !state.lessons.some((l) => l.unitId === u.id)) {
+            const num = getUnitNextLessonNumber(u.id);
+            const lesson = {
+              id: `lesson_${u.id}_${num}_${Date.now()}`,
+              unitId: u.id,
+              stage: u.stage,
+              subject: u.subject,
+              unit: u.number,
+              unitName: u.name,
+              number: num,
+              name: `الدرس ${num}`,
+              pdfBase64: u.lessonPdfBase64,
+              pdfName: u.lessonPdfName || '',
+              pdfSize: u.lessonPdfSize || 0,
+              pdfUploadedAt: u.lessonPdfUploadedAt || ''
+            };
+            state.lessons.push(lesson);
+            state.questions.forEach((q) => {
+              if (q.unitId === u.id && !q.lessonId) {
+                q.lessonId = lesson.id;
+                q.lesson = lesson.number;
+                q.lessonName = lesson.name;
+                questionsChanged = true;
+              }
+            });
+            lessonsChanged = true;
+          }
+          if (u.lessonPdfBase64 || u.lessonPdfName || u.lessonPdfSize || u.lessonPdfUploadedAt) {
+            delete u.lessonPdfBase64;
+            delete u.lessonPdfName;
+            delete u.lessonPdfSize;
+            delete u.lessonPdfUploadedAt;
+            unitsChanged = true;
+          }
+        }
+
+        state.questions.forEach((q) => {
+          if (!q.lessonId) return;
+          const l = state.lessons.find((x) => x.id === q.lessonId);
+          if (!l || l.unitId !== q.unitId) {
+            delete q.lessonId;
+            delete q.lesson;
+            delete q.lessonName;
+            questionsChanged = true;
+          } else if (q.lesson !== l.number || q.lessonName !== l.name) {
+            q.lesson = l.number;
+            q.lessonName = l.name;
+            questionsChanged = true;
+          }
+        });
+
+        if (unitsChanged) await FirebaseDB.saveUnits(state.units);
+        if (lessonsChanged) await FirebaseDB.saveLessons(state.lessons);
+        if (questionsChanged) await FirebaseDB.saveQuestions(state.questions);
+      }
+
       /* ================= 7. التحقق وتوليد الأكواد ================= */
       function encodeSubjectKey(subjectId) {
         const idStr = String(subjectId || '');
@@ -4033,38 +4166,37 @@
         const stageQs = getStageQuestions().filter((q) => q.subject === subject.id);
         const unitsMap = new Map();
 
+        const ensureUnitEntry = (num, name) => {
+          if (!unitsMap.has(num)) {
+            unitsMap.set(num, { unit: num, name: name || `الوحدة ${num}`, questions: [], lessons: [] });
+          }
+          return unitsMap.get(num);
+        };
+        const addLessonsToEntry = (entry, unitId) => {
+          if (!unitId) return;
+          getUnitLessons(unitId).forEach((l) => {
+            if (!entry.lessons.some((x) => x.id === l.id)) entry.lessons.push(l);
+          });
+        };
+
         state.units
           .filter((u) => u.subject === subject.id && (u.stage === 'all' || u.stage === state.user.stage))
           .forEach((u) => {
-            if (!unitsMap.has(u.number)) {
-              unitsMap.set(u.number, {
-                unit: u.number,
-                name: u.name,
-                questions: [],
-                lessonPdfBase64: u.lessonPdfBase64 || '',
-                lessonPdfName: u.lessonPdfName || '',
-                lessonPdfSize: u.lessonPdfSize || 0
-              });
-            } else if (!unitsMap.get(u.number).lessonPdfBase64 && u.lessonPdfBase64) {
-              const ex = unitsMap.get(u.number);
-              ex.lessonPdfBase64 = u.lessonPdfBase64;
-              ex.lessonPdfName = u.lessonPdfName || '';
-              ex.lessonPdfSize = u.lessonPdfSize || 0;
-            }
+            const entry = ensureUnitEntry(u.number, u.name);
+            addLessonsToEntry(entry, u.id);
           });
 
         stageQs.forEach((q) => {
-          if (!unitsMap.has(q.unit)) {
-            unitsMap.set(q.unit, { unit: q.unit, name: q.unitName || `الوحدة ${q.unit}`, questions: [] });
-          }
-          unitsMap.get(q.unit).questions.push(q);
+          const entry = ensureUnitEntry(q.unit, q.unitName);
+          entry.questions.push(q);
+          addLessonsToEntry(entry, q.unitId);
         });
 
         const unitsList = $('modal-units-list');
         unitsList.innerHTML = '';
 
         const nonEmptyUnits = Array.from(unitsMap.values())
-          .filter((u) => u.questions.length > 0 || u.lessonPdfBase64)
+          .filter((u) => u.questions.length > 0 || u.lessons.some((l) => l.pdfBase64 && l.pdfBase64.length > 50))
           .sort((a, b) => a.unit - b.unit);
 
         if (nonEmptyUnits.length === 0) {
@@ -4073,27 +4205,24 @@
           nonEmptyUnits.forEach((u) => {
             const isLocked = !unlocked && u.unit > freeN;
             const orderedQs = sortQuestionsInsideUnit(u.questions);
-            const hasLesson = !!(u.lessonPdfBase64 && u.lessonPdfBase64.length > 50);
+            const lessonsSorted = [...u.lessons].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+
+            const unitWrap = document.createElement('div');
+            unitWrap.className = 'unit-block';
+
             const row = document.createElement('div');
             row.className = `unit-row ${isLocked ? 'locked' : ''}`;
             row.innerHTML = `
               <div>
                 <div class="unit-title">${isLocked ? '🔒 ' : ''}الوحدة ${u.unit}: ${escapeHTML(u.name)}</div>
-                <div class="unit-count">${orderedQs.length} أسئلة مؤتمتة${hasLesson ? ' • ورقة الدرس متاحة 📄' : ''}</div>
+                <div class="unit-count">${orderedQs.length} سؤال${lessonsSorted.length ? ` • ${lessonsSorted.length} ${lessonsSorted.length === 1 ? 'درس' : 'دروس'}` : ''}</div>
               </div>
               <div class="unit-row-actions">
-                ${hasLesson ? `<button type="button" class="btn btn-sm btn-outline unit-lesson-pdf-btn">📄 تحميل الدرس PDF</button>` : ''}
                 <button type="button" class="btn btn-sm unit-quiz-btn ${isLocked ? 'btn-outline' : 'btn-primary'}" ${orderedQs.length === 0 ? 'disabled' : ''}>
-                  ${isLocked ? 'مقفلة (فعّل الكود)' : (orderedQs.length === 0 ? 'لا توجد أسئلة بعد' : 'بدء الاختبار')}
+                  ${isLocked ? 'مقفلة (فعّل الكود)' : (orderedQs.length === 0 ? 'لا توجد أسئلة بعد' : '📝 اختبار الوحدة كاملاً')}
                 </button>
               </div>
             `;
-            const lessonBtn = row.querySelector('.unit-lesson-pdf-btn');
-            if (lessonBtn) {
-              lessonBtn.addEventListener('click', () => {
-                downloadUnitLessonPdf(u.lessonPdfBase64, u.lessonPdfName || `الوحدة-${u.unit}-الدرس.pdf`);
-              });
-            }
             row.querySelector('.unit-quiz-btn').addEventListener('click', () => {
               if (isLocked) {
                 closeSubjectModal();
@@ -4107,12 +4236,70 @@
               closeSubjectModal();
               startQuiz({
                 mode: 'unit',
-                title: `${subject.name} - الوحدة ${u.unit}`,
+                title: `${subject.name} - الوحدة ${u.unit} (اختبار شامل للوحدة)`,
                 items: orderedQs,
                 useTimer: $('exam-timer-toggle').checked
               });
             });
-            unitsList.appendChild(row);
+            unitWrap.appendChild(row);
+
+            lessonsSorted.forEach((l) => {
+              const lQs = orderedQs.filter((q) => q.lessonId === l.id);
+              const hasPdf = !!(l.pdfBase64 && l.pdfBase64.length > 50);
+              const lrow = document.createElement('div');
+              lrow.className = `unit-row lesson-row ${isLocked ? 'locked' : ''}`;
+              lrow.style.cssText = 'margin-inline-start:16px;';
+              lrow.innerHTML = `
+                <div>
+                  <div class="unit-title">${isLocked ? '🔒 ' : '📘 '}الدرس ${l.number}: ${escapeHTML(l.name)}</div>
+                  <div class="unit-count">${lQs.length} سؤال${hasPdf ? ' • ورقة الدرس متاحة 📄' : ''}</div>
+                </div>
+                <div class="unit-row-actions">
+                  ${hasPdf ? `<button type="button" class="btn btn-sm btn-outline lesson-pdf-dl-btn">📄 تحميل الدرس PDF</button>` : ''}
+                  <button type="button" class="btn btn-sm lesson-quiz-btn ${isLocked ? 'btn-outline' : 'btn-primary'}" ${lQs.length === 0 ? 'disabled' : ''}>
+                    ${isLocked ? 'مقفلة' : (lQs.length === 0 ? 'لا توجد أسئلة' : '✏️ اختبار الدرس')}
+                  </button>
+                </div>
+              `;
+              const pdfBtn = lrow.querySelector('.lesson-pdf-dl-btn');
+              if (pdfBtn) {
+                pdfBtn.addEventListener('click', () => {
+                  downloadUnitLessonPdf(l.pdfBase64, l.pdfName || `الوحدة-${u.unit}-الدرس-${l.number}.pdf`);
+                });
+              }
+              lrow.querySelector('.lesson-quiz-btn').addEventListener('click', () => {
+                if (isLocked) {
+                  closeSubjectModal();
+                  openUpgradeModal();
+                  return;
+                }
+                if (lQs.length === 0) {
+                  showToast('لا توجد أسئلة في هذا الدرس بعد.');
+                  return;
+                }
+                closeSubjectModal();
+                startQuiz({
+                  mode: 'lesson',
+                  title: `${subject.name} - الوحدة ${u.unit} - الدرس ${l.number}: ${l.name}`,
+                  items: lQs,
+                  useTimer: $('exam-timer-toggle').checked
+                });
+              });
+              unitWrap.appendChild(lrow);
+            });
+
+            if (lessonsSorted.length > 0) {
+              const generalCount = orderedQs.filter((q) => !q.lessonId || !lessonsSorted.some((l) => l.id === q.lessonId)).length;
+              if (generalCount > 0) {
+                const note = document.createElement('div');
+                note.className = 'hint-text';
+                note.style.cssText = 'padding:4px 6px 8px; margin:0;';
+                note.textContent = `ℹ️ يوجد ${generalCount} سؤال عام في هذه الوحدة، تظهر في اختبار الوحدة الكامل.`;
+                unitWrap.appendChild(note);
+              }
+            }
+
+            unitsList.appendChild(unitWrap);
           });
         }
 
@@ -4266,6 +4453,8 @@
           subject: q.subject,
           unit: Number(q.unit) || 1,
           unitName: q.unitName || `الوحدة ${q.unit || 1}`,
+          lesson: Number(q.lesson) || 0,
+          lessonName: q.lessonName || '',
           selectedIndex: selectedIdx,
           correctIndex: q.correctIndex,
           isCorrect,
@@ -4801,6 +4990,23 @@
         }
 
         updateImportTargetLabel();
+        syncTeacherAqLessonSelect();
+      }
+
+      function syncTeacherAqLessonSelect(preferredLessonId = null) {
+        const sel = $('t-aq-lesson-select');
+        if (!sel) return;
+        const unitId = $('t-aq-unit-select').value;
+        const prev = preferredLessonId || sel.value;
+        sel.innerHTML = '<option value="">— بدون درس (للاختبار الشامل للوحدة فقط) —</option>';
+        getUnitLessons(unitId).forEach((l) => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = `الدرس ${l.number}: ${l.name}`;
+          sel.appendChild(opt);
+        });
+        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+        else if (preferredLessonId === null && prev) sel.value = '';
       }
 
       function syncTeacherFilterSubjectsDropdown() {
@@ -4881,6 +5087,7 @@
 
         $('t-aq-stage').value = currentStage;
         syncTeacherAqSubjectsByStage(currentSubj, currentUnit);
+        $('t-aq-lesson-select').value = '';
         updateTeacherOptionCardHighlights();
       }
 
@@ -4956,12 +5163,8 @@
             </div>
             <div class="admin-item-actions">
               <button type="button" class="btn btn-xs btn-accent t-add-q-to-unit-btn">➕ إضافة سؤال لهذه الوحدة</button>
-              ${unit.lessonPdfBase64
-                ? `<button type="button" class="btn btn-xs btn-outline t-lesson-pdf-btn">📄 استبدال ورقة الدرس PDF</button>
-                   <button type="button" class="btn btn-xs btn-danger-outline t-del-lesson-btn">🗑️ حذف ورقة الدرس</button>`
-                : `<button type="button" class="btn btn-xs btn-outline t-lesson-pdf-btn">📄 رفع ورقة الدرس PDF</button>`}
               <button type="button" class="btn btn-xs btn-outline t-edit-unit-btn">✏️ تعديل الوحدة</button>
-              <button type="button" class="btn btn-xs btn-danger-outline t-del-unit-btn">🗑️ حذف الوحدة</button>
+              <button type="button" class="btn btn-xs btn-danger-outline t-del-unit-btn">💚 حذف الوحدة</button>
             </div>
           `;
 
@@ -4973,13 +5176,10 @@
 
             $('t-aq-stage').value = unit.stage;
             syncTeacherAqSubjectsByStage(unit.subject, unit.id);
+            $('t-aq-lesson-select').value = '';
             $('t-question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
             setTimeout(() => $('t-aq-question').focus(), 250);
           });
-
-          header.querySelector('.t-lesson-pdf-btn').addEventListener('click', () => attachLessonPdfToUnit(unit.id, 't'));
-          const tDelLessonBtn = header.querySelector('.t-del-lesson-btn');
-          if (tDelLessonBtn) tDelLessonBtn.addEventListener('click', () => removeUnitLessonPdf(unit.id, 't'));
 
           header.querySelector('.t-edit-unit-btn').addEventListener('click', () => {
             $('t-unit-edit-id').value = unit.id;
@@ -5007,6 +5207,7 @@
 
               await FirebaseDB.saveUnits(state.units);
               await FirebaseDB.saveQuestions(state.questions);
+              await deleteLessonsOfUnit(unit.id);
               await FirebaseDB.saveCurrentStudentSession();
 
               if ($('t-unit-edit-id').value === unit.id) resetTeacherUnitForm();
@@ -5018,9 +5219,14 @@
 
           const body = document.createElement('div');
           body.className = 'unit-group-body';
+          body.appendChild(buildUnitLessonsBox(unit, container === $('t-questions-list') ? 't' : 'a'));
 
           if (matchingQuestions.length === 0) {
-            body.innerHTML = '<p class="hint-text" style="margin:0; text-align:center; padding:8px;">لا توجد أسئلة في هذه الوحدة حتى الآن. اضغط "➕ إضافة سؤال لهذه الوحدة" للبدء.</p>';
+            const emptyP = document.createElement('p');
+            emptyP.className = 'hint-text';
+            emptyP.style.cssText = 'margin:0; text-align:center; padding:8px;';
+            emptyP.textContent = 'لا توجد أسئلة في هذه الوحدة حتى الآن. اضغط "➕ إضافة سؤال لهذه الوحدة" للبدء.';
+            body.appendChild(emptyP);
           } else {
             matchingQuestions.forEach((q, idx) => {
               const okPreview = q.correctMessage || q.explanation || '—';
@@ -5036,6 +5242,7 @@
                     <span>${q.question}</span>
                   </div>
                   <div class="admin-item-meta">
+                    ${q.lessonId ? `<span class="tag-pill" style="margin:0;">📘 الدرس ${q.lesson}: ${escapeHTML(q.lessonName || '')}</span>` : '<span class="tag-pill" style="margin:0;">بدون درس (داخل الوحدة)</span>'}
                     <span>الإجابة الصحيحة: <strong>(${LETTERS[q.correctIndex]}) ${escapeHTML(q.options[q.correctIndex] || '')}</strong></span>
                   </div>
                   <div class="mini-feedback-preview">
@@ -5063,6 +5270,7 @@
                 $('t-aq-edit-id').value = q.id;
                 $('t-aq-stage').value = q.stage || 'all';
                 syncTeacherAqSubjectsByStage(q.subject, q.unitId);
+                $('t-aq-lesson-select').value = q.lessonId || '';
 
                 $('t-aq-question').value = q.question || '';
                 $('t-aq-opt-0').value = q.options[0] || '';
@@ -5122,9 +5330,9 @@
         }
       }
 
-      /* ---- ملف الدرس PDF لكل وحدة (رفع من الإدارة/المعلم وتحميل من الطالب) ---- */
+      /* ---- ملف الدرس PDF لكل درس داخل الوحدة (رفع من الإدارة/المعلم وتحميل من الطالب) ---- */
       const UNIT_LESSON_MAX_BYTES = 600 * 1024;
-      let pendingUnitLessonTarget = null;
+      let pendingLessonPdfTarget = null;
 
       function downloadUnitLessonPdf(base64, fileName) {
         try {
@@ -5148,8 +5356,13 @@
         }
       }
 
-      function attachLessonPdfToUnit(unitId, prefix) {
-        pendingUnitLessonTarget = { unitId, prefix: prefix || 't' };
+      function refreshUnitPanel(prefix) {
+        if (prefix === 't') renderTeacherQuestionsList();
+        else renderAdminQuestionsList();
+      }
+
+      function attachLessonPdf(lessonId, prefix) {
+        pendingLessonPdfTarget = { lessonId, prefix: prefix || 't' };
         const input = $('unit-lesson-pdf-input');
         if (!input) return;
         input.value = '';
@@ -5157,11 +5370,11 @@
       }
 
       async function handleUnitLessonFileChosen(file) {
-        const target = pendingUnitLessonTarget;
-        pendingUnitLessonTarget = null;
+        const target = pendingLessonPdfTarget;
+        pendingLessonPdfTarget = null;
         if (!target || !file) return;
-        const unit = state.units.find((u) => u.id === target.unitId);
-        if (!unit) return;
+        const lesson = (state.lessons || []).find((l) => l.id === target.lessonId);
+        if (!lesson) return;
 
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
         if (!isPdf) {
@@ -5185,33 +5398,154 @@
             reader.readAsDataURL(file);
           });
 
-          unit.lessonPdfBase64 = base64;
-          unit.lessonPdfName = file.name || `lesson-${unit.number}.pdf`;
-          unit.lessonPdfSize = file.size;
-          unit.lessonPdfUploadedAt = new Date().toISOString();
+          lesson.pdfBase64 = base64;
+          lesson.pdfName = file.name || `lesson-${lesson.number}.pdf`;
+          lesson.pdfSize = file.size;
+          lesson.pdfUploadedAt = new Date().toISOString();
 
-          await FirebaseDB.saveUnits(state.units);
-          showToast(`تم رفع ورقة الدرس للوحدة ${unit.number} إلى Firebase.`);
-          if (target.prefix === 't') renderTeacherQuestionsList();
-          else renderAdminQuestionsList();
+          await FirebaseDB.saveLessons(state.lessons);
+          showToast(`تم رفع ملف الدرس ${lesson.number}: ${lesson.name} إلى Firebase.`);
+          refreshUnitPanel(target.prefix);
+          refreshLessonSelects();
         } catch (_) {
           showToast('تعذر حفظ ملف الدرس. تحقق من الاتصال وحجم الملف.');
         }
       }
 
-      function removeUnitLessonPdf(unitId, prefix) {
+      function removeLessonPdf(lessonId, prefix) {
+        const lesson = (state.lessons || []).find((l) => l.id === lessonId);
+        if (!lesson) return;
+        openConfirmModal('حذف ملف الدرس', `هل تريد حذف ورقة الدرس «الدرس ${lesson.number}: ${lesson.name}»؟`, async () => {
+          delete lesson.pdfBase64;
+          delete lesson.pdfName;
+          delete lesson.pdfSize;
+          delete lesson.pdfUploadedAt;
+          await FirebaseDB.saveLessons(state.lessons);
+          showToast('تم حذف ورقة الدرس.');
+          refreshUnitPanel(prefix);
+          refreshLessonSelects();
+        });
+      }
+
+      function refreshLessonSelects() {
+        if ($('t-aq-lesson-select')) syncTeacherAqLessonSelect();
+        if ($('aq-lesson-select')) syncAqLessonSelect();
+      }
+
+      async function addLessonToUnit(unitId, prefix) {
         const unit = state.units.find((u) => u.id === unitId);
         if (!unit) return;
-        openConfirmModal('حذف ملف الدرس', `هل تريد حذف ورقة الدرس المرفقة بالوحدة ${unit.number}؟`, async () => {
-          delete unit.lessonPdfBase64;
-          delete unit.lessonPdfName;
-          delete unit.lessonPdfSize;
-          delete unit.lessonPdfUploadedAt;
-          await FirebaseDB.saveUnits(state.units);
-          showToast('تم حذف ورقة الدرس.');
-          if (prefix === 't') renderTeacherQuestionsList();
-          else renderAdminQuestionsList();
+        const nextNum = getUnitNextLessonNumber(unit.id);
+        const name = window.prompt(`اسم الدرس رقم ${nextNum} داخل «الوحدة ${unit.number}: ${unit.name}»:`, `الدرس ${nextNum}`);
+        if (name === null) return;
+        const clean = String(name).trim() || `الدرس ${nextNum}`;
+        const lesson = {
+          id: `lesson_${unit.id}_${nextNum}_${Date.now()}`,
+          unitId: unit.id,
+          stage: unit.stage,
+          subject: unit.subject,
+          unit: unit.number,
+          unitName: unit.name,
+          number: nextNum,
+          name: clean
+        };
+        state.lessons.push(lesson);
+        await FirebaseDB.saveLessons(state.lessons);
+        showToast(`تمت إضافة الدرس ${nextNum}: ${clean}. ارفع له ملف PDF أو أضف أسئلته.`);
+        refreshUnitPanel(prefix);
+        refreshLessonSelects();
+      }
+
+      async function renameLesson(lessonId, prefix) {
+        const lesson = (state.lessons || []).find((l) => l.id === lessonId);
+        if (!lesson) return;
+        const name = window.prompt('اسم الدرس الجديد:', lesson.name || `الدرس ${lesson.number}`);
+        if (name === null) return;
+        const clean = String(name).trim();
+        if (!clean) return showToast('اسم الدرس لا يمكن أن يكون فارغاً.');
+        lesson.name = clean;
+        state.questions.forEach((q) => { if (q.lessonId === lesson.id) q.lessonName = clean; });
+        await FirebaseDB.saveLessons(state.lessons);
+        await FirebaseDB.saveQuestions(state.questions);
+        showToast('تم تعديل اسم الدرس.');
+        refreshUnitPanel(prefix);
+        refreshLessonSelects();
+      }
+
+      function deleteLesson(lessonId, prefix) {
+        const lesson = (state.lessons || []).find((l) => l.id === lessonId);
+        if (!lesson) return;
+        const qCount = state.questions.filter((q) => q.lessonId === lesson.id).length;
+        const msg = qCount > 0
+          ? `سيتم حذف الدرس ${lesson.number}: ${lesson.name}. الأسئلة (${qCount}) ستبقى في الوحدة لكن دون درس (تظهر في اختبار الوحدة فقط).`
+          : `هل أنت متأكد من حذف الدرس ${lesson.number}: ${lesson.name}؟`;
+        openConfirmModal('حذف الدرس', msg, async () => {
+          state.lessons = state.lessons.filter((l) => l.id !== lesson.id);
+          state.questions.forEach((q) => {
+            if (q.lessonId === lesson.id) { delete q.lessonId; delete q.lesson; delete q.lessonName; }
+          });
+          await FirebaseDB.saveLessons(state.lessons);
+          await FirebaseDB.saveQuestions(state.questions);
+          showToast('تم حذف الدرس.');
+          refreshUnitPanel(prefix);
+          refreshLessonSelects();
         });
+      }
+
+      async function deleteLessonsOfUnit(unitId) {
+        const before = state.lessons.length;
+        state.lessons = state.lessons.filter((l) => l.unitId !== unitId);
+        if (state.lessons.length !== before) await FirebaseDB.saveLessons(state.lessons);
+      }
+
+      // صندوق إدارة دروس الوحدة (يظهر في بطاقة الوحدة للوحة المعلم والإدارة)
+      function buildUnitLessonsBox(unit, prefix) {
+        const lessons = getUnitLessons(unit.id);
+        const box = document.createElement('div');
+        box.className = 'unit-lessons-box';
+        box.style.cssText = 'margin:8px 0 10px; padding:8px 10px; border:1px dashed var(--border-color,#cbd5e1); border-radius:8px;';
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;';
+        head.innerHTML = `
+          <strong style="font-size:0.9rem;">📘 دروس هذه الوحدة (${lessons.length})</strong>
+          <button type="button" class="btn btn-xs btn-accent add-lesson-btn">➕ إضافة درس</button>
+        `;
+        head.querySelector('.add-lesson-btn').addEventListener('click', () => addLessonToUnit(unit.id, prefix));
+        box.appendChild(head);
+
+        if (lessons.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'hint-text';
+          p.style.margin = '4px 0 0';
+          p.textContent = 'لا توجد دروس بعد. اضغط «إضافة درس» ثم ارفع له ورقة الدرس PDF وأضف أسئلته. سيختبر الطالب كل درس وحده، ثم يختبر الوحدة كاملة. ';
+          box.appendChild(p);
+          return box;
+        }
+
+        lessons.forEach((l) => {
+          const qCount = state.questions.filter((q) => q.lessonId === l.id).length;
+          const hasPdf = !!(l.pdfBase64 && l.pdfBase64.length > 50);
+          const line = document.createElement('div');
+          line.className = 'unit-lesson-line';
+          line.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 2px; border-top:1px solid rgba(125,125,125,.2);';
+          line.innerHTML = `
+            <span style="font-size:0.9rem;">الدرس ${l.number}: <strong>${escapeHTML(l.name)}</strong> <small class="hint-text">(${qCount} سؤال${hasPdf ? ' • PDF مرفوع' : ' • لا يوجد PDF'})</small></span>
+            <span class="admin-item-actions">
+              ${hasPdf
+                ? '<button type="button" class="btn btn-xs btn-outline lp-attach-btn">📄 استبدال PDF</button><button type="button" class="btn btn-xs btn-danger-outline lp-remove-btn">🗑️ حذف PDF</button>'
+                : '<button type="button" class="btn btn-xs btn-outline lp-attach-btn">📄 رفع ورقة الدرس PDF</button>'}
+              <button type="button" class="btn btn-xs btn-outline lp-rename-btn">✏️ تعديل الاسم</button>
+              <button type="button" class="btn btn-xs btn-danger-outline lp-delete-btn">🗑️ حذف الدرس</button>
+            </span>
+          `;
+          line.querySelector('.lp-attach-btn').addEventListener('click', () => attachLessonPdf(l.id, prefix));
+          const rm = line.querySelector('.lp-remove-btn');
+          if (rm) rm.addEventListener('click', () => removeLessonPdf(l.id, prefix));
+          line.querySelector('.lp-rename-btn').addEventListener('click', () => renameLesson(l.id, prefix));
+          line.querySelector('.lp-delete-btn').addEventListener('click', () => deleteLesson(l.id, prefix));
+          box.appendChild(line);
+        });
+        return box;
       }
 
       /* ---- استيراد الأسئلة من ملفات Excel / CSV ---- */
@@ -5388,14 +5722,17 @@
       function getImportFormValues(prefix) {
         if (prefix === 't') {
           const unit = state.units.find((u) => u.id === $('t-aq-unit-select').value);
-          return unit ? { stage: unit.stage, subject: unit.subject, number: unit.number, name: unit.name, existing: unit } : null;
+          const lessonId = ($('t-aq-lesson-select') && $('t-aq-lesson-select').value) || '';
+          return unit ? { stage: unit.stage, subject: unit.subject, number: unit.number, name: unit.name, existing: unit, lessonId } : null;
         }
         const stage = $('a-import-stage').value;
         const subject = $('a-import-subject').value;
         const number = Math.max(1, Number($('a-import-unit-number').value) || 1);
         const name = $('a-import-unit-name').value.trim();
         const existing = state.units.find((u) => u.stage === stage && u.subject === subject && u.number === number) || null;
-        return { stage, subject, number, name, existing };
+        const lessonNumber = Math.max(0, Number($('a-import-lesson-number').value) || 0);
+        const lessonName = ($('a-import-lesson-name').value || '').trim();
+        return { stage, subject, number, name, existing, lessonNumber, lessonName };
       }
 
       function updateAdminImportTargetLabel() {
@@ -5585,6 +5922,32 @@
             createdUnit = true;
           }
 
+          // تحديد الدرس الذي ستُضاف إليه الأسئلة المستوردة (إن وُجد)
+          let targetLesson = null;
+          if (prefix === 't') {
+            if (vals.lessonId) {
+              targetLesson = state.lessons.find((l) => l.id === vals.lessonId && l.unitId === targetUnit.id) || null;
+            }
+          } else if (vals.lessonName) {
+            targetLesson = state.lessons.find((l) => l.unitId === targetUnit.id && ((vals.lessonNumber && Number(l.number) === vals.lessonNumber) || normalizeExcelText(l.name) === normalizeExcelText(vals.lessonName))) || null;
+            if (!targetLesson) {
+              let num = vals.lessonNumber || getUnitNextLessonNumber(targetUnit.id);
+              while (state.lessons.some((l) => l.unitId === targetUnit.id && Number(l.number) === num)) num++;
+              targetLesson = {
+                id: `lesson_${targetUnit.id}_${num}_${Date.now()}`,
+                unitId: targetUnit.id,
+                stage: targetUnit.stage,
+                subject: targetUnit.subject,
+                unit: targetUnit.number,
+                unitName: targetUnit.name,
+                number: num,
+                name: vals.lessonName
+              };
+              state.lessons.push(targetLesson);
+              await FirebaseDB.saveLessons(state.lessons);
+            }
+          }
+
           const stamp = Date.now();
           const newQuestions = pending.map((p, i) => ({
             id: `custom_${stamp}_${i}`,
@@ -5594,6 +5957,7 @@
             unit: targetUnit.number,
             unitName: targetUnit.name,
             order: nextOrder + i + 1,
+            ...(targetLesson ? { lessonId: targetLesson.id, lesson: targetLesson.number, lessonName: targetLesson.name } : {}),
             question: p.question,
             options: p.options,
             correctIndex: p.correctIndex,
@@ -5622,7 +5986,7 @@
         }
 
         const resultUnitName = targetUnit
-          ? `الوحدة ${targetUnit.number}: ${targetUnit.name}${createdUnit ? ' (وحدة جديدة)' : ''}`
+          ? `الوحدة ${targetUnit.number}: ${targetUnit.name}${createdUnit ? ' (وحدة جديدة)' : ''}${targetLesson ? ` - الدرس ${targetLesson.number}: ${targetLesson.name}` : ''}`
           : `الوحدة ${vals.number}${vals.name ? ': ' + vals.name : ''}`;
         renderImportResult({
           type: 'done',
@@ -6236,6 +6600,7 @@
           aqSelect.value = prevVal;
         }
         syncAqUnitSelect(preferredUnitId);
+        if (!preferredUnitId) $('aq-lesson-select').value = '';
       }
 
       function syncAqUnitSelect(preferredUnitId = null) {
@@ -6274,6 +6639,23 @@
             unitSelect.value = prevUnitId;
           }
         }
+        syncAqLessonSelect();
+      }
+
+      function syncAqLessonSelect(preferredLessonId = null) {
+        const sel = $('aq-lesson-select');
+        if (!sel) return;
+        const unitId = $('aq-unit-select').value;
+        const prev = preferredLessonId || sel.value;
+        sel.innerHTML = '<option value="">— بدون درس (للاختبار الشامل للوحدة فقط) —</option>';
+        getUnitLessons(unitId).forEach((l) => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = `الدرس ${l.number}: ${l.name}`;
+          sel.appendChild(opt);
+        });
+        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+        else if (preferredLessonId === null && prev) sel.value = '';
       }
 
       function syncFilterSubjectsDropdown() {
@@ -6709,6 +7091,7 @@
 
         $('aq-stage').value = currentStage;
         syncAqSubjectsByStage(currentSubj, currentUnit);
+        $('aq-lesson-select').value = '';
         updateOptionCardHighlights();
       }
 
@@ -6783,12 +7166,8 @@
             </div>
             <div class="admin-item-actions">
               <button type="button" class="btn btn-xs btn-accent add-q-to-unit-btn">➕ إضافة سؤال لهذه الوحدة</button>
-              ${unit.lessonPdfBase64
-                ? `<button type="button" class="btn btn-xs btn-outline lesson-pdf-btn">📄 استبدال ورقة الدرس PDF</button>
-                   <button type="button" class="btn btn-xs btn-danger-outline del-lesson-btn">🗑️ حذف ورقة الدرس</button>`
-                : `<button type="button" class="btn btn-xs btn-outline lesson-pdf-btn">📄 رفع ورقة الدرس PDF</button>`}
               <button type="button" class="btn btn-xs btn-outline edit-unit-btn">✏️ تعديل الوحدة</button>
-              <button type="button" class="btn btn-xs btn-danger-outline del-unit-btn">🗑️ حذف الوحدة</button>
+              <button type="button" class="btn btn-xs btn-danger-outline del-unit-btn">💚 حذف الوحدة</button>
             </div>
           `;
 
@@ -6800,13 +7179,10 @@
 
             $('aq-stage').value = unit.stage;
             syncAqSubjectsByStage(unit.subject, unit.id);
+            $('aq-lesson-select').value = '';
             $('question-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
             setTimeout(() => $('aq-question').focus(), 250);
           });
-
-          header.querySelector('.lesson-pdf-btn').addEventListener('click', () => attachLessonPdfToUnit(unit.id, 'a'));
-          const delLessonBtn = header.querySelector('.del-lesson-btn');
-          if (delLessonBtn) delLessonBtn.addEventListener('click', () => removeUnitLessonPdf(unit.id, 'a'));
 
           header.querySelector('.edit-unit-btn').addEventListener('click', () => {
             $('unit-edit-id').value = unit.id;
@@ -6834,6 +7210,7 @@
 
               await FirebaseDB.saveUnits(state.units);
               await FirebaseDB.saveQuestions(state.questions);
+              await deleteLessonsOfUnit(unit.id);
               await FirebaseDB.saveCurrentStudentSession();
 
               if ($('unit-edit-id').value === unit.id) resetUnitForm();
@@ -6845,9 +7222,14 @@
 
           const body = document.createElement('div');
           body.className = 'unit-group-body';
+          body.appendChild(buildUnitLessonsBox(unit, container === $('t-questions-list') ? 't' : 'a'));
 
           if (matchingQuestions.length === 0) {
-            body.innerHTML = '<p class="hint-text" style="margin:0; text-align:center; padding:8px;">لا توجد أسئلة في هذه الوحدة حتى الآن. اضغط "➕ إضافة سؤال لهذه الوحدة" للبدء.</p>';
+            const emptyP = document.createElement('p');
+            emptyP.className = 'hint-text';
+            emptyP.style.cssText = 'margin:0; text-align:center; padding:8px;';
+            emptyP.textContent = 'لا توجد أسئلة في هذه الوحدة حتى الآن. اضغط "➕ إضافة سؤال لهذه الوحدة" للبدء.';
+            body.appendChild(emptyP);
           } else {
             matchingQuestions.forEach((q, idx) => {
               const okPreview = q.correctMessage || q.explanation || '—';
@@ -6863,6 +7245,7 @@
                     <span>${q.question}</span>
                   </div>
                   <div class="admin-item-meta">
+                    ${q.lessonId ? `<span class="tag-pill" style="margin:0;">📘 الدرس ${q.lesson}: ${escapeHTML(q.lessonName || '')}</span>` : '<span class="tag-pill" style="margin:0;">بدون درس (داخل الوحدة)</span>'}
                     <span>الإجابة الصحيحة: <strong>(${LETTERS[q.correctIndex]}) ${escapeHTML(q.options[q.correctIndex] || '')}</strong></span>
                   </div>
                   <div class="mini-feedback-preview">
@@ -6890,6 +7273,7 @@
                 $('aq-edit-id').value = q.id;
                 $('aq-stage').value = q.stage || 'all';
                 syncAqSubjectsByStage(q.subject, q.unitId);
+                $('aq-lesson-select').value = q.lessonId || '';
 
                 $('aq-question').value = q.question || '';
                 $('aq-opt-0').value = q.options[0] || '';
@@ -6957,20 +7341,55 @@
 
       /* ================= 16. تحميل ومزامنة قاعدة البيانات ================= */
       async function loadAllFromDatabase() {
-        state.settings = await FirebaseDB.getSettings();
-        state.stages = await FirebaseDB.getStages();
-        state.subjects = await FirebaseDB.getSubjects();
-        state.units = await FirebaseDB.getUnits();
-        state.questions = await FirebaseDB.getQuestions();
-        state.generatedCodes = await FirebaseDB.getGeneratedCodes();
+        try {
+          state.settings = await FirebaseDB.getSettings();
+          state.stages = await FirebaseDB.getStages();
+          state.subjects = await FirebaseDB.getSubjects();
+          state.units = await FirebaseDB.getUnits();
+          state.lessons = await FirebaseDB.getLessons();
+          state.questions = await FirebaseDB.getQuestions();
+          state.generatedCodes = await FirebaseDB.getGeneratedCodes();
 
-        const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
-        state.units = synced.units;
-        if (synced.unitsChanged || state.units.length === 0) {
-          if (state.units.length > 0) await FirebaseDB.saveUnits(state.units);
-        }
-        if (synced.questionsChanged) {
-          await FirebaseDB.saveQuestions(state.questions);
+          const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
+          state.units = synced.units;
+          if (synced.unitsChanged || state.units.length === 0) {
+            if (state.units.length > 0) await FirebaseDB.saveUnits(state.units);
+          }
+          if (synced.questionsChanged) {
+            await FirebaseDB.saveQuestions(state.questions);
+          }
+
+          await migrateUnitLessons();
+
+          // نسخة محلية للعمل دون إنترنت
+          LocalPref.set(KEYS.OFFLINE_DATA, {
+            settings: state.settings,
+            stages: state.stages,
+            subjects: state.subjects,
+            units: state.units,
+            lessons: state.lessons,
+            questions: state.questions,
+            generatedCodes: state.generatedCodes,
+            savedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          const cached = LocalPref.get(KEYS.OFFLINE_DATA, null);
+          if (cached && Array.isArray(cached.questions) && cached.questions.length > 0) {
+            state.settings = mergeSettingsWithDefaults(cached.settings || {});
+            state.stages = Array.isArray(cached.stages) && cached.stages.length ? cached.stages : JSON.parse(JSON.stringify(DEFAULT_STAGES));
+            state.subjects = Array.isArray(cached.subjects) && cached.subjects.length ? cached.subjects : JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+            state.units = Array.isArray(cached.units) ? cached.units : [];
+            state.lessons = Array.isArray(cached.lessons) ? cached.lessons : [];
+            state.questions = cached.questions;
+            state.generatedCodes = Array.isArray(cached.generatedCodes) ? cached.generatedCodes : [];
+            const synced = buildUnitsAndSyncQuestions(state.units, state.questions);
+            state.units = synced.units;
+            state.lessons = state.lessons.filter((l) => state.units.some((u) => u.id === l.unitId));
+            FirebaseDB.updateStatusPill(false, 'وضع عدم الاتصال (نسخة محفوظة)');
+            console.warn('Offline: تم التحميل من النسخة المحلية.', err);
+            return;
+          }
+          throw err;
         }
       }
 
@@ -6990,6 +7409,15 @@
           // استرجاع جلسة الطالب الحالية من Firebase أو الكاش
           const savedStudentId = LocalPref.get(KEYS.STUDENT_ID, null);
           if (savedStudentId) {
+            // أولاً: استرجاع الجلسة من النسخة المحلية حتى يعمل التطبيق بسسرعة وبدون إنترنت
+            const cachedStudent = LocalPref.get(KEYS.USER_CACHE, null);
+            if (cachedStudent && cachedStudent.name) {
+              state.user = cachedStudent;
+              state.progress = cachedStudent.progress || { solvedIds: [], correctCount: 0, totalAttempts: 0 };
+              state.mistakes = Array.isArray(cachedStudent.mistakes) ? cachedStudent.mistakes : [];
+              state.answerLogs = Array.isArray(cachedStudent.answerLogs) ? cachedStudent.answerLogs : [];
+            }
+            // ثانياً: تحديث الجلسة من Firebase إن توفر الاتصال
             try {
               const fbStudent = await FirebaseDB.getStudentById(savedStudentId);
               if (fbStudent) {
@@ -7005,15 +7433,7 @@
                 state.mistakes = Array.isArray(fbStudent.mistakes) ? fbStudent.mistakes : [];
                 state.answerLogs = Array.isArray(fbStudent.answerLogs) ? fbStudent.answerLogs : [];
               }
-            } catch (_) {
-              const cached = LocalPref.get(KEYS.USER_CACHE, null);
-              if (cached) {
-                state.user = cached;
-                state.progress = cached.progress || { solvedIds: [], correctCount: 0, totalAttempts: 0 };
-                state.mistakes = Array.isArray(cached.mistakes) ? cached.mistakes : [];
-                state.answerLogs = Array.isArray(cached.answerLogs) ? cached.answerLogs : [];
-              }
-            }
+            } catch (_) {}
           }
 
           FirebaseDB.updateStatusPill(navigator.onLine !== false, navigator.onLine !== false ? 'Firebase Cloud DB' : 'وضع الكاش (أوفلاين)');
@@ -7035,8 +7455,8 @@
           showToast('تمت استعادة الاتصال — متزامن مع Firebase.');
         });
         window.addEventListener('offline', () => {
-          FirebaseDB.updateStatusPill(false, 'وضع الكاش (أوفلاين)');
-          showToast('انقطع الاتصال بالإنترنت — يتم الحفظ مؤقتاً في الكاش.');
+          FirebaseDB.updateStatusPill(false, 'وضع عدم الاتصال (نسخة محفوظة)');
+          showToast('انقطع الاتصال بالإنترنت — التطبيق يعمل من النسخة المحفوظة، وإجاباتك تُحفظ وتُرسل عند عودة الاتصال.');
         });
 
         syncAllStageUI();
@@ -7366,6 +7786,16 @@
           }
 
           await FirebaseDB.saveUnits(state.units);
+          {
+            const uObj = state.units.find((u) => u.id === savedUnitId);
+            if (uObj) {
+              const unitLessons = state.lessons.filter((l) => l.unitId === savedUnitId);
+              if (unitLessons.length) {
+                unitLessons.forEach((l) => { l.stage = uObj.stage; l.subject = uObj.subject; l.unit = uObj.number; l.unitName = uObj.name; });
+                await FirebaseDB.saveLessons(state.lessons);
+              }
+            }
+          }
           resetTeacherUnitForm();
 
           $('t-aq-stage').value = stage;
@@ -7379,6 +7809,7 @@
         // أحداث قسم الأسئلة في لوحة المعلم
         $('t-aq-stage').addEventListener('change', () => syncTeacherAqSubjectsByStage());
         $('t-aq-subject').addEventListener('change', () => syncTeacherAqUnitSelect());
+        $('t-aq-unit-select').addEventListener('change', () => { updateImportTargetLabel(); syncTeacherAqLessonSelect(); });
 
         $('t-aq-go-create-unit-btn').addEventListener('click', () => {
           $('t-unit-stage').value = $('t-aq-stage').value;
@@ -7435,6 +7866,9 @@
             }
           }
 
+          const tLessonSel = $('t-aq-lesson-select').value;
+          const targetLesson = tLessonSel ? state.lessons.find((l) => l.id === tLessonSel && l.unitId === targetUnit.id) : null;
+
           const qData = {
             id: editId || `custom_${Date.now()}`,
             stage: targetUnit.stage,
@@ -7443,6 +7877,7 @@
             unit: targetUnit.number,
             unitName: targetUnit.name,
             order: qOrder,
+            ...(targetLesson ? { lessonId: targetLesson.id, lesson: targetLesson.number, lessonName: targetLesson.name } : {}),
             question: $('t-aq-question').value.trim(),
             options: [
               $('t-aq-opt-0').value.trim(),
@@ -7840,6 +8275,16 @@
           }
 
           await FirebaseDB.saveUnits(state.units);
+          {
+            const uObj = state.units.find((u) => u.id === savedUnitId);
+            if (uObj) {
+              const unitLessons = state.lessons.filter((l) => l.unitId === savedUnitId);
+              if (unitLessons.length) {
+                unitLessons.forEach((l) => { l.stage = uObj.stage; l.subject = uObj.subject; l.unit = uObj.number; l.unitName = uObj.name; });
+                await FirebaseDB.saveLessons(state.lessons);
+              }
+            }
+          }
           resetUnitForm();
 
           $('aq-stage').value = stage;
@@ -7853,6 +8298,7 @@
         // أحداث قسم إضافة الأسئلة في الإدارة
         $('aq-stage').addEventListener('change', () => syncAqSubjectsByStage());
         $('aq-subject').addEventListener('change', () => syncAqUnitSelect());
+        $('aq-unit-select').addEventListener('change', () => syncAqLessonSelect());
 
         $('aq-go-create-unit-btn').addEventListener('click', () => {
           $('unit-stage').value = $('aq-stage').value;
@@ -7909,6 +8355,9 @@
             }
           }
 
+          const aLessonSel = $('aq-lesson-select').value;
+          const targetLesson = aLessonSel ? state.lessons.find((l) => l.id === aLessonSel && l.unitId === targetUnit.id) : null;
+
           const qData = {
             id: editId || `custom_${Date.now()}`,
             stage: targetUnit.stage,
@@ -7917,6 +8366,7 @@
             unit: targetUnit.number,
             unitName: targetUnit.name,
             order: qOrder,
+            ...(targetLesson ? { lessonId: targetLesson.id, lesson: targetLesson.number, lessonName: targetLesson.name } : {}),
             question: $('aq-question').value.trim(),
             options: [
               $('aq-opt-0').value.trim(),

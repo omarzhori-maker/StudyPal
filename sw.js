@@ -1,4 +1,4 @@
-const CACHE = 'rafiq-pwa-v1';
+const CACHE = 'rafiq-pwa-v2';
 const SHELL = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const SHELL = [
   './icons/apple-touch-icon.png'
 ];
 // Hosts for fonts and Firebase scripts that the shell needs to open offline.
-const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
+const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'cdn.sheetjs.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
