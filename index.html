@@ -1615,6 +1615,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       ${tabs}
       ${isAdmin ? (tab === 'units' ? renderUnitFormCard() : renderLessonFormCard()) : ''}
       ${isAdmin ? renderImportUnitsCard() : ''}
+      ${isAdmin ? renderSplitPdfCard() : ''}
       ${renderContentTree(scope, isAdmin)}`;
   }
 
@@ -1651,11 +1652,66 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 
   /* --- Import units & lessons from an Excel file --- */
   const IMPORT_TEMPLATE = [
-    ['رقم الوحدة', 'اسم الوحدة', 'رقم الدرس', 'اسم الدرس'],
-    [1, 'المعرفة', 1, 'قوانين الفكر'],
-    ['', '', 2, 'مبحث المعرفة وتداخلاتها مع العلوم الأخرى'],
-    ['', '', 3, 'خطوات المعرفة العلمية'],
-    [2, 'الأخلاق', 1, 'لا أخلاقية العنف'],
+    ['رقم الوحدة', 'اسم الوحدة', 'رقم الدرس', 'اسم الدرس', 'من صفحة', 'إلى صفحة'],
+    [1, 'وحدة المعرفة', 1, 'قوانين الفكر', 8, 13],
+    ['', '', 2, 'مبحث المعرفة وتداخلاتها مع العلوم الأخرى', 14, 18],
+    ['', '', 3, 'خطوات المعرفة العلمية', 19, 24],
+    ['', '', 4, 'تحليل نص (ضرورة الفلسفة)', 25, 30],
+    [2, 'الأخلاق', 1, 'لا أخلاقية العنف', 31, 36],
+    ['', '', 2, 'اللاعنف', 37, 42],
+    ['', '', 3, 'التسامح', 43, 48],
+    ['', '', 4, 'التواصل', 49, 54],
+    ['', '', 5, 'المحبة', 55, 62],
+    ['', '', 6, 'تحليل نص (المحبة)', 63, 70],
+    [3, 'الأخلاق والعلم', 1, 'الإنسان والتكنولوجيا', 71, 76],
+    ['', '', 2, 'أبعاد مشكلة الإنسان المعاصر', 77, 82],
+    ['', '', 3, 'أخلاقيات العلم والتكنولوجيا', 83, 89],
+    ['', '', 4, 'تحليل نص (الإنسان والاستهلاك)', 90, 95],
+    [4, 'الفلسفة الحديثة', 1, 'المذهب العقلي', 96, 101],
+    ['', '', 2, 'المذهب التجريبي', 102, 106],
+    ['', '', 3, 'المذهب النقدي', 107, 111],
+    ['', '', 4, 'المذهب المادي الجدلي', 112, 117],
+    ['', '', 5, 'تحليل نص (المثالية الهيغلية)', 118, 124],
+    [5, 'الفلسفة المعاصرة', 1, 'الفلسفة الوجودية', 125, 129],
+    ['', '', 2, 'الفلسفة الحيوية', 130, 135],
+    ['', '', 3, 'فلسفة الظواهر', 136, 140],
+    ['', '', 4, 'تحليل نص (البراجماتية)', 141, 144],
+    [6, 'الفكر العربي المعاصر', 1, 'التأويل في الفكر العربي المعاصر', 145, 149],
+    ['', '', 2, 'النزعة الجمالية عند عبد الكريم اليافي', 150, 155],
+    ['', '', 3, 'النزعة الأخلاقية عند عادل العوا', 156, 162],
+    ['', '', 4, 'الوضعية المنطقية عند زكي نجيب محمود', 163, 168],
+    ['', '', 5, 'الشخصانية عند عبد العزيز الحبابي', 169, 173],
+    ['', '', 6, 'تحليل نص (ضرورة النقد في الفكر العربي)', 174, 179],
+    [7, 'المنطق', 1, 'الحدود المنطقية', 8, 13],
+    ['', '', 2, 'القضايا', 14, 18],
+    ['', '', 3, 'الاستغراق', 19, 24],
+    ['', '', 4, 'الاستدلال', 25, 30],
+    ['', '', 5, 'القياس', 31, 37],
+    ['', '', 6, 'جبر المنطق', 38, 42],
+    ['', '', 7, 'المغالطات المنطقية', 43, 47],
+    ['', '', 8, 'تحليل نص (أسس التفكير المنطقي)', 48, 55],
+    [8, 'علم النفس', 1, 'الانتباه', 56, 61],
+    ['', '', 2, 'الإدراك', 62, 67],
+    ['', '', 3, 'الذاكرة والنسيان', 68, 73],
+    ['', '', 4, 'الذكاء', 74, 78],
+    ['', '', 5, 'تحليل نص (الإبداع)', 79, 84],
+    ['', '', 6, 'مفهوم الذات', 85, 89],
+    ['', '', 7, 'نظريات الشخصية', 90, 94],
+    ['', '', 8, 'تحليل نص (الشعور واللاشعور)', 95, 100],
+    ['', '', 9, 'التفكير الإيجابي', 101, 107],
+    ['', '', 10, 'السعادة', 108, 113],
+    ['', '', 11, 'الرضا عن الحياة', 114, 118],
+    ['', '', 12, 'تحليل نص (الحياة الإيجابية)', 119, 123],
+    [9, 'المفاهيم الاجتماعية', 1, 'القيمة الاجتماعية', 125, 129],
+    ['', '', 2, 'الاندماج الاجتماعي', 130, 133],
+    ['', '', 3, 'الضبط الاجتماعي', 134, 138],
+    ['', '', 4, 'الظاهرة الاجتماعية', 139, 143],
+    ['', '', 5, 'تحليل نص (منهج البحث في العلوم الاجتماعية)', 144, 148],
+    ['', '', 6, 'الصداقة والشباب', 149, 153],
+    ['', '', 7, 'العمل التطوعي', 154, 159],
+    ['', '', 8, 'الإرشاد الاجتماعي', 160, 164],
+    ['', '', 9, 'الإعلام والمجتمع', 165, 171],
+    ['', '', 10, 'تحليل نص (نحن والإعلان)', 172, 173]
   ];
 
   function renderImportUnitsCard() {
@@ -1740,18 +1796,19 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     } catch (e) { return toast('تعذر قراءة الملف، تأكد أنه ملف Excel صحيح'); }
     const cell = (c) => String(c == null ? '' : c).replace(/\s+/g, ' ').trim();
     let hRow = -1;
-    let cols = { uNum: -1, uName: 0, lNum: -1, lName: 1 };
+    let cols = { uNum: -1, uName: 0, lNum: -1, lName: 1, pFrom: -1, pTo: -1 };
     for (let i = 0; i < Math.min(rows.length, 15); i++) {
       const r = rows[i] || [];
       const hasUnit = r.some((c) => cell(c).includes('وحدة'));
       const hasLesson = r.some((c) => cell(c).includes('درس'));
       if (!hasUnit || !hasLesson) continue;
       hRow = i;
-      cols = { uNum: -1, uName: -1, lNum: -1, lName: -1 };
+      cols = { uNum: -1, uName: -1, lNum: -1, lName: -1, pFrom: -1, pTo: -1 };
       r.forEach((c, j) => {
         const t = cell(c);
         if (!t) return;
         const isNum = t.includes('رقم');
+        if (t.includes('صفح')) { if (/الى|إلى|نهاي/.test(t)) { if (cols.pTo < 0) cols.pTo = j; } else if (cols.pFrom < 0) cols.pFrom = j; return; }
         if (t.includes('درس')) { if (isNum) cols.lNum = j; else if (cols.lName < 0) cols.lName = j; }
         else if (t.includes('وحدة')) { if (isNum) cols.uNum = j; else if (cols.uName < 0) cols.uName = j; }
       });
@@ -1761,7 +1818,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const numOf = (x) => { const n = parseInt(x.number, 10); return isNaN(n) ? 0 : n; };
     const maxUnit = () => db.units.filter((x) => x.stageId === stageId && x.subjectId === subjectId).reduce((m, x) => Math.max(m, numOf(x)), 0);
     let lastUnit = null;
-    let nUnits = 0, nLessons = 0, nSkipped = 0;
+    let nUnits = 0, nLessons = 0, nSkipped = 0, nUpdated = 0;
     const log = [];
     for (let i = hRow + 1; i < rows.length; i++) {
       const r = rows[i] || [];
@@ -1783,23 +1840,36 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       }
       if (!u || !lName) continue;
       const lKey = normText(lName);
-      if (db.lessons.some((l) => l.unitId === u.id && normText(l.name) === lKey)) { nSkipped++; continue; }
+      const pFrom = parseInt(cell(cols.pFrom >= 0 ? r[cols.pFrom] : ''), 10);
+      const pTo = parseInt(cell(cols.pTo >= 0 ? r[cols.pTo] : ''), 10);
+      const ex = db.lessons.find((l) => l.unitId === u.id && normText(l.name) === lKey);
+      if (ex) {
+        let ch = false;
+        if (pFrom > 0 && String(ex.fromPage || '') !== String(pFrom)) { ex.fromPage = String(pFrom); ch = true; }
+        if (pTo > 0 && String(ex.toPage || '') !== String(pTo)) { ex.toPage = String(pTo); ch = true; }
+        if (ch) { nUpdated++; log.push('✏️ صفحات: ' + lName); } else nSkipped++;
+        continue;
+      }
       const maxL = db.lessons.filter((l) => l.unitId === u.id).reduce((m, x) => Math.max(m, numOf(x)), 0);
       const givenL = parseInt(cell(cols.lNum >= 0 ? r[cols.lNum] : ''), 10);
-      db.lessons.push({ id: uid(), stageId, subjectId, unitId: u.id, number: String(givenL > 0 ? givenL : maxL + 1), name: lName });
+      const nl = { id: uid(), stageId, subjectId, unitId: u.id, number: String(givenL > 0 ? givenL : maxL + 1), name: lName };
+      if (pFrom > 0) nl.fromPage = String(pFrom);
+      if (pTo > 0) nl.toPage = String(pTo);
+      db.lessons.push(nl);
       nLessons++;
       log.push('➖ درس: ' + lName);
     }
-    if (!nUnits && !nLessons) {
+    if (!nUnits && !nLessons && !nUpdated) {
       ui._impLog = nSkipped ? `لا يوجد جديد. ${nSkipped} درس موجود قبلاً.` : '';
       renderApp();
       return toast(nSkipped ? 'كل الدروس موجودة قبلاً' : 'الملف لا يحوي وحدات أو دروساً');
     }
+    ui._impStage = stageId;
     ui._impSub = subjectId;
-    ui._impLog = `تم الاستيراد: ${nUnits} وحدة و ${nLessons} درس${nSkipped ? ` — تخطّي ${nSkipped} موجود` : ''}.\n` + log.slice(0, 12).join('\n') + (log.length > 12 ? '\n…' : '');
+    ui._impLog = `تم الاستيراد: ${nUnits} وحدة و ${nLessons} درس` + (nUpdated ? ` — تحديث صفحات ${nUpdated} درس` : '') + (nSkipped ? ` — تخطّي ${nSkipped} موجود` : '') + `.\n` + log.slice(0, 12).join('\n') + (log.length > 12 ? '\n…' : '');
     openAcc(accKey('s', subjectId));
     save(); renderApp();
-    toast(`تم استيراد ${nUnits} وحدة و ${nLessons} درس`);
+    toast(nUnits || nLessons ? `تم استيراد ${nUnits} وحدة و ${nLessons} درس` : `تم تحديث صفحات ${nUpdated} درس`);
   }
 
   async function downloadUnitsTemplate() {
@@ -1807,7 +1877,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     try { XLSX = await loadXLSX(); }
     catch (e) { return toast('تعذر تجهيز ملف Excel، تحقق من الاتصال بالإنترنت'); }
     const ws = XLSX.utils.aoa_to_sheet(IMPORT_TEMPLATE);
-    ws['!cols'] = [{ wch: 12 }, { wch: 34 }, { wch: 12 }, { wch: 34 }];
+    ws['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 12 }, { wch: 46 }, { wch: 10 }, { wch: 10 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'الوحدات والدروس');
     const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1819,6 +1889,219 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('تم تنزيل قالب Excel');
+  }
+
+  /* --- Split one PDF book into lesson files by page numbers --- */
+  function renderSplitPdfCard() {
+    if (!db.stages.length || !db.subjects.length) return '';
+    const hasPage = (l) => !!(l.fromPage || l.toPage);
+    const stageWithPages = sortedStages().find((st) => db.lessons.some((l) => l.stageId === st.id && hasPage(l)));
+    const stId = ui._spStage || ui._impStage || (stageWithPages || sortedStages()[0]).id;
+    const inStage = db.subjects.filter((s) => (s.stageIds || []).includes(stId));
+    const subWithPages = inStage.find((s) => db.lessons.some((l) => l.stageId === stId && l.subjectId === s.id && hasPage(l)));
+    const subId = ui._spSub || (subWithPages || inStage[0] || {}).id || '';
+    const books = ui._splitBooks || [];
+    const anyLesson = db.lessons.some((l) => l.stageId === stId && l.subjectId === subId);
+    const anyPages = db.lessons.some((l) => l.stageId === stId && l.subjectId === subId && hasPage(l));
+    let rows = '';
+    if (books.length) {
+      const units = db.units.filter((u) => u.stageId === stId && u.subjectId === subId).sort(byNumber);
+      rows = units.map((u) => {
+        const ls = db.lessons.filter((l) => l.unitId === u.id).sort(byNumber);
+        if (!ls.length) return '';
+        const savedBook = (ls.map((l) => l.book || '').find(Boolean)) || '';
+        let bIdx = (ui._spUnitBook && ui._spUnitBook[u.id] != null) ? parseInt(ui._spUnitBook[u.id], 10) : books.findIndex((b) => b.name === savedBook);
+        if (isNaN(bIdx) || bIdx < 0 || bIdx >= books.length) bIdx = 0;
+        const maxP = books[bIdx].count;
+        const bookSel = books.length > 1
+          ? `<select id="sp-book-${u.id}" onchange="setUnitBook('${u.id}', this.value)" style="max-width:200px;margin-inline-start:.5rem">${books.map((b, i) => `<option value="${i}" ${i === bIdx ? 'selected' : ''}>📕 ${esc(b.name)}</option>`).join('')}</select>`
+          : '';
+        return `<div class="acc-sub" style="margin:.7rem 0 .2rem;display:flex;align-items:center;flex-wrap:wrap;gap:.25rem">الوحدة ${esc(u.number)}: ${esc(u.name)}${bookSel}</div>` +
+          ls.map((l) => `<div class="lesson-row">
+            <div style="display:flex;align-items:center;gap:.5rem;min-width:0">
+              <span class="pill-num">${esc(l.number)}</span>
+              <div class="l-name">${esc(l.name)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.35rem;flex-wrap:wrap">
+              <input type="number" min="1" max="${maxP}" id="sp-from-${l.id}" value="${esc(l.fromPage || '')}" placeholder="من" style="width:78px" />
+              <span class="muted">إلى</span>
+              <input type="number" min="1" max="${maxP}" id="sp-to-${l.id}" value="${esc(l.toPage || '')}" placeholder="إلى" style="width:78px" />
+            </div>
+          </div>`).join('');
+      }).join('');
+      if (!rows) {
+        rows = `<div class="notice" style="margin-top:.6rem">${anyLesson
+          ? 'دروس هذه المادة بلا أرقام صفحات. استورد ملف Excel مرة أخرى (نفس المرحلة والمادة) لتمتلئ الحقول تلقائياً.'
+          : 'لا توجد دروس لهذه المرحلة والمادة. اختر مادة فيها دروس، أو استورد ملف Excel أولاً.'}</div>`;
+      }
+    }
+    const noPagesNote = (books.length && anyLesson && !anyPages)
+      ? '<div class="notice" style="margin:.6rem 0">دروس هذه المادة بلا أرقام صفحات. استورد ملف Excel مرة أخرى (نفس المرحلة والمادة) لتمتلئ الحقول تلقائياً.</div>'
+      : '';
+    const booksInfo = books.length
+      ? books.map((b) => `📄 ${esc(b.name)} — ${b.count} صفحة`).join('<br>')
+      : 'اختر ملف PDF واحداً، أو ملفين أو أكثر معاً (اضغط Ctrl عند الاختيار) إذا كانت الوحدات موزعة على أكثر من كتاب.';
+    return `
+      <div class="card">
+        <div class="section-title">✂️ تقسيم ملف PDF على الدروس</div>
+        <p class="muted" style="margin-bottom:.6rem">اختر ملف الكتاب كاملاً، ثم اضغط «قراءة الملفات». إذا كانت الدروس موزعة على أكثر من كتاب (مثلاً الوحدات 1–6 في كتاب والوحدات 7–9 في كتاب آخر)، اختر الملفين معاً، ثم اختر لكل وحدة كتابها من القائمة بجانب اسم الوحدة. اكتب لكل درس رقم أول صفحة وآخر صفحة داخل كتابه، ثم اضغط «تقسيم وحفظ». يحصل كل درس على ملفه الخاص.</p>
+        <div class="form-grid">
+          <div class="field"><label>المرحلة <span class="req">*</span></label>
+            <select id="split-stage" onchange="onSplitStageChange()">${stageOpts(stId)}</select></div>
+          <div class="field"><label>المادة <span class="req">*</span></label>
+            <select id="split-subject" onchange="onSplitSubjectChange()">${subjectOpts(stId, subId)}</select></div>
+          <div class="field full"><label>ملفات PDF (كتاب أو أكثر)</label>
+            <input type="file" id="split-pdf" accept="application/pdf" multiple />
+            <span class="muted">${booksInfo}</span></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" type="button" onclick="readSplitPdf()">🔍 قراءة الملفات</button>
+          ${books.length ? '<button class="btn btn-primary" type="button" onclick="splitPdfToLessons()">✂️ تقسيم وحفظ</button>' : ''}
+          ${anyPages ? '<button class="btn btn-outline" type="button" onclick="clearLessonPages()">🧹 تصفير الأرقام</button>' : ''}
+        </div>
+        ${rows}
+        ${noPagesNote}
+        ${ui._splitLog ? `<div class="muted" style="margin-top:.6rem;white-space:pre-line">${esc(ui._splitLog)}</div>` : ''}
+      </div>`;
+  }
+
+  function onSplitStageChange() {
+    const st = val('split-stage');
+    ui._spStage = st;
+    fillSelect('split-subject', subjectOpts(st, ''), '');
+    ui._spSub = val('split-subject');
+    ui._split = null;
+    ui._splitFile = null;
+    ui._splitBooks = null;
+    ui._spUnitBook = {};
+    renderApp();
+  }
+
+  function onSplitSubjectChange() {
+    ui._spSub = val('split-subject');
+    ui._splitBooks = null;
+    ui._spUnitBook = {};
+    renderApp();
+  }
+
+  function setUnitBook(unitId, idx) {
+    if (!ui._spUnitBook) ui._spUnitBook = {};
+    ui._spUnitBook[unitId] = idx;
+  }
+
+  function clearLessonPages() {
+    const stId = val('split-stage') || ui._spStage;
+    const subId = val('split-subject') || ui._spSub;
+    const ls = db.lessons.filter((l) => l.stageId === stId && l.subjectId === subId && (l.fromPage || l.toPage));
+    if (!ls.length) return toast('لا توجد أرقام صفحات لتصفيرها');
+    if (!confirm(`تصفير أرقام الصفحات لكل دروس هذه المادة (${ls.length} درس)؟`)) return;
+    ls.forEach((l) => { delete l.fromPage; delete l.toPage; });
+    ui._splitLog = `تم تصفير أرقام الصفحات لـ ${ls.length} درساً.`;
+    save(); renderApp();
+    toast('تم تصفير الأرقام');
+  }
+
+  function loadPdfLib() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (window._pdfLibTask) return window._pdfLibTask;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+      'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+    ];
+    const load = (i) => new Promise((resolve, reject) => {
+      if (i >= urls.length) return reject(new Error('no pdf-lib'));
+      const s = document.createElement('script');
+      s.src = urls[i];
+      s.onload = () => (window.PDFLib ? resolve(window.PDFLib) : load(i + 1).then(resolve, reject));
+      s.onerror = () => load(i + 1).then(resolve, reject);
+      document.head.appendChild(s);
+    });
+    window._pdfLibTask = load(0).catch((e) => { window._pdfLibTask = null; throw e; });
+    return window._pdfLibTask;
+  }
+
+  async function readSplitPdf() {
+    const inp = $('split-pdf');
+    const files = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+    if (!files.length) return toast('اختر ملف PDF أولاً');
+    for (const f of files) {
+      if (f.type && f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast('اختر ملفات PDF فقط');
+    }
+    let PDFLib;
+    try { PDFLib = await loadPdfLib(); }
+    catch (e) { return toast('تعذر تحميل قارئ PDF، تحقق من الاتصال بالإنترنت'); }
+    const books = [];
+    for (const f of files) {
+      try {
+        const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+        books.push({ name: f.name, count: doc.getPageCount(), file: f });
+      } catch (e) { return toast('تعذر قراءة ملف PDF: ' + f.name); }
+    }
+    ui._splitBooks = books;
+    ui._split = { name: books[0].name, count: books[0].count };
+    ui._splitLog = '';
+    renderApp();
+    toast(books.length === 1 ? `الملف فيه ${books[0].count} صفحة` : `تمت قراءة ${books.length} ملفات. اختر لكل وحدة كتابها.`);
+  }
+
+  async function splitPdfToLessons() {
+    const stId = val('split-stage'), subId = val('split-subject');
+    const books = ui._splitBooks || [];
+    if (!books.length) return toast('اضغط «قراءة الملفات» أولاً');
+    if (!stId || !subId) return toast('اختر المرحلة والمادة');
+    const units = db.units.filter((u) => u.stageId === stId && u.subjectId === subId);
+    const list = [];
+    let bad = 0;
+    units.forEach((u) => {
+      const bRaw = parseInt(val('sp-book-' + u.id), 10);
+      const bIdx = (!isNaN(bRaw) && bRaw >= 0 && bRaw < books.length) ? bRaw : 0;
+      db.lessons.filter((l) => l.unitId === u.id).forEach((l) => {
+        const rawF = val('sp-from-' + l.id), rawT = val('sp-to-' + l.id);
+        if (!rawF && !rawT) return;
+        const from = parseInt(rawF, 10);
+        const to = parseInt(rawT, 10);
+        if (isNaN(from) || isNaN(to) || from < 1 || to < from || to > books[bIdx].count) { bad++; return; }
+        list.push({ lesson: l, from, to, book: books[bIdx], bookIdx: bIdx });
+      });
+    });
+    if (!list.length) return toast(bad ? 'أرقام الصفحات غير صحيحة. تأكد أنها داخل عدد صفحات الكتاب المختار.' : 'اكتب صفحة البداية والنهاية لدرس واحد على الأقل');
+    let PDFLib;
+    try { PDFLib = await loadPdfLib(); }
+    catch (e) { return toast('تعذر تحميل قارئ PDF، تحقق من الاتصال بالإنترنت'); }
+    let done = 0, localOnly = 0, failed = 0;
+    const srcCache = {};
+    for (const it of list) {
+      try {
+        let src = srcCache[it.bookIdx];
+        if (!src) {
+          src = await PDFLib.PDFDocument.load(await it.book.file.arrayBuffer(), { ignoreEncryption: true });
+          srcCache[it.bookIdx] = src;
+        }
+        const out = await PDFLib.PDFDocument.create();
+        const idx = [];
+        for (let p = it.from; p <= it.to; p++) idx.push(p - 1);
+        const pages = await out.copyPages(src, idx);
+        pages.forEach((p) => out.addPage(p));
+        const bytes = await out.save();
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const base = String(it.lesson.name).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || ('درس-' + it.lesson.number);
+        const ok = await putFile('lesson:' + it.lesson.id, blob);
+        if (!ok) { failed++; continue; }
+        const up = await cloudUploadFile('lesson:' + it.lesson.id, blob);
+        if (up !== 'ok') localOnly++;
+        it.lesson.book = it.book.name;
+        it.lesson.pdf = { name: `${base} (${it.from}-${it.to}).pdf`, size: blob.size };
+        it.lesson.fromPage = String(it.from);
+        it.lesson.toPage = String(it.to);
+        done++;
+      } catch (e) { failed++; }
+    }
+    ui._splitLog = `تم تقسيم ${done} درساً من ${books.length > 1 ? books.length + ' كتب' : books[0].count + ' صفحة'}.` +
+      (bad ? `\n⚠️ ${bad} درس بأرقام صفحات غير صحيحة، لم يُقسم.` : '') +
+      (localOnly ? `\n⚠️ ${localOnly} ملف أكبر من 700 كيلوبايت: محفوظ على جهازك فقط.` : '') +
+      (failed ? `\n⚠️ تعذر تجهيز ${failed} درساً.` : '');
+    save(); renderApp();
+    toast(`تم حفظ ملف PDF في ${done} درساً`);
   }
 
   function renderLessonFormCard() {
@@ -3013,6 +3296,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     onLessonStageChange, onLessonSubjectChange, onLessonUnitChange, saveLesson, editLesson, cancelLessonEdit, deleteLesson,
     promptPdf, removePdf, renderQList, toggleAcc,
     onImportStageChange, importUnitsXlsx, downloadUnitsTemplate,
+    onSplitStageChange, onSplitSubjectChange, setUnitBook, clearLessonPages, readSplitPdf, splitPdfToLessons,
     addType, deleteType, addOptRow, onQTypeChange, onQStageChange, onQSubjectChange, onQUnitChange, saveQuestion, editQuestion, cancelQuestionEdit, deleteQuestion,
     onQFilterStage, onQFilterSubject, renderApp: () => renderApp(),
     openStudentLesson, startQuiz, quizPick, quizMulti, quizShort, quizNext, quizPrev, quitQuiz, retryQuiz, backToLessonFromQuiz,
