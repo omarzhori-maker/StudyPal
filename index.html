@@ -1614,6 +1614,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     return `
       ${tabs}
       ${isAdmin ? (tab === 'units' ? renderUnitFormCard() : renderLessonFormCard()) : ''}
+      ${isAdmin ? renderImportUnitsCard() : ''}
       ${renderContentTree(scope, isAdmin)}`;
   }
 
@@ -1646,6 +1647,178 @@ input[type="file"] { font-size: .82rem; width: 100%; }
           ${ed ? '<button class="btn btn-outline" type="button" onclick="cancelUnitEdit()">إلغاء</button>' : ''}
         </div>
       </div>`;
+  }
+
+  /* --- Import units & lessons from an Excel file --- */
+  const IMPORT_TEMPLATE = [
+    ['رقم الوحدة', 'اسم الوحدة', 'رقم الدرس', 'اسم الدرس'],
+    [1, 'المعرفة', 1, 'قوانين الفكر'],
+    ['', '', 2, 'مبحث المعرفة وتداخلاتها مع العلوم الأخرى'],
+    ['', '', 3, 'خطوات المعرفة العلمية'],
+    [2, 'الأخلاق', 1, 'لا أخلاقية العنف'],
+  ];
+
+  function renderImportUnitsCard() {
+    if (!db.stages.length || !db.subjects.length) return '';
+    const stId = ui._impStage || sortedStages()[0].id;
+    const subId = ui._impSub || ((db.subjects.find((s) => (s.stageIds || []).includes(stId)) || {}).id || '');
+    return `
+      <div class="card">
+        <div class="section-title">📥 استيراد الوحدات والدروس من ملف Excel</div>
+        <p class="muted" style="margin-bottom:.6rem">الملف فيه أربعة أعمدة: رقم الوحدة، اسم الوحدة، رقم الدرس، اسم الدرس. الصف الأول عناوين.
+          إذا كان عمود «اسم الوحدة» فارغاً في صف، يوضع الدرس في الوحدة السابقة. أرقام الوحدات والدروس اختيارية.</p>
+        <div class="form-grid">
+          <div class="field"><label>المرحلة <span class="req">*</span></label>
+            <select id="imp-stage" onchange="onImportStageChange()">${stageOpts(stId)}</select></div>
+          <div class="field"><label>المادة <span class="req">*</span></label>
+            <select id="imp-subject" onchange="ui._impSub=this.value">${subjectOpts(stId, subId)}</select></div>
+          <div class="field full"><label>ملف Excel</label>
+            <input type="file" id="imp-file" accept=".xlsx,.xls,.csv" />
+            <span class="muted">الصيغ المقبولة: xlsx أو xls أو csv.</span></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="button" onclick="importUnitsXlsx()">📥 استيراد الملف</button>
+          <button class="btn btn-outline" type="button" onclick="downloadUnitsTemplate()">⬇️ تنزيل قالب</button>
+        </div>
+        ${ui._impLog ? `<div class="muted" style="margin-top:.6rem;white-space:pre-line">${esc(ui._impLog)}</div>` : ''}
+      </div>`;
+  }
+
+  function onImportStageChange() {
+    const st = val('imp-stage');
+    ui._impStage = st;
+    fillSelect('imp-subject', subjectOpts(st, ''), '');
+    ui._impSub = val('imp-subject');
+  }
+
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (window._xlsxTask) return window._xlsxTask;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+      'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+    ];
+    const load = (i) => new Promise((resolve, reject) => {
+      if (i >= urls.length) return reject(new Error('no xlsx'));
+      const s = document.createElement('script');
+      s.src = urls[i];
+      s.onload = () => (window.XLSX ? resolve(window.XLSX) : load(i + 1).then(resolve, reject));
+      s.onerror = () => load(i + 1).then(resolve, reject);
+      document.head.appendChild(s);
+    });
+    window._xlsxTask = load(0).catch((e) => { window._xlsxTask = null; throw e; });
+    return window._xlsxTask;
+  }
+
+  function normText(s) {
+    return String(s == null ? '' : s)
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\u0640/g, '')
+      .toLowerCase();
+  }
+
+  async function importUnitsXlsx() {
+    const stageId = val('imp-stage');
+    const subjectId = val('imp-subject');
+    if (!stageId || !subjectId) return toast('اختر المرحلة والمادة');
+    const inp = $('imp-file');
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return toast('اختر ملف Excel أولاً');
+    let XLSX;
+    try { XLSX = await loadXLSX(); }
+    catch (e) { return toast('تعذر تحميل قارئ ملفات Excel، تحقق من الاتصال بالإنترنت'); }
+    let rows = [];
+    try {
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+    } catch (e) { return toast('تعذر قراءة الملف، تأكد أنه ملف Excel صحيح'); }
+    const cell = (c) => String(c == null ? '' : c).replace(/\s+/g, ' ').trim();
+    let hRow = -1;
+    let cols = { uNum: -1, uName: 0, lNum: -1, lName: 1 };
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = rows[i] || [];
+      const hasUnit = r.some((c) => cell(c).includes('وحدة'));
+      const hasLesson = r.some((c) => cell(c).includes('درس'));
+      if (!hasUnit || !hasLesson) continue;
+      hRow = i;
+      cols = { uNum: -1, uName: -1, lNum: -1, lName: -1 };
+      r.forEach((c, j) => {
+        const t = cell(c);
+        if (!t) return;
+        const isNum = t.includes('رقم');
+        if (t.includes('درس')) { if (isNum) cols.lNum = j; else if (cols.lName < 0) cols.lName = j; }
+        else if (t.includes('وحدة')) { if (isNum) cols.uNum = j; else if (cols.uName < 0) cols.uName = j; }
+      });
+      break;
+    }
+    if (cols.uName < 0 && cols.lName < 0) return toast('لم أجد أعمدة «اسم الوحدة» و«اسم الدرس» في الملف');
+    const numOf = (x) => { const n = parseInt(x.number, 10); return isNaN(n) ? 0 : n; };
+    const maxUnit = () => db.units.filter((x) => x.stageId === stageId && x.subjectId === subjectId).reduce((m, x) => Math.max(m, numOf(x)), 0);
+    let lastUnit = null;
+    let nUnits = 0, nLessons = 0, nSkipped = 0;
+    const log = [];
+    for (let i = hRow + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const uName = cols.uName >= 0 ? cell(r[cols.uName]) : '';
+      const lName = cols.lName >= 0 ? cell(r[cols.lName]) : '';
+      if (!uName && !lName) continue;
+      let u = lastUnit;
+      if (uName) {
+        const key = normText(uName);
+        u = db.units.find((x) => x.stageId === stageId && x.subjectId === subjectId && normText(x.name) === key) || null;
+        if (!u) {
+          const given = parseInt(cell(cols.uNum >= 0 ? r[cols.uNum] : ''), 10);
+          u = { id: uid(), stageId, subjectId, number: String(given > 0 ? given : maxUnit() + 1), name: uName };
+          db.units.push(u);
+          nUnits++;
+          log.push('➕ وحدة: ' + uName);
+        }
+        lastUnit = u;
+      }
+      if (!u || !lName) continue;
+      const lKey = normText(lName);
+      if (db.lessons.some((l) => l.unitId === u.id && normText(l.name) === lKey)) { nSkipped++; continue; }
+      const maxL = db.lessons.filter((l) => l.unitId === u.id).reduce((m, x) => Math.max(m, numOf(x)), 0);
+      const givenL = parseInt(cell(cols.lNum >= 0 ? r[cols.lNum] : ''), 10);
+      db.lessons.push({ id: uid(), stageId, subjectId, unitId: u.id, number: String(givenL > 0 ? givenL : maxL + 1), name: lName });
+      nLessons++;
+      log.push('➖ درس: ' + lName);
+    }
+    if (!nUnits && !nLessons) {
+      ui._impLog = nSkipped ? `لا يوجد جديد. ${nSkipped} درس موجود قبلاً.` : '';
+      renderApp();
+      return toast(nSkipped ? 'كل الدروس موجودة قبلاً' : 'الملف لا يحوي وحدات أو دروساً');
+    }
+    ui._impSub = subjectId;
+    ui._impLog = `تم الاستيراد: ${nUnits} وحدة و ${nLessons} درس${nSkipped ? ` — تخطّي ${nSkipped} موجود` : ''}.\n` + log.slice(0, 12).join('\n') + (log.length > 12 ? '\n…' : '');
+    openAcc(accKey('s', subjectId));
+    save(); renderApp();
+    toast(`تم استيراد ${nUnits} وحدة و ${nLessons} درس`);
+  }
+
+  async function downloadUnitsTemplate() {
+    let XLSX;
+    try { XLSX = await loadXLSX(); }
+    catch (e) { return toast('تعذر تجهيز ملف Excel، تحقق من الاتصال بالإنترنت'); }
+    const ws = XLSX.utils.aoa_to_sheet(IMPORT_TEMPLATE);
+    ws['!cols'] = [{ wch: 12 }, { wch: 34 }, { wch: 12 }, { wch: 34 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'الوحدات والدروس');
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = 'قالب-الوحدات-والدروس.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('تم تنزيل قالب Excel');
   }
 
   function renderLessonFormCard() {
@@ -2839,6 +3012,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     onUnitStageChange, saveUnit, editUnit, cancelUnitEdit, deleteUnit,
     onLessonStageChange, onLessonSubjectChange, onLessonUnitChange, saveLesson, editLesson, cancelLessonEdit, deleteLesson,
     promptPdf, removePdf, renderQList, toggleAcc,
+    onImportStageChange, importUnitsXlsx, downloadUnitsTemplate,
     addType, deleteType, addOptRow, onQTypeChange, onQStageChange, onQSubjectChange, onQUnitChange, saveQuestion, editQuestion, cancelQuestionEdit, deleteQuestion,
     onQFilterStage, onQFilterSubject, renderApp: () => renderApp(),
     openStudentLesson, startQuiz, quizPick, quizMulti, quizShort, quizNext, quizPrev, quitQuiz, retryQuiz, backToLessonFromQuiz,
