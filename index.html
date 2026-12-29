@@ -152,6 +152,9 @@ button { cursor: pointer; touch-action: manipulation; }
 .nav-btn:hover { background: #f1f5f9; }
 .nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
 .sidebar-foot { border-top: 1px solid var(--border); padding-top: .6rem; }
+.sync-pill { font-size: .78rem; text-align: center; padding: .35rem .5rem; border-radius: 999px; margin-bottom: .5rem; background: #f1f5f9; color: #64748b; border: 1px solid var(--border); }
+.sync-pill.ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.sync-pill.off { background: #fffbeb; color: #b45309; border-color: #fde68a; }
 .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 30; display: none; }
 .drawer-backdrop.show { display: block; }
 
@@ -432,6 +435,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       <div class="sidebar-title">القائمة</div>
       <nav class="nav-list" id="nav-list"></nav>
       <div class="sidebar-foot">
+        <div class="sync-pill" id="sync-pill">☁️ جاري الاتصال بقاعدة البيانات...</div>
         <button class="btn btn-outline btn-sm" id="switch-role-btn" type="button">تغيير الواجهة</button>
       </div>
     </aside>
@@ -452,8 +456,10 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 
   <div id="modal-root"></div>
   <div id="toast" class="toast"></div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script>
-/* رفيق الدراسة - تطبيق محلي بثلاث واجهات: الإداري، المعلم، الطالب */
+/* رفيق الدراسة - تطبيق بثلاث واجهات: الإداري، المعلم، الطالب - متصل بقاعدة بيانات مشتركة */
 (function () {
   'use strict';
 
@@ -520,12 +526,215 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     } catch (e) { return blankDb(); }
   }
 
-  function save() {
+  function saveLocal() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(db)); }
     catch (e) { toast('مساحة التخزين المحلي ممتلئة'); }
   }
+  function save() {
+    saveLocal();
+    cloudSave();
+  }
 
   let db = blankDb();
+
+  /* ============================================================
+     قاعدة البيانات المشتركة (Firebase Firestore)
+     - rafiq_meta/content : المحتوى والإعدادات والأكواد (يشترك فيه كل الطلاب)
+     - rafiq_attempts/{id} : محاولات اختبارات الطلاب
+     - rafiq_files/{key} : ملفات PDF (بحجم 700 كيلوبايت أو أقل)
+     ============================================================ */
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyCmx9LBeKws3WjGunGteAgPDyc6G7CKC5Y',
+    authDomain: 'studypal-dd61e.firebaseapp.com',
+    projectId: 'studypal-dd61e',
+    storageBucket: 'studypal-dd61e.firebasestorage.app',
+    messagingSenderId: '596468674695',
+    appId: '1:596468674695:web:19bd71b7fe78e9d7810822'
+  };
+  const CONTENT_FIELDS = ['settings', 'stages', 'subjects', 'units', 'lessons', 'questionTypes', 'questions', 'codes'];
+  const PDF_CLOUD_MAX = 700 * 1024;
+  const CLOUD = { ready: false, fs: null, synced: new Set(), contentTimer: null, pendingRender: false, seeded: false, pushedAttempts: false, flushTimer: null, idleTicks: 0 };
+
+  function cloudSetStatus(state, text) {
+    const el = $('sync-pill');
+    if (!el) return;
+    el.textContent = text || (state === 'ok' ? '☁️ متصل بقاعدة البيانات' : '⚠️ وضع محلي (بدون قاعدة بيانات)');
+    el.classList.toggle('ok', state === 'ok');
+    el.classList.toggle('off', state !== 'ok');
+  }
+
+  function localHasContent() {
+    return !!(db.stages.length || db.subjects.length || db.units.length || db.lessons.length || db.questions.length || db.codes.length);
+  }
+
+  function canEditContent() {
+    return !!(session && (session.role === 'admin' || session.role === 'teacher'));
+  }
+
+  function cloudContentPayload() {
+    const p = {};
+    CONTENT_FIELDS.forEach((k) => { p[k] = db[k]; });
+    p.updatedAt = Date.now();
+    p.updatedBy = session ? session.role : '';
+    return JSON.parse(JSON.stringify(p));
+  }
+
+  function cloudPushContent() {
+    if (!CLOUD.ready || !canEditContent()) return;
+    try {
+      CLOUD.fs.collection('rafiq_meta').doc('content').set(cloudContentPayload())
+        .catch(() => cloudSetStatus('off', '⚠️ تعذر الحفظ في قاعدة البيانات'));
+    } catch (e) { cloudSetStatus('off', '⚠️ تعذر الحفظ في قاعدة البيانات'); }
+  }
+
+  function cloudPushAttempt(a) {
+    if (!CLOUD.ready) return;
+    try {
+      CLOUD.fs.collection('rafiq_attempts').doc(a.id).set(JSON.parse(JSON.stringify(a)))
+        .then(() => CLOUD.synced.add(a.id))
+        .catch(() => cloudSetStatus('off', '⚠️ تعذر إرسال النتيجة'));
+    } catch (e) { /* ignore */ }
+  }
+
+  function cloudSave() {
+    if (!CLOUD.ready) return;
+    db.attempts.forEach((a) => { if (a && a.id && !CLOUD.synced.has(a.id)) cloudPushAttempt(a); });
+    if (canEditContent()) {
+      clearTimeout(CLOUD.contentTimer);
+      CLOUD.contentTimer = setTimeout(cloudPushContent, 350);
+    }
+  }
+
+  function cloudIsTyping() {
+    const ae = document.activeElement;
+    if (!ae || ae === document.body) return false;
+    const tag = ae.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  }
+
+  function cloudScheduleFlush() {
+    if (CLOUD.flushTimer) return;
+    CLOUD.idleTicks = 0;
+    CLOUD.flushTimer = setInterval(() => {
+      if (!CLOUD.pendingRender) { clearInterval(CLOUD.flushTimer); CLOUD.flushTimer = null; return; }
+      if (cloudIsTyping() || ui.quiz) { CLOUD.idleTicks = 0; return; }
+      CLOUD.idleTicks++;
+      if (CLOUD.idleTicks < 3) return; /* انتظر قليلاً حتى لا نقاطع نقر المستخدم */
+      CLOUD.pendingRender = false;
+      clearInterval(CLOUD.flushTimer); CLOUD.flushTimer = null;
+      if (session) renderApp(); else renderLogin();
+    }, 600);
+  }
+
+  function cloudAfterData() {
+    if (ui.quiz) return; /* لا نقاطع اختبار الطالب الجاري */
+    if (cloudIsTyping()) {
+      CLOUD.pendingRender = true;
+      cloudScheduleFlush();
+      return;
+    }
+    CLOUD.pendingRender = false;
+    if (session) renderApp(); else renderLogin();
+  }
+
+  function cloudMaybeSeed() {
+    if (!CLOUD.docMissing || CLOUD.seeded || !canEditContent() || !localHasContent()) return;
+    CLOUD.seeded = true;
+    cloudPushContent();
+  }
+
+  function cloudInit() {
+    if (typeof firebase === 'undefined') {
+      cloudSetStatus('off', '⚠️ وضع محلي (تعذر تحميل قاعدة البيانات)');
+      return;
+    }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      CLOUD.fs = firebase.firestore();
+      try { CLOUD.fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) { /* ignore */ }
+    } catch (e) {
+      cloudSetStatus('off', '⚠️ وضع محلي (تعذر الاتصال بقاعدة البيانات)');
+      return;
+    }
+    CLOUD.ready = true;
+    cloudSetStatus('connecting', '☁️ جاري الاتصال بقاعدة البيانات...');
+
+    const contentRef = CLOUD.fs.collection('rafiq_meta').doc('content');
+    contentRef.onSnapshot((snap) => {
+      cloudSetStatus('ok');
+      if (snap.exists) {
+        const d = snap.data() || {};
+        CONTENT_FIELDS.forEach((k) => { if (d[k] !== undefined && d[k] !== null) db[k] = d[k]; });
+        db.settings = { ...blankDb().settings, ...(db.settings || {}) };
+        if (!db.questionTypes || !db.questionTypes.length) db.questionTypes = DEFAULT_TYPES.map((t) => ({ ...t }));
+        saveLocal();
+        cloudAfterData();
+      } else {
+        CLOUD.docMissing = true;
+        cloudMaybeSeed();
+      }
+    }, () => {
+      cloudSetStatus('off', '⚠️ وضع محلي (تعذر الاتصال بقاعدة البيانات)');
+    });
+
+    CLOUD.fs.collection('rafiq_attempts').onSnapshot((snap) => {
+      cloudSetStatus('ok');
+      let changed = false;
+      snap.forEach((doc) => {
+        const a = doc.data();
+        if (!a || !a.id) return;
+        CLOUD.synced.add(a.id);
+        if (!db.attempts.some((x) => x.id === a.id)) { db.attempts.push(a); changed = true; }
+      });
+      if (!CLOUD.pushedAttempts) {
+        CLOUD.pushedAttempts = true;
+        db.attempts.forEach((a) => { if (a && a.id && !CLOUD.synced.has(a.id)) cloudPushAttempt(a); });
+      }
+      if (changed) { saveLocal(); cloudAfterData(); }
+    }, () => {
+      cloudSetStatus('off', '⚠️ وضع محلي (تعذر تحميل النتائج)');
+    });
+  }
+
+  /* ---- PDF في قاعدة البيانات (Base64) ---- */
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => { const s = String(r.result || ''); resolve(s.slice(s.indexOf(',') + 1)); };
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+  function base64ToBlob(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime || 'application/pdf' });
+  }
+  const fileDocId = (key) => String(key).replace(':', '_');
+  async function cloudUploadFile(key, blob) {
+    if (!CLOUD.ready) return 'offline';
+    if (blob.size > PDF_CLOUD_MAX) return 'too_big';
+    try {
+      const data = await blobToBase64(blob);
+      await CLOUD.fs.collection('rafiq_files').doc(fileDocId(key)).set({ data, mime: blob.type || 'application/pdf', size: blob.size, updatedAt: Date.now() });
+      return 'ok';
+    } catch (e) { return 'error'; }
+  }
+  async function cloudGetFile(key) {
+    if (!CLOUD.ready) return null;
+    try {
+      const snap = await CLOUD.fs.collection('rafiq_files').doc(fileDocId(key)).get();
+      if (!snap.exists) return null;
+      const d = snap.data() || {};
+      if (!d.data) return null;
+      return base64ToBlob(d.data, d.mime);
+    } catch (e) { return null; }
+  }
+  async function cloudDeleteFile(key) {
+    if (!CLOUD.ready) return;
+    try { await CLOUD.fs.collection('rafiq_files').doc(fileDocId(key)).delete(); } catch (e) { /* ignore */ }
+  }
 
   /* ---- Trial mode & unlock by code ---- */
   const UNLOCK_KEY = 'rafiq_unlocks_v1';
@@ -772,10 +981,12 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     if (r === 'admin') {
       if (val('login-pass') !== (db.settings.adminPass || '1234')) return loginError('كلمة المرور غير صحيحة');
       setSession({ role: 'admin' });
+      cloudMaybeSeed();
     } else if (r === 'teacher') {
       const stageId = val('login-stage'), subjectId = val('login-subject');
       if (!stageId || !subjectId) return loginError('اختر المرحلة والمادة');
       setSession({ role: 'teacher', stageId, subjectId });
+      cloudMaybeSeed();
     } else {
       const name = val('login-name').trim();
       const codeVal = val('login-code').trim().toUpperCase();
@@ -977,8 +1188,12 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   async function openPdf(type, id) {
     const item = type === 'unit' ? unitById(id) : lessonById(id);
     if (!item || !item.pdf) return toast('لا يوجد ملف PDF');
-    const blob = await getFile(type + ':' + id);
-    if (!blob) return toast('الملف غير موجود على الجهاز');
+    let blob = await getFile(type + ':' + id);
+    if (!blob) {
+      blob = await cloudGetFile(type + ':' + id);
+      if (blob) putFile(type + ':' + id, blob);
+    }
+    if (!blob) return toast('الملف غير موجود');
     if (ui.pdfUrl) { try { URL.revokeObjectURL(ui.pdfUrl); } catch (e) { /* ignore */ } }
     ui.pdfUrl = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: 'application/pdf' }));
     const name = item.pdf.name || 'ملف.pdf';
@@ -1027,8 +1242,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
         </div>
       </div>
       <div class="card">
-        <div class="section-title">💾 التخزين المحلي</div>
-        <p class="muted">كل البيانات (المراحل، المواد، الوحدات، الدروس، الأسئلة، الأكواد، النتائج) محفوظة على هذا الجهاز. ملفات PDF محفوظة محلياً في قاعدة بيانات المتصفح. يعمل التطبيق بدون إنترنت بعد أول فتح.</p>
+        <div class="section-title">☁️ قاعدة البيانات المشتركة</div>
+        <p class="muted">المحتوى (المراحل، المواد، الوحدات، الدروس، الأسئلة، الأكواد) يُحفظ في قاعدة بيانات مشتركة ويظهر لكل الطلاب. نتائج اختبارات الطلاب تُحفظ في نفس القاعدة وتظهر للإداري والمعلم. ملفات PDF بحجم 700 كيلوبايت أو أقل تظهر للطلاب أيضاً، والملفات الأكبر تبقى على جهاز صاحبها. حالة الاتصال تظهر أسفل القائمة الجانبية.</p>
       </div>`;
   }
 
@@ -1611,13 +1826,17 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       if (f.type && f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast('اختر ملف PDF فقط');
       const ok = await putFile('unit:' + id, f);
       if (!ok) return toast('تعذر حفظ الملف');
+      const up = await cloudUploadFile('unit:' + id, f);
       u.pdf = { name: f.name, size: f.size };
+      ui._pdfNote = up === 'too_big' ? '⚠️ الملف أكبر من 700 كيلوبايت: محفوظ على جهازك فقط' : (up === 'ok' ? '' : '⚠️ الملف محفوظ على جهازك فقط');
     }
     if (!editing) db.units.push(u);
     ui.editingUnitId = null;
     ui._uSub = subjectId;
     openAcc(accKey('s', subjectId)); openAcc(accKey('u', id));
-    save(); renderApp(); toast(editing ? 'تم حفظ التعديل' : 'تم حفظ الوحدة');
+    save(); renderApp();
+    if (ui._pdfNote) { toast(ui._pdfNote); ui._pdfNote = ''; }
+    else toast(editing ? 'تم حفظ التعديل' : 'تم حفظ الوحدة');
   }
   function editUnit(id) { const u = unitById(id); if (!u) return; ui.editingUnitId = id; ui._uStage = u.stageId; ui._uSub = u.subjectId; ui.contentTab = 'units'; openAcc(accKey('s', u.subjectId)); openAcc(accKey('u', id)); renderApp(); window.scrollTo(0, 0); }
   function cancelUnitEdit() { ui.editingUnitId = null; renderApp(); }
@@ -1626,6 +1845,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     if (!confirm(`حذف وحدة «${u.name}»؟ سيتم حذف دروسها وأسئلتها وملفاتها.`)) return;
     delFile('unit:' + id);
     db.lessons.filter((l) => l.unitId === id).forEach((l) => delFile('lesson:' + l.id));
+    cloudDeleteFile('unit:' + id);
+    db.lessons.filter((l) => l.unitId === id).forEach((l) => cloudDeleteFile('lesson:' + l.id));
     db.lessons = db.lessons.filter((l) => l.unitId !== id);
     db.questions = db.questions.filter((q) => q.unitId !== id);
     db.units = db.units.filter((x) => x.id !== id);
@@ -1650,12 +1871,16 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       if (f.type && f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast('اختر ملف PDF فقط');
       const ok = await putFile('lesson:' + id, f);
       if (!ok) return toast('تعذر حفظ الملف');
+      const up = await cloudUploadFile('lesson:' + id, f);
       l.pdf = { name: f.name, size: f.size };
+      ui._pdfNote = up === 'too_big' ? '⚠️ الملف أكبر من 700 كيلوبايت: محفوظ على جهازك فقط' : (up === 'ok' ? '' : '⚠️ الملف محفوظ على جهازك فقط');
     }
     if (!editing) db.lessons.push(l);
     ui.editingLessonId = null;
     openAcc(accKey('s', subjectId)); openAcc(accKey('u', unitId));
-    save(); renderApp(); toast(editing ? 'تم حفظ التعديل' : 'تم حفظ الدرس');
+    save(); renderApp();
+    if (ui._pdfNote) { toast(ui._pdfNote); ui._pdfNote = ''; }
+    else toast(editing ? 'تم حفظ التعديل' : 'تم حفظ الدرس');
   }
   function editLesson(id) { const l = lessonById(id); if (!l) return; ui.editingLessonId = id; ui._lStage = l.stageId; ui._lSub = l.subjectId; ui._lUnit = l.unitId; ui.contentTab = 'lessons'; openAcc(accKey('s', l.subjectId)); openAcc(accKey('u', l.unitId)); renderApp(); window.scrollTo(0, 0); }
   function cancelLessonEdit() { ui.editingLessonId = null; renderApp(); }
@@ -1663,6 +1888,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const l = lessonById(id); if (!l) return;
     if (!confirm(`حذف درس «${l.name}»؟ سيتم حذف أسئلته وملفه.`)) return;
     delFile('lesson:' + id);
+    cloudDeleteFile('lesson:' + id);
     db.questions = db.questions.filter((q) => q.lessonId !== id);
     db.lessons = db.lessons.filter((x) => x.id !== id);
     if (ui.editingLessonId === id) ui.editingLessonId = null;
@@ -1679,10 +1905,14 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       if (f.type && f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast('اختر ملف PDF فقط');
       const ok = await putFile(type + ':' + id, f);
       if (!ok) return toast('تعذر حفظ الملف');
+      const up = await cloudUploadFile(type + ':' + id, f);
       const obj = type === 'unit' ? unitById(id) : lessonById(id);
       if (!obj) return;
       obj.pdf = { name: f.name, size: f.size };
-      save(); renderApp(); toast('تم رفع ملف PDF');
+      save(); renderApp();
+      if (up === 'too_big') toast('⚠️ الملف أكبر من 700 كيلوبايت: محفوظ على جهازك فقط');
+      else if (up === 'ok') toast('تم رفع ملف PDF');
+      else toast('⚠️ الملف محفوظ على جهازك فقط');
     };
     inp.click();
   }
@@ -1691,6 +1921,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const obj = type === 'unit' ? unitById(id) : lessonById(id);
     if (!obj) return;
     delFile(type + ':' + id);
+    cloudDeleteFile(type + ':' + id);
     delete obj.pdf;
     save(); renderApp(); toast('تم حذف الملف');
   }
@@ -2596,6 +2827,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     resetNav();
     bindShell();
     if (session) renderApp(); else renderLogin();
+    cloudInit();
   }
 
   /* expose functions used in inline handlers */

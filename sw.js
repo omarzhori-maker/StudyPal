@@ -1,4 +1,4 @@
-const CACHE = 'rafiq-pwa-v4';
+const CACHE = 'rafiq-pwa-v5';
 const SHELL = [
   './',
   './index.html',
