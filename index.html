@@ -216,6 +216,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 textarea { resize: vertical; min-height: 70px; }
 input[type="file"] { font-size: .82rem; width: 100%; }
 .form-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .85rem; }
+  .split-progress { margin-top: .8rem; }
+  .split-track { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .split-fill { height: 100%; width: 0%; background: #16a34a; border-radius: 999px; transition: width .2s; }
+  .split-label { margin-top: .35rem; font-size: .88rem; color: #15803d; font-weight: 600; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
@@ -2064,6 +2068,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
           ${books.length ? '<button class="btn btn-primary" type="button" onclick="splitPdfToLessons()">✂️ تقسيم وحفظ</button>' : ''}
           ${anyPages ? '<button class="btn btn-outline" type="button" onclick="clearLessonPages()">🧹 تصفير الأرقام</button>' : ''}
         </div>
+        ${ui._splitProg ? `<div class="split-progress" id="split-progress"><div class="split-track"><div class="split-fill" id="split-fill" style="width:${ui._splitProg.pct}%"></div></div><div class="split-label" id="split-label">${esc(ui._splitProg.text)}</div></div>` : ''}
         ${rows}
         ${noPagesNote}
         ${ui._splitLog ? `<div class="muted" style="margin-top:.6rem;white-space:pre-line">${esc(ui._splitLog)}</div>` : ''}
@@ -2145,6 +2150,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     ui._splitBooks = books;
     ui._split = { name: books[0].name, count: books[0].count };
     ui._splitLog = '';
+    ui._splitProg = null;
     renderApp();
     toast(books.length === 1 ? `الملف فيه ${books[0].count} صفحة` : `تمت قراءة ${books.length} ملفات. اختر لكل وحدة كتابها.`);
   }
@@ -2173,7 +2179,16 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     let PDFLib;
     try { PDFLib = await loadPdfLib(); }
     catch (e) { return toast('تعذر تحميل قارئ PDF، تحقق من الاتصال بالإنترنت'); }
-    let done = 0, localOnly = 0, failed = 0;
+    const setProg = (pct, text) => {
+      ui._splitProg = { pct, text };
+      const fill = document.getElementById('split-fill');
+      const lbl = document.getElementById('split-label');
+      if (fill) fill.style.width = pct + '%';
+      if (lbl) lbl.textContent = text;
+    };
+    ui._splitProg = { pct: 0, text: 'جاري التقسيم... 0%' };
+    renderApp();
+    let done = 0, localOnly = 0, failed = 0, processed = 0;
     const srcCache = {};
     for (const it of list) {
       try {
@@ -2200,7 +2215,11 @@ input[type="file"] { font-size: .82rem; width: 100%; }
         it.lesson.toPage = String(it.to);
         done++;
       } catch (e) { failed++; }
+      processed++;
+      const pct = Math.round((processed / list.length) * 100);
+      setProg(pct, `جاري التقسيم... ${pct}%`);
     }
+    setProg(100, 'انتهى \u2713');
     ui._splitLog = `تم تقسيم ${done} درساً من ${books.length > 1 ? books.length + ' كتب' : books[0].count + ' صفحة'}.` +
       (bad ? `\n⚠️ ${bad} درس بأرقام صفحات غير صحيحة، لم يُقسم.` : '') +
       (localOnly ? `\n⚠️ ${localOnly} ملف تعذر رفعه للسحابة: محفوظ على جهازك فقط.` : '') +
