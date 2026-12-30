@@ -354,6 +354,18 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 .lesson-row .l-name { font-weight: 700; font-size: .92rem; }
 .lesson-row .l-meta { font-size: .78rem; color: var(--muted); }
 .pill-num { background: var(--primary); color: #fff; border-radius: 999px; min-width: 26px; height: 26px; padding: 0 .4rem; display: inline-grid; place-items: center; font-size: .78rem; font-weight: 800; flex-shrink: 0; }
+/* unit number: rounded square with a warm gradient so it is clearly different from lesson circles */
+.pill-unit { min-width: 36px; height: 36px; padding: 0 .55rem; border-radius: 11px; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #fff; font-size: 1rem; font-weight: 900; letter-spacing: .02em; box-shadow: 0 3px 9px rgba(234, 88, 12, .35), inset 0 1px 0 rgba(255, 255, 255, .4); }
+/* lesson numbers: soft blue circles to keep the unit number dominant */
+.lesson-row .pill-num { background: var(--primary-soft); color: var(--primary-dark); box-shadow: inset 0 0 0 1px #c9dcf8; font-size: .82rem; }
+/* mobile PDF card (replaces the broken PDF iframe on phones) */
+.pdf-m-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; padding: .8rem .3rem; }
+.pdf-m-ico { width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(160deg, #e8f0fc, #d3e2fb); box-shadow: inset 0 0 0 1px #c9dcf8; display: grid; place-items: center; font-size: 2.1rem; }
+.pdf-m-name { font-weight: 800; font-size: 1rem; color: var(--primary-dark); word-break: break-word; }
+.pdf-m-hint { font-size: .87rem; color: var(--muted); max-width: 24rem; }
+.pdf-m-actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; width: 100%; margin-top: .3rem; }
+.pdf-m-actions .btn { flex: 1; min-width: 9rem; padding: .7rem 1rem; text-decoration: none; }
+.pdf-m-note { font-size: .76rem; color: var(--muted); background: #f8fafc; border: 1px dashed var(--border); border-radius: 10px; padding: .45rem .7rem; margin-top: .2rem; max-width: 26rem; }
 
 /* ============ Responsive ============ */
 @media (max-width: 900px) {
@@ -402,6 +414,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 .acc-item.locked { background: #f8fafc; }
 .acc-item.locked .acc-title { color: var(--muted); }
 .acc-item.locked .pill-num { background: #94a3b8; }
+.acc-item.locked .pill-unit { box-shadow: none; }
 .acc-locked-body { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; padding: 1rem .5rem .85rem; }
 .acc-locked-ico { font-size: 1.8rem; }
 .acc-locked-text { font-size: .88rem; color: var(--muted); max-width: 34rem; }
@@ -1183,6 +1196,23 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   function closeModal() {
     $('modal-root').innerHTML = '';
     if (ui.pdfUrl) { try { URL.revokeObjectURL(ui.pdfUrl); } catch (e) { /* ignore */ } ui.pdfUrl = null; }
+    ui.pdfFile = null;
+  }
+
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+      !!(window.matchMedia && window.matchMedia('(max-width: 700px)').matches && window.matchMedia('(pointer: coarse)').matches);
+  }
+  function fmtBytes(n) {
+    if (n == null) return '';
+    if (n < 1024) return n + ' بايت';
+    if (n < 1048576) return Math.round(n / 1024) + ' كيلوبايت';
+    return (n / 1048576).toFixed(1) + ' ميجابايت';
+  }
+  async function sharePdf() {
+    if (!ui.pdfFile) return;
+    try { await navigator.share({ files: [ui.pdfFile], title: ui.pdfFile.name }); }
+    catch (e) { if (e && e.name === 'AbortError') return; toast('تعذر الفتح المباشر — اضغط «تنزيل» ثم افتح الملف من التنزيلات'); }
   }
 
   async function openPdf(type, id) {
@@ -1195,8 +1225,28 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     }
     if (!blob) return toast('الملف غير موجود');
     if (ui.pdfUrl) { try { URL.revokeObjectURL(ui.pdfUrl); } catch (e) { /* ignore */ } }
-    ui.pdfUrl = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: 'application/pdf' }));
     const name = item.pdf.name || 'ملف.pdf';
+    const file = new File([blob], name, { type: blob.type || 'application/pdf' });
+    ui.pdfFile = file;
+    ui.pdfUrl = URL.createObjectURL(file);
+    if (isMobileDevice()) {
+      // Phones cannot show a PDF inside an iframe. Give a direct open button that hands
+      // the file to the phone's PDF app, plus a normal download fallback.
+      const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      openModal('📄 ' + esc(name),
+        `<div class="pdf-m-card">
+          <div class="pdf-m-ico">📄</div>
+          <div class="pdf-m-name">${esc(name)}</div>
+          ${blob.size ? `<div class="muted">${fmtBytes(blob.size)}</div>` : ''}
+          <div class="pdf-m-hint">اضغط «فتح الملف» ليُعرض الملف بتطبيق PDF على هاتفك.</div>
+          <div class="pdf-m-actions">
+            <a class="btn btn-primary" href="${ui.pdfUrl}" ${canShare ? 'onclick="sharePdf();return false;"' : `download="${esc(name)}"`}>📖 فتح الملف</a>
+            <a class="btn btn-outline" href="${ui.pdfUrl}" download="${esc(name)}">⬇️ تنزيل</a>
+          </div>
+          <div class="pdf-m-note">إذا لم يفتح الملف تلقائياً، اضغط «تنزيل» ثم افتحه من قائمة التنزيلات في هاتفك.</div>
+        </div>`);
+      return;
+    }
     openModal('📄 ' + esc(name),
       `<iframe class="pdf-frame" style="flex:1;min-height:65vh" src="${ui.pdfUrl}" title="PDF"></iframe>`,
       `<a class="btn btn-outline btn-sm" href="${ui.pdfUrl}" target="_blank" rel="noopener">فتح في تبويب جديد</a>
@@ -2197,7 +2247,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     return `<div class="acc acc-item ${open ? 'open' : ''}">
       <div class="acc-head">
         <button class="acc-toggle" type="button" onclick="toggleAcc('${key}')">
-          <span class="pill-num">${esc(u.number)}</span>
+          <span class="pill-num pill-unit">${esc(u.number)}</span>
           <span class="acc-text"><span class="acc-title">${esc(u.name)}</span>
             <span class="acc-sub">${esc(stageName(u.stageId))} • ${lessons.length} درس</span></span>
           <span class="acc-caret">▾</span>
@@ -2927,7 +2977,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     return `<div class="acc acc-item ${open ? 'open' : ''} ${locked ? 'locked' : ''}">
       <div class="acc-head">
         <button class="acc-toggle" type="button" onclick="toggleAcc('${key}')">
-          <span class="pill-num">${locked ? '🔒' : esc(u.number)}</span>
+          <span class="pill-num pill-unit">${locked ? '🔒' : esc(u.number)}</span>
           <span class="acc-text"><span class="acc-title">${esc(u.name)}</span>
             <span class="acc-sub">${locked ? 'مقفلة — تفتح بكود التفعيل' : `${esc(stageName(u.stageId))} • ${lessons.length} درس`}</span></span>
           <span class="acc-caret">▾</span>
@@ -3288,7 +3338,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 
   /* expose functions used in inline handlers */
   Object.assign(window, {
-    loginPickRole, loginSubmit, logout, go, toggleDrawer, closeModal, openPdf, copyText,
+    loginPickRole, loginSubmit, logout, go, toggleDrawer, closeModal, openPdf, sharePdf, copyText,
     generateCode, genSubjectCode, deleteCode, showCodeModal,
     saveStage, editStage, cancelStageEdit, deleteStage,
     previewIcon, pickEmoji, renderSubjectStagePreview, saveSubject, editSubject, cancelSubjectEdit, deleteSubject,
