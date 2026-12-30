@@ -1103,6 +1103,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       ui.student = s.student;
       ui.quiz = s.quiz;
       ui.editingQuestionId = null;
+      ui._scrollTop = true;
       renderApp();
     } else {
       if (ui.sidebarOpen) toggleDrawer(false);
@@ -1112,6 +1113,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 
   function go(page) {
     if (ui.page && ui.page !== page) pushNav();
+    ui._scrollTop = true;
     ui.page = page;
     toggleDrawer(false);
     if (page === 's-home') { ui.student = { subjectId: null, unitId: null, lessonId: null }; ui.quiz = null; }
@@ -1175,9 +1177,13 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const def = PAGE_DEFS[ui.page];
     $('page-title').textContent = def.title;
     $('page-subtitle').textContent = typeof def.sub === 'function' ? def.sub() : def.sub;
+    // Keep the scroll position when the same page re-renders (open/close a unit).
+    // Only a page change (go/back/open lesson) sets ui._scrollTop.
+    const keepY = ui._scrollTop ? 0 : (window.scrollY || 0);
     $('content').innerHTML = def.render();
     toggleDrawer(false);
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepY);
+    ui._scrollTop = false;
   }
 
   /* ============================================================
@@ -1218,20 +1224,33 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   async function openPdf(type, id) {
     const item = type === 'unit' ? unitById(id) : lessonById(id);
     if (!item || !item.pdf) return toast('لا يوجد ملف PDF');
+    // On a phone, open the PDF in a new tab right away (inside the tap) so the
+    // phone's PDF viewer shows it with its own download button.
+    const mobile = isMobileDevice();
+    let popup = null;
+    if (mobile) {
+      try {
+        popup = window.open('', '_blank');
+        if (popup) popup.document.write('<!doctype html><html dir="rtl"><meta charset="utf-8"><title>جارٍ فتح الملف…</title><body style="font-family:sans-serif;text-align:center;padding:3rem;color:#0f4699">جارٍ فتح الملف…</body></html>');
+      } catch (e) { popup = null; }
+    }
     let blob = await getFile(type + ':' + id);
     if (!blob) {
       blob = await cloudGetFile(type + ':' + id);
       if (blob) putFile(type + ':' + id, blob);
     }
-    if (!blob) return toast('الملف غير موجود');
+    if (!blob) { if (popup && !popup.closed) { try { popup.close(); } catch (e) { /* ignore */ } } return toast('الملف غير موجود'); }
     if (ui.pdfUrl) { try { URL.revokeObjectURL(ui.pdfUrl); } catch (e) { /* ignore */ } }
     const name = item.pdf.name || 'ملف.pdf';
     const file = new File([blob], name, { type: blob.type || 'application/pdf' });
     ui.pdfFile = file;
     ui.pdfUrl = URL.createObjectURL(file);
-    if (isMobileDevice()) {
-      // Phones cannot show a PDF inside an iframe. Give a direct open button that hands
-      // the file to the phone's PDF app, plus a normal download fallback.
+    if (mobile) {
+      // Prefer the new tab: the phone opens its own PDF viewer with a download button.
+      if (popup && !popup.closed) {
+        try { popup.location.replace(ui.pdfUrl); return; } catch (e) { /* fall back to the card */ }
+      }
+      // Popup blocked (or failed): show the open/download card instead.
       const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
       openModal('📄 ' + esc(name),
         `<div class="pdf-m-card">
@@ -2994,12 +3013,12 @@ input[type="file"] { font-size: .82rem; width: 100%; }
           return `<div class="lesson-row">
             <div style="display:flex;align-items:center;gap:.5rem;min-width:0">
               <span class="pill-num">${esc(l.number)}</span>
-              <div style="min-width:0"><div class="l-name">${esc(l.name)}</div>
+              <div style="min-width:0"><div class="l-name" style="${l.pdf ? 'cursor:pointer' : ''}" ${l.pdf ? `onclick="openLesson('${l.id}')"` : ''}>${esc(l.name)}</div>
                 <div class="l-meta">${qCount} سؤال ${l.pdf ? '• 📄 ملف PDF' : ''}</div></div>
             </div>
             <div class="item-actions">
-              ${l.pdf ? `<button class="btn btn-outline btn-sm" type="button" onclick="openPdf('lesson','${l.id}')">📄 الدرس</button>` : ''}
-              <button class="btn btn-primary btn-sm" type="button" onclick="openStudentLesson('${l.id}')">فتح الدرس ←</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="openLesson('${l.id}')">${l.pdf ? '📄 فتح الدرس' : 'فتح الدرس ←'}</button>
+              ${l.pdf ? `<button class="btn btn-outline btn-sm" type="button" onclick="openStudentLesson('${l.id}')">📝 الاختبار</button>` : ''}
             </div>
           </div>`;
         }).join('') : '<div class="acc-empty">لا توجد دروس في هذه الوحدة بعد.</div>')}
@@ -3011,7 +3030,13 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     navBack(() => { ui.student.lessonId = null; ui.quiz = null; });
   }
 
-  function openStudentLesson(id) { pushNav(); ui.student.lessonId = id; ui.quiz = null; renderApp(); }
+  function openStudentLesson(id) { pushNav(); ui.student.lessonId = id; ui.quiz = null; ui._scrollTop = true; renderApp(); }
+  // Tapping a lesson opens its PDF directly; lessons without a PDF open the quiz page.
+  function openLesson(id) {
+    const l = lessonById(id);
+    if (l && l.pdf) return openPdf('lesson', id);
+    openStudentLesson(id);
+  }
 
   function attemptMine(a) {
     if (!session) return false;
@@ -3344,7 +3369,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     previewIcon, pickEmoji, renderSubjectStagePreview, saveSubject, editSubject, cancelSubjectEdit, deleteSubject,
     onUnitStageChange, saveUnit, editUnit, cancelUnitEdit, deleteUnit,
     onLessonStageChange, onLessonSubjectChange, onLessonUnitChange, saveLesson, editLesson, cancelLessonEdit, deleteLesson,
-    promptPdf, removePdf, renderQList, toggleAcc,
+    promptPdf, removePdf, renderQList, toggleAcc, openLesson,
     onImportStageChange, importUnitsXlsx, downloadUnitsTemplate,
     onSplitStageChange, onSplitSubjectChange, setUnitBook, clearLessonPages, readSplitPdf, splitPdfToLessons,
     addType, deleteType, addOptRow, onQTypeChange, onQStageChange, onQSubjectChange, onQUnitChange, saveQuestion, editQuestion, cancelQuestionEdit, deleteQuestion,
