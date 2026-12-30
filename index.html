@@ -471,7 +471,6 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   <div id="toast" class="toast"></div>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script>
 /* رفيق الدراسة - تطبيق بثلاث واجهات: الإداري، المعلم، الطالب - متصل بقاعدة بيانات مشتركة */
 (function () {
@@ -555,8 +554,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
      قاعدة البيانات المشتركة (Firebase Firestore)
      - rafiq_meta/content : المحتوى والإعدادات والأكواد (يشترك فيه كل الطلاب)
      - rafiq_attempts/{id} : محاولات اختبارات الطلاب
-     - rafiq_files/{key} : ملفات PDF الصغيرة (700 كيلوبايت أو أقل) داخل Firestore
-     - Firebase Storage : ملفات PDF الأكبر من 700 كيلوبايت (rafiq_files/{key}.pdf)
+     - rafiq_files/{key} : بيانات ملفات PDF. الملف الكبير يُقسَّم إلى أجزاء داخل المجموعة نفسها
+       باسم {key}_p0 و {key}_p1 ... لأن حد المستند الواحد في Firestore هو 1 ميغابايت.
      ============================================================ */
   const FIREBASE_CONFIG = {
     apiKey: 'AIzaSyCmx9LBeKws3WjGunGteAgPDyc6G7CKC5Y',
@@ -567,9 +566,9 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     appId: '1:596468674695:web:19bd71b7fe78e9d7810822'
   };
   const CONTENT_FIELDS = ['settings', 'stages', 'subjects', 'units', 'lessons', 'questionTypes', 'questions', 'codes'];
-  const PDF_CLOUD_MAX = 700 * 1024; /* حد Firestore (Base64) */
-  const PDF_STORAGE_MAX = 50 * 1024 * 1024; /* حد Firebase Storage للملف الواحد */
-  const CLOUD = { ready: false, fs: null, st: null, synced: new Set(), contentTimer: null, pendingRender: false, seeded: false, pushedAttempts: false, flushTimer: null, idleTicks: 0 };
+  const PDF_CLOUD_MAX = 50 * 1024 * 1024; /* حد الملف الواحد */
+  const PDF_CHUNK_CHARS = 600000; /* حجم كل جزء من Base64 (أصغر من حد مستند Firestore) */
+  const CLOUD = { ready: false, fs: null, synced: new Set(), contentTimer: null, pendingRender: false, seeded: false, pushedAttempts: false, flushTimer: null, idleTicks: 0 };
 
   function cloudSetStatus(state, text) {
     const el = $('sync-pill');
@@ -667,7 +666,6 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     try {
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       CLOUD.fs = firebase.firestore();
-      try { if (firebase.storage) CLOUD.st = firebase.storage(); } catch (e) { CLOUD.st = null; }
       try { CLOUD.fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) { /* ignore */ }
     } catch (e) {
       cloudSetStatus('off', '⚠️ وضع محلي (تعذر الاتصال بقاعدة البيانات)');
@@ -731,35 +729,45 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   const fileDocId = (key) => String(key).replace(':', '_');
   async function cloudUploadFile(key, blob) {
     if (!CLOUD.ready) return 'offline';
+    if (blob.size > PDF_CLOUD_MAX) return 'too_big';
     const id = fileDocId(key);
     const mime = blob.type || 'application/pdf';
-    if (blob.size > PDF_CLOUD_MAX) {
-      /* الملف أكبر من حد Firestore: يُرفع إلى Firebase Storage */
-      if (!CLOUD.st || blob.size > PDF_STORAGE_MAX) return 'too_big';
-      try {
-        const path = 'rafiq_files/' + id + '.pdf';
-        await CLOUD.st.ref(path).put(blob, { contentType: mime });
-        await CLOUD.fs.collection('rafiq_files').doc(id).set({ storagePath: path, mime, size: blob.size, updatedAt: Date.now() });
-        return 'ok';
-      } catch (e) { return 'error'; }
-    }
     try {
       const data = await blobToBase64(blob);
-      await CLOUD.fs.collection('rafiq_files').doc(id).set({ data, mime, size: blob.size, updatedAt: Date.now() });
+      const chunks = [];
+      for (let i = 0; i < data.length; i += PDF_CHUNK_CHARS) chunks.push(data.slice(i, i + PDF_CHUNK_CHARS));
+      if (!chunks.length) chunks.push('');
+      const ref = CLOUD.fs.collection('rafiq_files').doc(id);
+      const oldSnap = await ref.get().catch(() => null);
+      const oldParts = oldSnap && oldSnap.exists ? (Number((oldSnap.data() || {}).parts) || 0) : 0;
+      /* نرفع الأجزاء أولًا ثم نحفظ البيانات الأساسية، حتى لا يبقى ملف ناقص */
+      for (let i = 0; i < chunks.length; i++) {
+        await CLOUD.fs.collection('rafiq_files').doc(id + '_p' + i).set({ key: id, i, d: chunks[i] });
+      }
+      await ref.set({ parts: chunks.length, mime, size: blob.size, updatedAt: Date.now() });
+      for (let i = chunks.length; i < oldParts; i++) {
+        await CLOUD.fs.collection('rafiq_files').doc(id + '_p' + i).delete().catch(() => {});
+      }
       return 'ok';
     } catch (e) { return 'error'; }
   }
   async function cloudGetFile(key) {
     if (!CLOUD.ready) return null;
     try {
-      const snap = await CLOUD.fs.collection('rafiq_files').doc(fileDocId(key)).get();
+      const id = fileDocId(key);
+      const snap = await CLOUD.fs.collection('rafiq_files').doc(id).get();
       if (!snap.exists) return null;
       const d = snap.data() || {};
       if (d.data) return base64ToBlob(d.data, d.mime);
-      if (d.storagePath && CLOUD.st) {
-        try { return await CLOUD.st.ref(d.storagePath).getBlob(); } catch (e) { return null; }
+      const parts = Number(d.parts) || 0;
+      if (!parts) return null;
+      let b64 = '';
+      for (let i = 0; i < parts; i++) {
+        const p = await CLOUD.fs.collection('rafiq_files').doc(id + '_p' + i).get();
+        if (!p.exists) return null;
+        b64 += (p.data() || {}).d || '';
       }
-      return null;
+      return base64ToBlob(b64, d.mime);
     } catch (e) { return null; }
   }
   async function cloudDeleteFile(key) {
@@ -769,7 +777,10 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       const ref = CLOUD.fs.collection('rafiq_files').doc(id);
       const snap = await ref.get().catch(() => null);
       const d = snap && snap.exists ? (snap.data() || {}) : {};
-      if (d.storagePath && CLOUD.st) { try { await CLOUD.st.ref(d.storagePath).delete(); } catch (e) { /* ignore */ } }
+      const parts = Number(d.parts) || 0;
+      for (let i = 0; i < parts; i++) {
+        await CLOUD.fs.collection('rafiq_files').doc(id + '_p' + i).delete().catch(() => {});
+      }
       await ref.delete();
     } catch (e) { /* ignore */ }
   }
