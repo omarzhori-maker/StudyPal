@@ -249,6 +249,14 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 .stat-card b { display: block; font-size: 1.35rem; line-height: 1.1; color: var(--primary-dark); }
 .stat-card span { font-size: .78rem; color: var(--muted); }
 
+.sd-list { display: flex; flex-direction: column; gap: .7rem; }
+.sd-stage { border: 1px solid var(--border); border-radius: 12px; padding: .8rem .9rem; background: #f8fafc; }
+.sd-head { display: flex; gap: .65rem; align-items: flex-start; }
+.sd-subs { margin-top: .6rem; padding-top: .55rem; border-top: 1px dashed #cbd5e1; display: flex; flex-direction: column; gap: .45rem; }
+.sd-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: .45rem .6rem; }
+.sd-sub-name { font-weight: 700; font-size: .9rem; word-break: break-word; }
+.sd-sub .chips { margin-top: 0; }
+
 .tabs { display: flex; gap: .35rem; background: #e2e8f0; padding: .3rem; border-radius: 12px; margin-bottom: .85rem; overflow-x: auto; }
 .tab-btn { flex: 1; border: none; background: transparent; padding: .5rem .7rem; border-radius: 9px; font-weight: 700; font-size: .88rem; color: #475569; white-space: nowrap; }
 .tab-btn.active { background: #fff; color: var(--primary-dark); box-shadow: var(--shadow); }
@@ -1327,11 +1335,61 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       ['codes', '🔑 توليد كود'], ['stages', '🏫 إضافة مرحلة'], ['subjects', '📘 إضافة مادة'],
       ['units', '📑 إضافة وحدة أو درس'], ['questions', '❓ إضافة سؤال']
     ];
+    const stageCards = sortedStages().map((st) => {
+      const subs = db.subjects.filter((s) => (s.stageIds || []).includes(st.id)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      const subIds = subs.map((s) => s.id);
+      const units = db.units.filter((u) => u.stageId === st.id);
+      const lessons = db.lessons.filter((l) => l.stageId === st.id);
+      const questions = db.questions.filter((q) => q.stageId === st.id || subIds.includes(q.subjectId));
+      const codes = db.codes.filter((c) => c.scope === 'stage' && c.stageId === st.id);
+      const pdfs = units.filter((u) => u.pdf).length + lessons.filter((l) => l.pdf).length;
+      const attempts = db.attempts.filter((a) => a.stageId === st.id || subIds.includes(a.subjectId));
+      const subRows = subs.map((s) => {
+        const u = units.filter((x) => x.subjectId === s.id);
+        const l = lessons.filter((x) => x.subjectId === s.id);
+        const q = questions.filter((x) => x.subjectId === s.id);
+        const p = u.filter((x) => x.pdf).length + l.filter((x) => x.pdf).length;
+        const c = db.codes.filter((x) => x.scope === 'subject' && x.subjectId === s.id).length;
+        return `<div class="sd-sub">
+          <div class="sd-sub-name">${esc(s.icon || '📘')} ${esc(s.name)}</div>
+          <div class="chips">
+            <span class="chip">${u.length} وحدة</span>
+            <span class="chip">${l.length} درس</span>
+            <span class="chip">${q.length} سؤال</span>
+            ${p ? `<span class="chip info">${p} PDF</span>` : ''}
+            ${c ? `<span class="chip warn">${c} كود</span>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="sd-stage">
+        <div class="sd-head">
+          <div class="item-ico order">${esc(st.order)}</div>
+          <div style="min-width:0">
+            <div class="item-title">${esc(st.name)} <span class="chip primary" style="direction:ltr;display:inline-block">${esc(st.code)}</span></div>
+            ${st.desc ? `<div class="item-sub">${esc(st.desc)}</div>` : ''}
+            <div class="chips">
+              <span class="chip primary">${subs.length} مادة</span>
+              <span class="chip">${units.length} وحدة</span>
+              <span class="chip">${lessons.length} درس</span>
+              <span class="chip">${questions.length} سؤال</span>
+              <span class="chip">${codes.length} كود مرحلة</span>
+              <span class="chip info">${pdfs} PDF</span>
+              <span class="chip ok">${attempts.length} محاولة</span>
+            </div>
+          </div>
+        </div>
+        ${subs.length ? `<div class="sd-subs">${subRows}</div>` : '<div class="hint" style="margin-top:.55rem">لا توجد مواد مرتبطة بهذه المرحلة بعد.</div>'}
+      </div>`;
+    }).join('');
     return `
       <div class="stats-grid">
         ${stats.map((s) => `<div class="stat-card"><div class="s-ico">${s[0]}</div><div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('')}
       </div>
       <div class="card" style="margin-top:1rem">
+        <div class="section-title">🏫 تفصيل المحتوى حسب المرحلة <span class="count">${db.stages.length}</span></div>
+        ${db.stages.length ? `<div class="sd-list">${stageCards}</div>` : '<div class="empty"><span class="e-ico">🏫</span>لا توجد مراحل بعد. أضف مرحلة من «المراحل والصفوف».</div>'}
+      </div>
+      <div class="card">
         <div class="section-title">⚡ إجراءات سريعة</div>
         <div class="form-actions" style="margin-top:0">
           ${quick.map((q) => `<button class="btn btn-soft" type="button" onclick="go('${q[0]}')">${q[1]}</button>`).join('')}
@@ -1924,6 +1982,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
       break;
     }
     if (cols.uName < 0 && cols.lName < 0) return toast('لم أجد أعمدة «اسم الوحدة» و«اسم الدرس» في الملف');
+    rememberSplitTarget(stageId, subjectId);
+    ui._split = null; ui._splitFile = null; ui._splitBooks = null; ui._spUnitBook = {}; ui._splitLog = ''; ui._splitProg = null;
     const numOf = (x) => { const n = parseInt(x.number, 10); return isNaN(n) ? 0 : n; };
     const maxUnit = () => db.units.filter((x) => x.stageId === stageId && x.subjectId === subjectId).reduce((m, x) => Math.max(m, numOf(x)), 0);
     let lastUnit = null;
@@ -2001,14 +2061,24 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   }
 
   /* --- Split one PDF book into lesson files by page numbers --- */
+  function rememberSplitTarget(stageId, subjectId) {
+    if (stageId) ui._spStage = stageId;
+    if (subjectId) ui._spSub = subjectId;
+    try { localStorage.setItem('rafiq_split_last', JSON.stringify({ stageId: ui._spStage || '', subjectId: ui._spSub || '' })); } catch (e) { /* ignore */ }
+  }
+
   function renderSplitPdfCard() {
     if (!db.stages.length || !db.subjects.length) return '';
     const hasPage = (l) => !!(l.fromPage || l.toPage);
     const stageWithPages = sortedStages().find((st) => db.lessons.some((l) => l.stageId === st.id && hasPage(l)));
-    const stId = ui._spStage || ui._impStage || (stageWithPages || sortedStages()[0]).id;
+    let lastT = {};
+    try { lastT = JSON.parse(localStorage.getItem('rafiq_split_last') || '{}') || {}; } catch (e) { lastT = {}; }
+    const lastSt = sortedStages().some((x) => x.id === lastT.stageId) ? lastT.stageId : '';
+    const stId = ui._spStage || ui._impStage || lastSt || (stageWithPages || sortedStages()[0]).id;
     const inStage = db.subjects.filter((s) => (s.stageIds || []).includes(stId));
     const subWithPages = inStage.find((s) => db.lessons.some((l) => l.stageId === stId && l.subjectId === s.id && hasPage(l)));
-    const subId = ui._spSub || (subWithPages || inStage[0] || {}).id || '';
+    const lastSub = (lastT.stageId === stId && inStage.some((s) => s.id === lastT.subjectId)) ? lastT.subjectId : '';
+    const subId = ui._spSub || ui._impSub || lastSub || (subWithPages || inStage[0] || {}).id || '';
     const books = ui._splitBooks || [];
     const anyLesson = db.lessons.some((l) => l.stageId === stId && l.subjectId === subId);
     const anyPages = db.lessons.some((l) => l.stageId === stId && l.subjectId === subId && hasPage(l));
@@ -2080,6 +2150,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     ui._spStage = st;
     fillSelect('split-subject', subjectOpts(st, ''), '');
     ui._spSub = val('split-subject');
+    rememberSplitTarget(st, ui._spSub);
     ui._split = null;
     ui._splitFile = null;
     ui._splitBooks = null;
@@ -2089,6 +2160,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 
   function onSplitSubjectChange() {
     ui._spSub = val('split-subject');
+    rememberSplitTarget(val('split-stage') || ui._spStage, ui._spSub);
     ui._splitBooks = null;
     ui._spUnitBook = {};
     renderApp();
@@ -2514,6 +2586,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     return `
       ${isAdmin ? renderTypesCard() : ''}
       ${renderQuestionForm(scope)}
+      ${renderImportQuestionsCard(scope)}
       <div class="card">
         <div class="section-title">❓ بنك الأسئلة <span class="count" id="q-count">0</span></div>
         <div class="filters" id="q-filters">
@@ -2562,6 +2635,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
             </div>
           </div>
           <div class="item-actions">
+            <button class="btn btn-outline btn-sm" type="button" onclick="downloadQuestionsTemplate('${t.id}')">⬇️ قالب Excel</button>
             <button class="btn btn-soft btn-sm" type="button" onclick="startAddOfType('${t.id}')">➕ إضافة سؤال</button>
             ${t.builtin ? '' : `<button class="btn btn-danger btn-sm" type="button" onclick="deleteType('${t.id}')">حذف</button>`}
           </div>
@@ -2881,6 +2955,272 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   function afterQuestionsMount() {
     if (ui.qScope) ui._qType = ui._qType || '';
     renderQList();
+  }
+
+  /* --- Excel templates & import for questions (one template per question kind) --- */
+  const Q_TEMPLATE_HEADERS = {
+    tf: ['نص السؤال', 'الإجابة الصحيحة (صح أو خطأ)', 'الشرح (اختياري)'],
+    single: ['نص السؤال', 'الخيار 1', 'الخيار 2', 'الخيار 3', 'الخيار 4', 'رقم الإجابة الصحيحة', 'الشرح (اختياري)'],
+    multi: ['نص السؤال', 'الخيار 1', 'الخيار 2', 'الخيار 3', 'الخيار 4', 'أرقام الإجابات الصحيحة (مثل 1,3)', 'الشرح (اختياري)'],
+    short: ['نص السؤال', 'الإجابة الصحيحة', 'الشرح (اختياري)']
+  };
+  const Q_TEMPLATE_HELP = {
+    tf: [
+      'اكتب السؤال في العمود الأول.',
+      'اكتب في العمود الثاني «صح» أو «خطأ» فقط.',
+      'العمود الثالث اختياري: شرح يظهر للطالب بعد التصحيح.',
+      'كل صف سؤال واحد. لا تغير أسماء الأعمدة ولا ترتيبها.'
+    ],
+    single: [
+      'اكتب السؤال في العمود الأول، والخيارات في الأعمدة من الثاني إلى الخامس (خياران على الأقل).',
+      'اكتب في عمود «رقم الإجابة الصحيحة» رقماً واحداً من 1 إلى 4.',
+      'العمود الأخير اختياري: شرح يظهر للطالب بعد التصحيح.',
+      'كل صف سؤال واحد. لا تغير أسماء الأعمدة ولا ترتيبها.'
+    ],
+    multi: [
+      'اكتب السؤال في العمود الأول، والخيارات في الأعمدة من الثاني إلى الخامس (خياران على الأقل).',
+      'اكتب في عمود «أرقام الإجابات الصحيحة» أرقام الخيارات الصحيحة مفصولة بفاصلة، مثل: 1,3',
+      'العمود الأخير اختياري: شرح يظهر للطالب بعد التصحيح.',
+      'كل صف سؤال واحد. لا تغير أسماء الأعمدة ولا ترتيبها.'
+    ],
+    short: [
+      'اكتب السؤال في العمود الأول.',
+      'اكتب الإجابة الصحيحة النصية في العمود الثاني.',
+      'العمود الثالث اختياري: شرح يظهر للطالب بعد التصحيح.',
+      'كل صف سؤال واحد. لا تغير أسماء الأعمدة ولا ترتيبها.'
+    ]
+  };
+  const Q_TEMPLATE_EXAMPLES = {
+    tf: [
+      ['أول خطوة في البحث العلمي هي تحديد المشكلة.', 'صح', 'تحديد المشكلة يوجه بقية الخطوات.'],
+      ['المعرفة العلمية لا تحتاج إلى تجربة.', 'خطأ', '']
+    ],
+    single: [
+      ['العلم الذي يدرس السلوك الإنساني هو:', 'الفيزياء', 'علم النفس', 'الكيمياء', 'الجغرافيا', 2, ''],
+      ['أول خطوة في البحث العلمي هي:', 'تحديد المشكلة', 'كتابة التقرير', 'عرض النتائج', 'نشر البحث', 1, '']
+    ],
+    multi: [
+      ['من خطوات البحث العلمي:', 'تحديد المشكلة', 'جمع البيانات', 'إهمال النتائج', 'تحليل النتائج', '1,4', '']
+    ],
+    short: [
+      ['ما أول خطوة في البحث العلمي؟', 'تحديد المشكلة', '']
+    ]
+  };
+
+  async function downloadQuestionsTemplate(typeId) {
+    const t = typeById(typeId) || db.questionTypes[0];
+    const kind = t.kind || 'short';
+    const headers = Q_TEMPLATE_HEADERS[kind] || Q_TEMPLATE_HEADERS.short;
+    let XLSX;
+    try { XLSX = await loadXLSX(); }
+    catch (e) { return toast('تعذر تجهيز ملف Excel، تحقق من الاتصال بالإنترنت'); }
+    const ws = XLSX.utils.aoa_to_sheet([headers]);
+    ws['!cols'] = headers.map((h, i) => ({ wch: i === 0 ? 50 : (i === headers.length - 1 ? 36 : 16) }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة');
+    const help = [
+      ['طريقة التعبئة — ' + t.name],
+      ...(Q_TEMPLATE_HELP[kind] || Q_TEMPLATE_HELP.short).map((s) => [s]),
+      [],
+      ['أمثلة للتوضيح — للقراءة فقط، لا تنسخها إلى ورقة «الأسئلة»'],
+      headers,
+      ...(Q_TEMPLATE_EXAMPLES[kind] || [])
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(help);
+    ws2['!cols'] = headers.map((h, i) => ({ wch: i === 0 ? 50 : 16 }));
+    XLSX.utils.book_append_sheet(wb, ws2, 'تعليمات');
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = 'قالب-أسئلة-' + String(t.name || 'نوع').replace(/[\\/:*?"<>|]/g, '-') + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('تم تنزيل القالب: ' + t.name);
+  }
+
+  function renderImportQuestionsCard(scope) {
+    const isAdmin = !scope;
+    if (isAdmin && (!db.stages.length || !db.subjects.length || !db.units.length || !db.lessons.length)) return '';
+    const stageId = isAdmin ? (ui._iqStage || sortedStages()[0].id) : scope.stageId;
+    const subId = isAdmin
+      ? (db.subjects.some((s) => s.id === ui._iqSub && (s.stageIds || []).includes(stageId)) ? ui._iqSub : ((db.subjects.find((s) => (s.stageIds || []).includes(stageId)) || {}).id || ''))
+      : scope.subjectId;
+    const unitId = db.units.some((u) => u.id === ui._iqUnit && u.stageId === stageId && u.subjectId === subId) ? ui._iqUnit
+      : ((db.units.find((u) => u.stageId === stageId && u.subjectId === subId) || {}).id || '');
+    const lessonId = db.lessons.some((l) => l.id === ui._iqLesson && l.unitId === unitId) ? ui._iqLesson
+      : ((db.lessons.find((l) => l.unitId === unitId) || {}).id || '');
+    const typeId = db.questionTypes.some((t) => t.id === ui._iqType) ? ui._iqType : db.questionTypes[0].id;
+    const type = typeById(typeId);
+    const cascade = isAdmin ? `
+      <div class="field"><label>المرحلة <span class="req">*</span></label>
+        <select id="impq-stage" onchange="onImportQStageChange()">${stageOpts(stageId)}</select></div>
+      <div class="field"><label>المادة <span class="req">*</span></label>
+        <select id="impq-subject" onchange="onImportQSubjectChange()">${subjectOpts(stageId, subId)}</select></div>` : '';
+    return `
+      <div class="card">
+        <div class="section-title">📥 استيراد الأسئلة من ملف Excel</div>
+        <p class="muted" style="margin-bottom:.6rem">لكل نمط من أنماط الأسئلة قالب Excel خاص به. اختر الدرس ونوع السؤال، واضغط «تنزيل قالب النوع المختار»، ثم املأ الملف. بعدها اختر الملف نفسه واضغط «استيراد الأسئلة». تجد زر تنزيل القالب أيضاً في قائمة «أنواع الأسئلة».</p>
+        <div class="form-grid">
+          ${cascade}
+          <div class="field"><label>الوحدة <span class="req">*</span></label>
+            <select id="impq-unit" onchange="onImportQUnitChange()">${unitOpts(stageId, subId, unitId)}</select></div>
+          <div class="field"><label>الدرس <span class="req">*</span></label>
+            <select id="impq-lesson" onchange="ui._iqLesson=this.value">${lessonOpts(unitId, lessonId)}</select></div>
+          <div class="field"><label>نوع السؤال <span class="req">*</span></label>
+            <select id="impq-type" onchange="ui._iqType=this.value">${typeOpts(typeId)}</select>
+            <span class="muted">شكل الإجابة: ${esc(KIND_LABEL[type.kind] || '—')}</span></div>
+          <div class="field"><label>ملف Excel</label>
+            <input type="file" id="impq-file" accept=".xlsx,.xls,.csv" />
+            <span class="muted">الصيغ المقبولة: xlsx أو xls أو csv.</span></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" type="button" onclick="downloadQuestionsTemplate(document.getElementById('impq-type').value)">⬇️ تنزيل قالب النوع المختار</button>
+          <button class="btn btn-primary" type="button" onclick="importQuestionsXlsx()">📥 استيراد الأسئلة</button>
+        </div>
+        ${ui._iqLog ? `<div class="muted" style="margin-top:.6rem;white-space:pre-line">${esc(ui._iqLog)}</div>` : ''}
+      </div>`;
+  }
+
+  function onImportQStageChange() {
+    const st = val('impq-stage'); ui._iqStage = st;
+    fillSelect('impq-subject', subjectOpts(st, ''), '');
+    ui._iqSub = val('impq-subject');
+    fillSelect('impq-unit', unitOpts(st, ui._iqSub, ''), '');
+    ui._iqUnit = val('impq-unit');
+    fillSelect('impq-lesson', lessonOpts(ui._iqUnit, ''), '');
+    ui._iqLesson = val('impq-lesson');
+  }
+  function onImportQSubjectChange() {
+    const st = val('impq-stage'), sub = val('impq-subject');
+    ui._iqStage = st; ui._iqSub = sub;
+    fillSelect('impq-unit', unitOpts(st, sub, ''), '');
+    ui._iqUnit = val('impq-unit');
+    fillSelect('impq-lesson', lessonOpts(ui._iqUnit, ''), '');
+    ui._iqLesson = val('impq-lesson');
+  }
+  function onImportQUnitChange() {
+    ui._iqUnit = val('impq-unit');
+    fillSelect('impq-lesson', lessonOpts(ui._iqUnit, ''), '');
+    ui._iqLesson = val('impq-lesson');
+  }
+
+  async function importQuestionsXlsx() {
+    const scope = ui.qScope;
+    const isAdmin = !scope;
+    const stageId = isAdmin ? val('impq-stage') : scope.stageId;
+    const subjectId = isAdmin ? val('impq-subject') : scope.subjectId;
+    const unitId = val('impq-unit');
+    const lessonId = val('impq-lesson');
+    const type = typeById(val('impq-type'));
+    if (!stageId || !subjectId) return toast('اختر المرحلة والمادة');
+    if (!unitId || !lessonId) return toast('اختر الوحدة والدرس');
+    const inp = $('impq-file');
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return toast('اختر ملف Excel أولاً');
+    let XLSX;
+    try { XLSX = await loadXLSX(); }
+    catch (e) { return toast('تعذر تحميل قارئ ملفات Excel، تحقق من الاتصال بالإنترنت'); }
+    let rows = [];
+    try {
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+    } catch (e) { return toast('تعذر قراءة الملف، تأكد أنه ملف Excel صحيح'); }
+    const cell = (c) => String(c == null ? '' : c).replace(/\s+/g, ' ').trim();
+    const deAr = (s) => String(s == null ? '' : s)
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+    let hRow = -1;
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = rows[i] || [];
+      if (r.some((c) => { const t = cell(c); return t.includes('السؤال') || t.includes('سؤال'); })) { hRow = i; break; }
+    }
+    if (hRow < 0) return toast('لم أجد عمود «نص السؤال» في الملف');
+    const cols = { text: -1, expl: -1, ans: -1, has: -1, opts: [], slots: [] };
+    (rows[hRow] || []).forEach((c, j) => {
+      const raw = cell(c);
+      const t = raw.replace(/[أإآ]/g, 'ا');
+      if (!t) return;
+      if (t.includes('خيار')) {
+        cols.opts.push(j);
+        const m = deAr(raw).match(/\d+/);
+        cols.slots.push(m ? parseInt(m[0], 10) : cols.opts.length);
+        return;
+      }
+      if (t.includes('شرح') || t.includes('تغذية')) { if (cols.expl < 0) cols.expl = j; return; }
+      if (t.includes('ارقام') || t.includes('رقم')) { if (cols.has < 0) cols.has = j; return; }
+      if (t.includes('اجاب') || t.includes('جواب')) { if (cols.ans < 0) cols.ans = j; return; }
+      if (t.includes('سؤال') || t.includes('نص')) { if (cols.text < 0) cols.text = j; }
+    });
+    const kind = type.kind;
+    if (cols.text < 0) return toast('لم أجد عمود «نص السؤال» في الملف');
+    if (kind === 'single' || kind === 'multi') {
+      if (cols.opts.length < 2) return toast('لم أجد أعمدة الخيارات في الملف');
+      if (cols.has < 0) return toast(kind === 'single' ? 'لم أجد عمود «رقم الإجابة الصحيحة» في الملف' : 'لم أجد عمود «أرقام الإجابات الصحيحة» في الملف');
+    } else if (cols.ans < 0) return toast('لم أجد عمود «الإجابة الصحيحة» في الملف');
+
+    const parseTrue = (s) => {
+      const v = normText(deAr(s));
+      if (v === 'صح' || v === 'صحيح' || v === 'true' || v === '1' || v === 'نعم') return true;
+      if (v === 'خطا' || v === 'false' || v === '0' || v === 'لا') return false;
+      return null;
+    };
+    const seen = new Set(db.questions.filter((q) => q.lessonId === lessonId && q.typeId === type.id).map((q) => normText(q.text)));
+    let added = 0, skipped = 0, invalid = 0;
+    const log = [];
+    for (let i = hRow + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const text = cols.text >= 0 ? cell(r[cols.text]) : '';
+      if (!text) continue;
+      const explanation = cols.expl >= 0 ? cell(r[cols.expl]) : '';
+      const key = normText(text);
+      if (seen.has(key)) { skipped++; continue; }
+      const q = { id: uid(), stageId, subjectId, unitId, lessonId, typeId: type.id, text, explanation };
+      let bad = '';
+      if (kind === 'tf') {
+        const b = parseTrue(cell(r[cols.ans]));
+        if (b === null) bad = 'اكتب «صح» أو «خطأ» في عمود الإجابة';
+        else q.answer = b;
+      } else if (kind === 'single' || kind === 'multi') {
+        const rawOpts = cols.opts.map((j) => cell(r[j]));
+        const marks = kind === 'single'
+          ? [parseInt(deAr(cell(r[cols.has])).replace(/[^\d]/g, ''), 10)]
+          : deAr(cell(r[cols.has])).split(/[^\d]+/).filter(Boolean).map((x) => parseInt(x, 10));
+        const okMarks = [];
+        let markBad = false;
+        marks.forEach((n) => {
+          const k = cols.slots.indexOf(n);
+          if (!(n > 0) || k < 0 || rawOpts[k] === '') markBad = true;
+          else if (!okMarks.includes(n)) okMarks.push(n);
+        });
+        const options = cols.opts.map((j, k) => ({ text: rawOpts[k], correct: okMarks.includes(cols.slots[k]) })).filter((o) => o.text !== '');
+        if (options.length < 2) bad = 'أضف خيارين على الأقل';
+        else if (kind === 'single' && (markBad || okMarks.length !== 1)) bad = 'اكتب رقماً واحداً صحيحاً من أرقام الخيارات';
+        else if (kind === 'multi' && (markBad || okMarks.length < 1)) bad = 'اكتب رقماً واحداً على الأقل من أرقام الخيارات الصحيحة';
+        else q.options = options;
+      } else {
+        const ans = cell(r[cols.ans]);
+        if (!ans) bad = 'الإجابة فارغة';
+        else q.answer = ans;
+      }
+      if (bad) { invalid++; if (log.length < 12) log.push('⚠️ صف ' + (i + 1) + ': ' + bad); continue; }
+      db.questions.push(q);
+      seen.add(key);
+      added++;
+      if (log.length < 12) log.push('➕ ' + text.slice(0, 60));
+    }
+    if (!added && !skipped && !invalid) return toast('الملف لا يحوي أسئلة');
+    ui._iqStage = stageId; ui._iqSub = subjectId; ui._iqUnit = unitId; ui._iqLesson = lessonId; ui._iqType = type.id;
+    ui._iqLog = (added ? `تم استيراد ${added} سؤال` : 'لم يُضف سؤال جديد')
+      + (skipped ? ` — تخطّي ${skipped} سؤال موجود` : '')
+      + (invalid ? ` — تجاهل ${invalid} صف غير صحيح` : '')
+      + '.\n' + log.join('\n') + ((added + skipped + invalid) > 12 ? '\n…' : '');
+    if (added) save();
+    renderApp();
+    toast(added ? `تم استيراد ${added} سؤال` : (skipped ? 'كل الأسئلة موجودة قبلاً' : 'لم يُستورد أي سؤال'));
   }
 
   /* ============================================================
@@ -3426,6 +3766,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     onLessonStageChange, onLessonSubjectChange, onLessonUnitChange, saveLesson, editLesson, cancelLessonEdit, deleteLesson,
     promptPdf, removePdf, renderQList, toggleAcc, openLesson,
     onImportStageChange, importUnitsXlsx, downloadUnitsTemplate,
+    downloadQuestionsTemplate, importQuestionsXlsx, onImportQStageChange, onImportQSubjectChange, onImportQUnitChange,
     onSplitStageChange, onSplitSubjectChange, setUnitBook, clearLessonPages, readSplitPdf, splitPdfToLessons,
     addType, deleteType, addOptRow, onQTypeChange, onQStageChange, onQSubjectChange, onQUnitChange, saveQuestion, editQuestion, cancelQuestionEdit, deleteQuestion,
     onQFilterStage, onQFilterSubject, renderApp: () => renderApp(),
