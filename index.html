@@ -3514,11 +3514,12 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const qs = db.questions.filter((q) => q.lessonId === lessonId && (!typeId || q.typeId === typeId));
     if (!qs.length) return toast('لا توجد أسئلة لهذا النوع في الدرس');
     if (!noPush) pushNav();
-    ui.quiz = { lessonId, typeId: typeId || null, ids: qs.map((q) => q.id), idx: 0, answers: {}, revealed: {}, done: false, result: null };
+    ui.quiz = { lessonId, typeId: typeId || null, ids: qs.map((q) => q.id), idx: 0, answers: {}, revealed: {}, locked: {}, done: false, result: null };
     renderApp();
   }
 
   function quizPick(qid, raw) {
+    if (!ui.quiz || (ui.quiz.locked && ui.quiz.locked[qid])) return;
     const q = questionById(qid); if (!q) return;
     const t = typeById(q.typeId);
     let v = raw;
@@ -3529,6 +3530,9 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   }
   let __quizPressTimer = null;
   function quizPressStart(qid, el) {
+    const q = questionById(qid);
+    if (!ui.quiz || !q || !isAnswered(q)) return;
+    if (ui.quiz.locked && ui.quiz.locked[qid]) return;
     quizPressCancel();
     __quizPressTimer = setTimeout(() => { quizReveal(qid); }, 400);
   }
@@ -3536,17 +3540,25 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   function quizReveal(qid) {
     quizPressCancel();
     if (!ui.quiz) return;
+    if (ui.quiz.revealed && ui.quiz.revealed[qid]) return;
+    const q = questionById(qid);
+    if (!q || !isAnswered(q)) { toast('أجب على السؤال أولاً'); return; }
     if (!ui.quiz.revealed) ui.quiz.revealed = {};
+    if (!ui.quiz.locked) ui.quiz.locked = {};
     ui.quiz.revealed[qid] = true;
+    ui.quiz.locked[qid] = true;
+    if (!ui.quiz.committed) ui.quiz.committed = {};
+    ui.quiz.committed[qid] = JSON.parse(JSON.stringify(ui.quiz.answers[qid]));
     renderApp();
   }
   function quizMulti(qid, idx, checked) {
+    if (!ui.quiz || (ui.quiz.locked && ui.quiz.locked[qid])) return;
     let arr = (ui.quiz.answers[qid] || []).slice();
     if (checked) { if (!arr.includes(idx)) arr.push(idx); } else { arr = arr.filter((x) => x !== idx); }
     ui.quiz.answers[qid] = arr;
     renderApp();
   }
-  function quizShort(qid, v) { ui.quiz.answers[qid] = v; }
+  function quizShort(qid, v) { if (!ui.quiz || (ui.quiz.locked && ui.quiz.locked[qid])) return; ui.quiz.answers[qid] = v; }
 
   function isAnswered(q) {
     const t = typeById(q.typeId);
@@ -3567,14 +3579,15 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const cur = quiz.answers[q.id];
     let answerHtml = '';
     const __rev = !!(quiz.revealed && quiz.revealed[q.id]);
+    const __locked = !!(quiz.locked && quiz.locked[q.id]);
     if (t.kind === 'tf') {
       answerHtml = `<div class="quiz-options">
-        <label class="quiz-opt ${cur === true ? 'selected' : ''} ${__rev ? (q.answer === true ? 'correct' : (cur === true ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="true" ${cur === true ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ✔️ صح</label>
-        <label class="quiz-opt ${cur === false ? 'selected' : ''} ${__rev ? (q.answer === false ? 'correct' : (cur === false ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="false" ${cur === false ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ❌ خطأ</label>
+        <label class="quiz-opt ${cur === true ? 'selected' : ''} ${__rev ? (q.answer === true ? 'correct' : (cur === true ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="true" ${cur === true ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" ${__locked ? 'disabled' : ''} data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ✔️ صح</label>
+        <label class="quiz-opt ${cur === false ? 'selected' : ''} ${__rev ? (q.answer === false ? 'correct' : (cur === false ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="false" ${cur === false ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" ${__locked ? 'disabled' : ''} data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ❌ خطأ</label>
       </div>`;
     } else if (t.kind === 'single') {
       answerHtml = `<div class="quiz-options">
-        ${(q.options || []).map((o, i) => `<label class="quiz-opt ${cur === i ? 'selected' : ''} ${__rev ? (o.correct ? 'correct' : (cur === i ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="${i}" ${cur === i ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ${esc(o.text)}</label>`).join('')}
+        ${(q.options || []).map((o, i) => `<label class="quiz-opt ${cur === i ? 'selected' : ''} ${__rev ? (o.correct ? 'correct' : (cur === i ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="${i}" ${cur === i ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" ${__locked ? 'disabled' : ''} data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ${esc(o.text)}</label>`).join('')}
       </div>`;
     } else if (t.kind === 'multi') {
       const arr = Array.isArray(cur) ? cur : [];
@@ -3583,7 +3596,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
         ${(q.options || []).map((o, i) => `<label class="quiz-opt ${arr.includes(i) ? 'selected' : ''}"><input type="checkbox" ${arr.includes(i) ? 'checked' : ''} onchange="quizMulti('${q.id}', ${i}, this.checked)" /> ${esc(o.text)}</label>`).join('')}
       </div>`;
     } else {
-      answerHtml = `<input type="text" id="quiz-short" value="${esc(cur || '')}" placeholder="اكتب إجابتك هنا" oninput="quizShort('${q.id}', this.value)" onkeydown="if(event.key==='Enter')quizNext()" />`;
+      answerHtml = `<input type="text" id="quiz-short" value="${esc(cur || '')}" placeholder="اكتب إجابتك هنا" oninput="quizShort('${q.id}', this.value)" onkeydown="if(event.key==='Enter')quizNext()" ${__locked ? 'disabled' : ''} />`;
     }
     return `
       <div class="card">
