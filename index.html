@@ -333,6 +333,9 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 .quiz-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
 .quiz-opt.correct { border-color: var(--ok); background: #e8f7ee; color: var(--ok); }
 .quiz-opt.wrong { border-color: var(--danger); background: #fdecec; color: var(--danger); }
+.quiz-feedback { margin-top: .7rem; border-radius: 12px; padding: .65rem .85rem; font-weight: 800; text-align: center; line-height: 1.7; }
+.quiz-feedback.ok { background: #e8f7ee; border: 1.5px solid var(--ok); color: #15803d; }
+.quiz-feedback.retry { background: #fff7e6; border: 1.5px solid var(--accent); color: #b45309; }
 .review-item { border: 1px solid var(--border); border-radius: 12px; padding: .7rem .8rem; background: #fff; }
 .review-item + .review-item { margin-top: .55rem; }
 .review-item.correct { border-right: 5px solid var(--ok); }
@@ -3549,6 +3552,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     ui.quiz.locked[qid] = true;
     if (!ui.quiz.committed) ui.quiz.committed = {};
     ui.quiz.committed[qid] = JSON.parse(JSON.stringify(ui.quiz.answers[qid]));
+    if (!ui.quiz.feedback) ui.quiz.feedback = {};
+    ui.quiz.feedback[qid] = quizFeedbackText(gradeQuestion(q, ui.quiz.answers[qid]).correct);
     renderApp();
   }
   function quizMulti(qid, idx, checked) {
@@ -3568,6 +3573,28 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     return a !== undefined && a !== null;
   }
 
+  const QUIZ_PRAISE = [
+    'شاطر! إجابة رائعة 🌟',
+    'أحسنت! استمر على هذا التميز 👏',
+    'رائع جداً! إجابة صحيحة 🎉',
+    'ممتاز! جهد واضح 💪',
+    'برافو! أنت تتحسن بسرعة 🚀'
+  ];
+  const QUIZ_RETRY = [
+    'لا بأس، في المرة القادمة ركّز أكثر 💪',
+    'محاولة جيدة، لا تستسلم. راجع الدرس وحاول مرة أخرى 🌱',
+    'لا بأس، الخطأ جزء من التعلم. ركّز أكثر في المرة القادمة 📖',
+    'لا تقلق، أنت قادر. راجع الدرس وأعد المحاولة 🌟'
+  ];
+  function quizFeedbackText(correct, seed) {
+    const arr = correct ? QUIZ_PRAISE : QUIZ_RETRY;
+    const i = (seed === undefined || seed === null) ? Math.floor(Math.random() * arr.length) : Math.abs(Number(seed) || 0) % arr.length;
+    return arr[i];
+  }
+  function quizFeedbackHtml(correct, seed) {
+    return `<div class="quiz-feedback ${correct ? 'ok' : 'retry'}">${esc(quizFeedbackText(correct, seed))}</div>`;
+  }
+
   function renderStudentQuiz() {
     const quiz = ui.quiz;
     const q = questionById(quiz.ids[quiz.idx]);
@@ -3580,6 +3607,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     let answerHtml = '';
     const __rev = !!(quiz.revealed && quiz.revealed[q.id]);
     const __locked = !!(quiz.locked && quiz.locked[q.id]);
+    const __ok = __rev ? gradeQuestion(q, quiz.answers[q.id]).correct : false;
+    const __fb = __rev ? ((quiz.feedback && quiz.feedback[q.id]) || quizFeedbackText(__ok)) : '';
     if (t.kind === 'tf') {
       answerHtml = `<div class="quiz-options">
         <label class="quiz-opt ${cur === true ? 'selected' : ''} ${__rev ? (q.answer === true ? 'correct' : (cur === true ? 'wrong' : '')) : ''}" data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" onpointerup="quizPressCancel()" onpointercancel="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="true" ${cur === true ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" ${__locked ? 'disabled' : ''} data-qid="${q.id}" onpointerdown="quizPressStart('${q.id}', this)" onmousedown="quizPressStart('${q.id}')" ontouchstart="quizPressStart('${q.id}')" oncontextmenu="quizReveal('${q.id}'); return false;" /> ✔️ صح</label>
@@ -3607,8 +3636,10 @@ input[type="file"] { font-size: .82rem; width: 100%; }
         </div>
         <div class="quiz-progress" style="margin-top:.6rem"><div style="width:${pct}%"></div></div>
         <div class="quiz-q">${esc(q.text)}</div>
-        <p class="muted" style="margin-bottom:.5rem">اضغط مطولاً على خيار لعرض صحة الإجابة (أخضر/أحمر).</p>
+        <p class="muted" style="margin-bottom:.5rem">اضغط مطولاً على خيار أو زر «اعرض» لعرض صحة الإجابة (أخضر/أحمر).</p>
         ${answerHtml}
+        ${(!__rev && (t.kind === 'multi' || t.kind === 'short')) ? `<div style="margin-top:.6rem"><button class="btn btn-outline btn-sm" type="button" onclick="quizReveal('${q.id}')">👁️ اعرض صحة الإجابة</button></div>` : ''}
+        ${__fb ? `<div class="quiz-feedback ${__ok ? 'ok' : 'retry'}">${esc(__fb)}</div>` : ''}
         <div class="form-actions" style="justify-content:space-between">
           <button class="btn btn-outline" type="button" ${quiz.idx === 0 ? 'disabled' : ''} onclick="quizPrev()">→ السابق</button>
           <button class="btn btn-primary" type="button" onclick="quizNext()">${n === total ? '✅ إنهاء وعرض النتيجة' : 'التالي ←'}</button>
@@ -3685,7 +3716,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
   function renderStudentQuizResult() {
     const r = ui.quiz.result;
     const pct = r.total ? Math.round((r.score / r.total) * 100) : 0;
-    const msg = pct >= 90 ? 'ممتاز! أداء رائع 🌟' : pct >= 70 ? 'جيد جداً! استمر 👏' : pct >= 50 ? 'جيد، راجع الدرس وحاول مرة أخرى 💪' : 'تحتاج لمراجعة الدرس ثم إعادة المحاولة 📖';
+    const msg = pct >= 90 ? 'ممتاز! أداء رائع 🌟' : pct >= 70 ? 'جيد جداً! استمر 👏' : pct >= 50 ? 'جيد، راجع الدرس وحاول مرة أخرى 💪' : 'لا بأس! راجع الدرس وركّز أكثر، ثم أعد المحاولة 💪';
     return `
       <div class="card" style="text-align:center">
         <div class="section-title" style="justify-content:center">🏁 نتيجة الاختبار${ui.quiz && ui.quiz.typeId ? ` <span class="count">${esc(typeById(ui.quiz.typeId).name)}</span>` : ''}</div>
@@ -3712,6 +3743,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
               <div class="muted" style="margin-top:.25rem">إجابتك: <b style="color:${it.g.correct ? 'var(--ok)' : 'var(--danger)'}">${esc(it.g.yourText)}</b></div>
               ${it.g.correct ? '' : `<div class="muted">الإجابة الصحيحة: <b style="color:var(--ok)">${esc(it.g.correctText)}</b></div>`}
               ${it.q.explanation ? `<div class="muted" style="margin-top:.25rem">💡 ${esc(it.q.explanation)}</div>` : ''}
+              ${quizFeedbackHtml(it.g.correct, i)}
             </div>`;
         }).join('')}
       </div>`;
