@@ -331,6 +331,8 @@ input[type="file"] { font-size: .82rem; width: 100%; }
 .quiz-opt:hover { border-color: var(--primary); background: #f4f8ff; }
 .quiz-opt input { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
 .quiz-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+.quiz-opt.correct { border-color: var(--ok); background: #e8f7ee; color: var(--ok); }
+.quiz-opt.wrong { border-color: var(--danger); background: #fdecec; color: var(--danger); }
 .review-item { border: 1px solid var(--border); border-radius: 12px; padding: .7rem .8rem; background: #fff; }
 .review-item + .review-item { margin-top: .55rem; }
 .review-item.correct { border-right: 5px solid var(--ok); }
@@ -3512,7 +3514,7 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const qs = db.questions.filter((q) => q.lessonId === lessonId && (!typeId || q.typeId === typeId));
     if (!qs.length) return toast('لا توجد أسئلة لهذا النوع في الدرس');
     if (!noPush) pushNav();
-    ui.quiz = { lessonId, typeId: typeId || null, ids: qs.map((q) => q.id), idx: 0, answers: {}, done: false, result: null };
+    ui.quiz = { lessonId, typeId: typeId || null, ids: qs.map((q) => q.id), idx: 0, answers: {}, revealed: {}, done: false, result: null };
     renderApp();
   }
 
@@ -3523,6 +3525,19 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     if (t.kind === 'tf') v = raw === 'true';
     else if (t.kind === 'single') v = Number(raw);
     ui.quiz.answers[qid] = v;
+    renderApp();
+  }
+  let __quizPressTimer = null;
+  function quizPressStart(qid, el) {
+    quizPressCancel();
+    __quizPressTimer = setTimeout(() => { quizReveal(qid); }, 500);
+  }
+  function quizPressCancel() { if (__quizPressTimer) { clearTimeout(__quizPressTimer); __quizPressTimer = null; } }
+  function quizReveal(qid) {
+    quizPressCancel();
+    if (!ui.quiz) return;
+    if (!ui.quiz.revealed) ui.quiz.revealed = {};
+    ui.quiz.revealed[qid] = true;
     renderApp();
   }
   function quizMulti(qid, idx, checked) {
@@ -3551,14 +3566,15 @@ input[type="file"] { font-size: .82rem; width: 100%; }
     const pct = Math.round(((n - 1) / total) * 100);
     const cur = quiz.answers[q.id];
     let answerHtml = '';
+    const __rev = !!(quiz.revealed && quiz.revealed[q.id]);
     if (t.kind === 'tf') {
       answerHtml = `<div class="quiz-options">
-        <label class="quiz-opt ${cur === true ? 'selected' : ''}"><input type="radio" name="quiz-ans" value="true" ${cur === true ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ✔️ صح</label>
-        <label class="quiz-opt ${cur === false ? 'selected' : ''}"><input type="radio" name="quiz-ans" value="false" ${cur === false ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ❌ خطأ</label>
+        <label class="quiz-opt ${cur === true ? 'selected' : ''} ${__rev ? (q.answer === true ? 'correct' : (cur === true ? 'wrong' : '')) : ''}" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onmouseleave="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" ontouchmove="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="true" ${cur === true ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ✔️ صح</label>
+        <label class="quiz-opt ${cur === false ? 'selected' : ''} ${__rev ? (q.answer === false ? 'correct' : (cur === false ? 'wrong' : '')) : ''}" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onmouseleave="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" ontouchmove="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="false" ${cur === false ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ❌ خطأ</label>
       </div>`;
     } else if (t.kind === 'single') {
       answerHtml = `<div class="quiz-options">
-        ${(q.options || []).map((o, i) => `<label class="quiz-opt ${cur === i ? 'selected' : ''}"><input type="radio" name="quiz-ans" value="${i}" ${cur === i ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ${esc(o.text)}</label>`).join('')}
+        ${(q.options || []).map((o, i) => `<label class="quiz-opt ${cur === i ? 'selected' : ''} ${__rev ? (o.correct ? 'correct' : (cur === i ? 'wrong' : '')) : ''}" onmousedown="quizPressStart('${q.id}', this)" onmouseup="quizPressCancel()" onmouseleave="quizPressCancel()" ontouchstart="quizPressStart('${q.id}', this)" ontouchend="quizPressCancel()" ontouchmove="quizPressCancel()" oncontextmenu="quizReveal('${q.id}'); return false;"><input type="radio" name="quiz-ans" value="${i}" ${cur === i ? 'checked' : ''} onchange="quizPick('${q.id}', this.value)" /> ${esc(o.text)}</label>`).join('')}
       </div>`;
     } else if (t.kind === 'multi') {
       const arr = Array.isArray(cur) ? cur : [];
